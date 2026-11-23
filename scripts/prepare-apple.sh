@@ -5,10 +5,12 @@ cd "$ROOT"
 command -v xcodegen >/dev/null || { echo '请先安装 XcodeGen：brew install xcodegen'; exit 1; }
 node scripts/embed.mjs
 mkdir -p native/apple/Web/assets
-for file in index.html style.css core.js art.js gl.js scene.js audio.js app.js; do
+for file in index.html style.css core.js themes.js art.js gl.js scene.js audio.js app.js; do
   cp "$file" native/apple/Web/
 done
-cp assets/pond.jpg assets/pond-data.js assets/favicon.svg native/apple/Web/assets/
+cp assets/pond.jpg assets/pond-data.js assets/themes-data.js assets/favicon.svg native/apple/Web/assets/
+mkdir -p native/apple/Web/assets/backgrounds
+cp -R assets/backgrounds/. native/apple/Web/assets/backgrounds/
 python3 - <<'PY'
 import json, pathlib, subprocess, shutil
 root = pathlib.Path('native/apple')
@@ -24,5 +26,21 @@ background = root / 'WatchAssets.xcassets' / 'PondBackground.imageset'
 background.mkdir(parents=True, exist_ok=True)
 shutil.copyfile('assets/pond.jpg', background / 'pond.jpg')
 (background / 'Contents.json').write_text(json.dumps({'images':[{'filename':'pond.jpg','idiom':'universal'}], 'info':{'author':'xcode','version':1}}))
+catalog = root / 'WidgetAssets.xcassets'
+background = catalog / 'PondBackground.imageset'
+background.mkdir(parents=True, exist_ok=True)
+(catalog / 'Contents.json').write_text(json.dumps({'info': {'author':'xcode','version':1}}))
+subprocess.run(['sips','-z','512','768','assets/pond.jpg','--out',str(background / 'pond.jpg')], check=True, stdout=subprocess.DEVNULL)
+(background / 'Contents.json').write_text(json.dumps({'images':[{'filename':'pond.jpg','idiom':'universal'}], 'info':{'author':'xcode','version':1}}))
+# Use the same catalog of themes for native widgets, with smaller textures.
+shutil.copytree(background, root / 'iOSAssets.xcassets' / 'PondBackground.imageset', dirs_exist_ok=True)
+themes = json.loads(subprocess.check_output(['node','-e',"process.stdout.write(JSON.stringify(require('./themes.js').THEMES))"]))
+for theme in themes:
+    if theme['pond']: continue
+    imageset = catalog / ('Backdrop-' + theme['id'] + '.imageset')
+    imageset.mkdir(parents=True, exist_ok=True)
+    subprocess.run(['sips','--resampleWidth','768',theme['image'],'--out',str(imageset / 'background.jpg')], check=True, stdout=subprocess.DEVNULL)
+    (imageset / 'Contents.json').write_text(json.dumps({'images':[{'filename':'background.jpg','idiom':'universal'}], 'info':{'author':'xcode','version':1}}))
+    shutil.copytree(imageset, root / 'iOSAssets.xcassets' / imageset.name, dirs_exist_ok=True)
 PY
 xcodegen generate --spec native/apple/project.yml

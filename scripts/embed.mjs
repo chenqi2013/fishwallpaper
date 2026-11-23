@@ -5,3 +5,10 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const data=(await readFile(`${root}assets/pond.jpg`)).toString('base64');
 await writeFile(`${root}assets/pond-data.js`,`window.POND_IMAGE='data:image/jpeg;base64,${data}';\n`);
 console.log('已生成 assets/pond-data.js');
+
+const {createRequire}=await import('node:module');
+const {THEMES}=createRequire(import.meta.url)('../themes.js');
+const backgrounds={};
+for(const theme of THEMES)if(!theme.pond)backgrounds[theme.id]='data:image/jpeg;base64,'+(await readFile(root+theme.image)).toString('base64');
+await writeFile(root+'assets/themes-data.js','window.POND_BACKGROUNDS=Object.freeze('+JSON.stringify(backgrounds)+');\n');
+console.log('已生成 9 套新水景的离线素材 assets/themes-data.js');

@@ -7,15 +7,34 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		023B8C5371AF15DAF772CD78 /* FeedPondIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E154481697BA5BED55798B5D /* FeedPondIntent.swift */; };
 		02EE99766AF6B435BCF81C51 /* PondApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600EBE6370D08668498B2F5F /* PondApp.swift */; };
+		1E5CC096143CE1894150351F /* PondWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3014FADD134F9B97F952ABF0 /* PondWidgetContent.swift */; };
 		2488D6E997612A56B95391C7 /* BichiPondWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 95E8E620072C940373FCE9A2 /* BichiPondWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2D69CD5E242F1F94FC000D32 /* PondWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3014FADD134F9B97F952ABF0 /* PondWidgetContent.swift */; };
+		2FB9A2E378F7A69BC88A77D6 /* PondWidgetMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1E9C4C81703F873661D099 /* PondWidgetMotion.swift */; };
+		49A01C07B04BCAA57C159B60 /* PondWidgetMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1E9C4C81703F873661D099 /* PondWidgetMotion.swift */; };
+		5F6D66EF0CA79922D897393C /* WidgetAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9F8F6C99C989E5A90D978B22 /* WidgetAssets.xcassets */; };
 		860AD3A2492D0C866474DAA4 /* WatchAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ACF858467FEC75C32C316D2D /* WatchAssets.xcassets */; };
+		869D688D0B68C48A5EA2BB26 /* PondWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E671777A36E0754D36C81A /* PondWidgetStore.swift */; };
+		AF621F26625184D5964AE51F /* WidgetPreviewScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A2C3D6FB8E6B4EEDA6F0A67 /* WidgetPreviewScreen.swift */; };
+		B46EF4D47ADA0949212ED2F0 /* PondWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7FC8AE05F2437FA296157C0 /* PondWidget.swift */; };
 		BCAFC05B66C7A0FD7E9AD6E0 /* PondWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C69F492A6A4FFD78999D776 /* PondWatchApp.swift */; };
+		C940D7B7B3C7FBA85DB7E507 /* FeedPondIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E154481697BA5BED55798B5D /* FeedPondIntent.swift */; };
 		D159AFC6E79173FA4DF37DF5 /* iOSAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C55A1116135F4ECE49FEC5A7 /* iOSAssets.xcassets */; };
 		D4E7CD8B56A740529F5BD9C4 /* Web in Resources */ = {isa = PBXBuildFile; fileRef = 5E78D3C48F226119CB4AEB29 /* Web */; };
+		E2BE327F5BC48DC479996F06 /* PondWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E671777A36E0754D36C81A /* PondWidgetStore.swift */; };
+		EAA2FFFD44345A752D910EC2 /* BichiPondWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 987AF951DEC593933775D4F6 /* BichiPondWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		9BFB32CB4EF87FB233B6E193 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5C5D5BDFF09C999F7CE58F39 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 24600B7857E18D4145F5F279;
+			remoteInfo = BichiPondWidget;
+		};
 		F2401BC26E0DEE27F20EA828 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 5C5D5BDFF09C999F7CE58F39 /* Project object */;
@@ -26,6 +45,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		7DF72AFCE753CD7EDB8D479E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				EAA2FFFD44345A752D910EC2 /* BichiPondWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A2B8FE2A3DD07CAEB2A2429A /* Embed Watch Content */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -40,20 +70,35 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		003B6CEAEBDB90EC8D22B611 /* Pond.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pond.entitlements; sourceTree = "<group>"; };
+		3014FADD134F9B97F952ABF0 /* PondWidgetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondWidgetContent.swift; sourceTree = "<group>"; };
+		3A2C3D6FB8E6B4EEDA6F0A67 /* WidgetPreviewScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPreviewScreen.swift; sourceTree = "<group>"; };
+		4B05431C3ACB046E9A422B2D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		5E78D3C48F226119CB4AEB29 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = SOURCE_ROOT; };
 		600EBE6370D08668498B2F5F /* PondApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondApp.swift; sourceTree = "<group>"; };
 		6CD50FC3FBD4A34154A2940D /* BichiPond.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BichiPond.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7C69F492A6A4FFD78999D776 /* PondWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondWatchApp.swift; sourceTree = "<group>"; };
 		95E8E620072C940373FCE9A2 /* BichiPondWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BichiPondWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		987AF951DEC593933775D4F6 /* BichiPondWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = BichiPondWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		99E671777A36E0754D36C81A /* PondWidgetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondWidgetStore.swift; sourceTree = "<group>"; };
+		9F8F6C99C989E5A90D978B22 /* WidgetAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = WidgetAssets.xcassets; sourceTree = "<group>"; };
+		A7FC8AE05F2437FA296157C0 /* PondWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondWidget.swift; sourceTree = "<group>"; };
+		AA1E9C4C81703F873661D099 /* PondWidgetMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondWidgetMotion.swift; sourceTree = "<group>"; };
 		ACF858467FEC75C32C316D2D /* WatchAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = WatchAssets.xcassets; sourceTree = "<group>"; };
+		AE157800503FA6C32B674CC7 /* Pond.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pond.entitlements; sourceTree = "<group>"; };
 		C55A1116135F4ECE49FEC5A7 /* iOSAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = iOSAssets.xcassets; sourceTree = "<group>"; };
+		E154481697BA5BED55798B5D /* FeedPondIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedPondIntent.swift; sourceTree = "<group>"; };
+		F3710AA98EBC6C61ED4E0DDB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		002CEBF01C9075202B083EB4 /* iOS */ = {
 			isa = PBXGroup;
 			children = (
+				F3710AA98EBC6C61ED4E0DDB /* Info.plist */,
+				003B6CEAEBDB90EC8D22B611 /* Pond.entitlements */,
 				600EBE6370D08668498B2F5F /* PondApp.swift */,
+				3A2C3D6FB8E6B4EEDA6F0A67 /* WidgetPreviewScreen.swift */,
 			);
 			path = iOS;
 			sourceTree = "<group>";
@@ -72,8 +117,11 @@
 				C55A1116135F4ECE49FEC5A7 /* iOSAssets.xcassets */,
 				ACF858467FEC75C32C316D2D /* WatchAssets.xcassets */,
 				5E78D3C48F226119CB4AEB29 /* Web */,
+				9F8F6C99C989E5A90D978B22 /* WidgetAssets.xcassets */,
 				002CEBF01C9075202B083EB4 /* iOS */,
+				E47D50DB0A607AE9E6AC0EBF /* Shared */,
 				29AF74E1C50D66E15B659188 /* Watch */,
+				6B460F9AD32436D5DF31A133 /* Widget */,
 				5A1C09A38536F4139A5D25CE /* Products */,
 			);
 			sourceTree = "<group>";
@@ -83,24 +131,66 @@
 			children = (
 				6CD50FC3FBD4A34154A2940D /* BichiPond.app */,
 				95E8E620072C940373FCE9A2 /* BichiPondWatch.app */,
+				987AF951DEC593933775D4F6 /* BichiPondWidget.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		6B460F9AD32436D5DF31A133 /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				4B05431C3ACB046E9A422B2D /* Info.plist */,
+				AE157800503FA6C32B674CC7 /* Pond.entitlements */,
+				A7FC8AE05F2437FA296157C0 /* PondWidget.swift */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		E47D50DB0A607AE9E6AC0EBF /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				E154481697BA5BED55798B5D /* FeedPondIntent.swift */,
+				3014FADD134F9B97F952ABF0 /* PondWidgetContent.swift */,
+				AA1E9C4C81703F873661D099 /* PondWidgetMotion.swift */,
+				99E671777A36E0754D36C81A /* PondWidgetStore.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		24600B7857E18D4145F5F279 /* BichiPondWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CFB7CBCCB3E78E854936EF0A /* Build configuration list for PBXNativeTarget "BichiPondWidget" */;
+			buildPhases = (
+				FFFA45A40018AFDFA6DE0583 /* Sources */,
+				854461CD4CA6C41F891AEC2F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BichiPondWidget;
+			packageProductDependencies = (
+			);
+			productName = BichiPondWidget;
+			productReference = 987AF951DEC593933775D4F6 /* BichiPondWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		B1648CE57A46A02263A3F872 /* BichiPond */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7BDE3455F8F5B1F9328388E3 /* Build configuration list for PBXNativeTarget "BichiPond" */;
 			buildPhases = (
 				0AF6B6F325226F656C118BFC /* Sources */,
 				9D3031302672ADB402024D4C /* Resources */,
+				7DF72AFCE753CD7EDB8D479E /* Embed Foundation Extensions */,
 				A2B8FE2A3DD07CAEB2A2429A /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				86BB38997D988692FA9264B2 /* PBXTargetDependency */,
 				CBFAD979270245CA4AD44D31 /* PBXTargetDependency */,
 			);
 			name = BichiPond;
@@ -137,6 +227,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					24600B7857E18D4145F5F279 = {
+						DevelopmentTeam = 5PSV6DLA9W;
+						ProvisioningStyle = Automatic;
+					};
 					B1648CE57A46A02263A3F872 = {
 						DevelopmentTeam = 5PSV6DLA9W;
 						ProvisioningStyle = Automatic;
@@ -163,11 +257,20 @@
 			targets = (
 				B1648CE57A46A02263A3F872 /* BichiPond */,
 				E1FC6DF1E58FD32907DA8FB9 /* BichiPondWatch */,
+				24600B7857E18D4145F5F279 /* BichiPondWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		854461CD4CA6C41F891AEC2F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5F6D66EF0CA79922D897393C /* WidgetAssets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8B4A9F5BF17A6960AD251672 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -192,7 +295,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C940D7B7B3C7FBA85DB7E507 /* FeedPondIntent.swift in Sources */,
 				02EE99766AF6B435BCF81C51 /* PondApp.swift in Sources */,
+				2D69CD5E242F1F94FC000D32 /* PondWidgetContent.swift in Sources */,
+				49A01C07B04BCAA57C159B60 /* PondWidgetMotion.swift in Sources */,
+				E2BE327F5BC48DC479996F06 /* PondWidgetStore.swift in Sources */,
+				AF621F26625184D5964AE51F /* WidgetPreviewScreen.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -204,9 +312,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FFFA45A40018AFDFA6DE0583 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				023B8C5371AF15DAF772CD78 /* FeedPondIntent.swift in Sources */,
+				B46EF4D47ADA0949212ED2F0 /* PondWidget.swift in Sources */,
+				1E5CC096143CE1894150351F /* PondWidgetContent.swift in Sources */,
+				2FB9A2E378F7A69BC88A77D6 /* PondWidgetMotion.swift in Sources */,
+				869D688D0B68C48A5EA2BB26 /* PondWidgetStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		86BB38997D988692FA9264B2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 24600B7857E18D4145F5F279 /* BichiPondWidget */;
+			targetProxy = 9BFB32CB4EF87FB233B6E193 /* PBXContainerItemProxy */;
+		};
 		CBFAD979270245CA4AD44D31 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = E1FC6DF1E58FD32907DA8FB9 /* BichiPondWatch */;
@@ -291,11 +416,14 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iOS/Pond.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = iOS/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -385,6 +513,25 @@
 			};
 			name = Release;
 		};
+		7849EB4595D858B361B1DB4B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Widget/Pond.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(POND_BUNDLE_ID).widget";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		A177E4A65501EDA4490D1F80 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -403,16 +550,38 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iOS/Pond.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = iOS/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(POND_BUNDLE_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FF544D0BBF85F92C66CD4E94 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Widget/Pond.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(POND_BUNDLE_ID).widget";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -435,6 +604,15 @@
 			buildConfigurations = (
 				C147056D148564E9CF9016DE /* Debug */,
 				3466493200D518D01BD2898E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CFB7CBCCB3E78E854936EF0A /* Build configuration list for PBXNativeTarget "BichiPondWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF544D0BBF85F92C66CD4E94 /* Debug */,
+				7849EB4595D858B361B1DB4B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -17,8 +17,9 @@ cd "$ROOT/android"
 
 # Package the current pond, never a stale copy: assets/ is rebuilt from the web sources every time.
 rm -rf assets && mkdir -p assets/assets
-for f in index.html app.js core.js art.js gl.js scene.js audio.js style.css; do cp "$ROOT/$f" assets/; done
-cp "$ROOT/assets/pond.jpg" "$ROOT/assets/pond-data.js" "$ROOT/assets/favicon.svg" assets/assets/
+for f in index.html app.js core.js themes.js art.js gl.js scene.js audio.js style.css; do cp "$ROOT/$f" assets/; done
+cp "$ROOT/assets/pond.jpg" "$ROOT/assets/pond-data.js" "$ROOT/assets/themes-data.js" "$ROOT/assets/favicon.svg" assets/assets/
+cp -R "$ROOT/assets/backgrounds" assets/assets/
 
 # Keep the signing key between builds, so a new APK installs over the old one without losing the pond.
 [[ -f build/bichi.keystore ]] && cp build/bichi.keystore "$ROOT/android/.bichi.keystore.keep"

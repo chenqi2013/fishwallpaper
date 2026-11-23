@@ -10,7 +10,27 @@
     { name: '纯红', base: '#cb3025', spot: '#cb3025', fin: '#c9382c', kind: 'benigoi' }
   ];
   const SILVER_CARP = { name: '青鲢', base: '#184140', spot: '#184140', fin: '#a9c4bd', kind: 'silvercarp' };
-  const fishPalette = f => f.species === 'silvercarp' ? SILVER_CARP : PALETTES[f.palette] || PALETTES[0];
+  // One overhead silhouette, fin profile and swimming temperament per species.
+  const SPECIES = [
+    {id:'koi',name:'锦鲤',note:'圆润长身 · 悠然摆尾',size:.9,cruise:1,beat:1},
+    {id:'goldfish',name:'金鱼',note:'橙金圆身 · 双叶扇尾',size:.8,width:12.2,length:50,peak:.48,tail:'double',finScale:1.1,cruise:.72,beat:.8,base:'#ed922b',spot:'#ffd76b',fin:'#efab45'},
+    {id:'guppy',name:'孔雀鱼',note:'纤巧银身 · 彩色三角尾',size:.55,width:5.8,length:48,peak:.35,tail:'fan',finScale:.65,cruise:1.25,beat:1.5,school:true,base:'#87bfc4',spot:'#ef8e31',fin:'#e97330'},
+    {id:'betta',name:'斗鱼',note:'宝蓝鱼身 · 飘逸长鳍',size:.7,width:7.5,length:48,peak:.4,tail:'veil',finScale:1.55,cruise:.65,beat:.85,base:'#2856ba',spot:'#c23c78',fin:'#7752b3'},
+    {id:'neon',name:'红绿灯鱼',note:'荧蓝光带 · 红色尾腹',size:.45,width:5.4,length:68,peak:.36,tail:'fork',finScale:.5,cruise:1.35,beat:1.6,school:true,base:'#16464f',spot:'#23e1ee',fin:'#c9ded5'},
+    {id:'zebra',name:'斑马鱼',note:'流线体形 · 蓝银纵纹',size:.5,width:5.5,length:71,peak:.34,tail:'fork',finScale:.65,cruise:1.5,beat:1.6,school:true,base:'#c4d6c6',spot:'#244f83',fin:'#a5c7bc'},
+    {id:'angel',name:'神仙鱼',note:'银白窄背 · 黑带长鳍',size:.85,width:7,length:48,peak:.5,tail:'lyre',finScale:1.45,cruise:.75,beat:.8,base:'#d9dfcf',spot:'#253c43',fin:'#becdbe'},
+    {id:'discus',name:'七彩神仙鱼',note:'饱满彩背 · 蓝绿波纹',size:.85,width:12.6,length:48,peak:.5,tail:'round',finScale:.8,cruise:.65,beat:.8,base:'#cc6d39',spot:'#48c8bd',fin:'#c87c49'},
+    {id:'molly',name:'玛丽鱼',note:'丝绒墨色 · 圆润扇尾',size:.65,width:8.8,length:58,peak:.4,tail:'round',finScale:.9,cruise:.95,beat:1.15,base:'#283c40',spot:'#6f9c98',fin:'#40595c'},
+    {id:'platy',name:'月光鱼',note:'蜜橙短身 · 黑色尾柄',size:.6,width:9.2,length:53,peak:.43,tail:'round',finScale:.75,cruise:1.05,beat:1.2,school:true,base:'#f2ad36',spot:'#e06125',fin:'#ec9930'},
+    {id:'clownfish',name:'小丑鱼',note:'橙白环带 · 黑缘圆鳍',size:.65,width:8.3,length:55,peak:.42,tail:'round',finScale:.9,cruise:.9,beat:1.2,base:'#ef792c',spot:'#f4f1d9',fin:'#e98835'}
+  ].map(s=>Object.freeze(s));
+  const speciesByID=new Map(SPECIES.map(s=>[s.id,s]));
+  const speciesInfo = id => speciesByID.get(id) || SPECIES[0];
+  const fishPalette = f => {
+    if(f.species==='silvercarp')return SILVER_CARP;
+    const info=speciesInfo(f.species);
+    return info.id==='koi' ? PALETTES[f.palette] || PALETTES[0] : {...info,kind:info.id};
+  };
   // Fish body in local units: nose at +34, tail tip at -58; sprites span x -60..36, y -14..14.
   const BODY = { nose: 34, tail: -58, length: 92, segments: 16, rigid: 5, left: -60, width: 96, half: 14 };
   const TAU = Math.PI * 2;
@@ -21,6 +41,31 @@
   function createFish(index, random = Math.random) {
     const names = ['锦时','小满','丹朱','听雨','白露','金盏','青禾','望舒','知秋','浮玉','映月','点绛','云游','春水','琥珀','松墨','桃夭','长安','涟漪','拾光','朝露','小暑','如意','团团'];
     return { id: `koi-${Date.now()}-${index}`, name: names[index % names.length], palette: index % PALETTES.length, size: .62 + random() * .4, seed: Math.floor(random()*100000), eaten: 0, x: .17 + random()*.66, y: .18+random()*.62, angle: random()*TAU, phase: random()*10, speed: .85+random()*.3, target: null };
+  }
+  let fishSerial=0;
+  function createSpeciesFish(species,index,random=Math.random){
+    const info=speciesInfo(species),f=createFish(index,random);
+    return {...f,id:`${info.id}-${Date.now()}-${++fishSerial}`,species:info.id,
+      name:info.id==='koi'?f.name:`${info.name}${index+1}`,size:info.size,marks:[]};
+  }
+  // Validate the entire plan before changing live fish. Keep identities and meal records of retained fish.
+  function configureSchool(fish,plans,random=Math.random){
+    if(!Array.isArray(plans)||plans.length!==SPECIES.length)throw Error('请为每种鱼填写数量');
+    const bySpecies=new Map();
+    for(const p of plans){
+      if(!SPECIES.some(s=>s.id===p.species)||bySpecies.has(p.species)||!Number.isInteger(p.count)||p.count<0||p.count>60||!Number.isFinite(p.size)||p.size<.45||p.size>1.5)throw Error('数量需为 0–60 的整数，大小需在 45%–150% 之间');
+      bySpecies.set(p.species,p);
+    }
+    const total=plans.reduce((n,p)=>n+p.count,0);
+    if(total<1||total>60)throw Error(total<1?'水景里至少保留一尾鱼':'自选鱼群最多容纳 60 尾，请减少数量');
+    const counts=new Map(),next=[],removed=[];
+    for(const f of fish){const id=speciesInfo(f.species).id,p=bySpecies.get(id),n=counts.get(id)||0;
+      if(n<p.count){next.push(f);counts.set(id,n+1);}else removed.push(f);
+    }
+    const added=[];
+    for(const info of SPECIES){const p=bySpecies.get(info.id);for(let i=counts.get(info.id)||0;i<p.count;i++){const f=createSpeciesFish(info.id,i,random);next.push(f);added.push(f);}}
+    for(const f of next){const p=bySpecies.get(speciesInfo(f.species).id);if(p.resize!==false||added.includes(f))f.size=p.size;}
+    return {fish:next,added,removed};
   }
   // Resident shoal is separate from the saved koi collection and its 60-fish limit.
   function createSilverCarpShoal(random = Math.random) {
@@ -35,7 +80,7 @@
     f.v = 0; f.turn = 0; f.thrust = 0; f.amp = .25; f.beating = false;
     f.depth = f.species === 'silvercarp' ? .23 + random() * .2 : .25 + random() * .55; f.depthGoal = f.depth;
     f.goal = null; f.goalTime = 0; f.rest = 0; f.flee = 0; f.fleeAngle = 0;
-    f.cruise = (.3 + random() * .22) * clamp(Number(f.speed) || 1, .5, 1.5);
+    f.cruise = (.3 + random() * .22) * clamp(Number(f.speed) || 1, .5, 1.5) * (speciesInfo(f.species).cruise || 1);
     f.react = .15 + random() * .9; f.appetite = .55 + random() * .45;
     f.spine = null; f.spineSeg = 0;
   }
@@ -134,8 +179,8 @@
         const R=(L+BODY.length*o.size*this.scale)*.52,near=1-Math.min(1,Math.abs(o.depth-f.depth)*1.6);
         if(d<R){const k=(1-d/R)**2*near;sx-=ox/d*k;sy-=oy/d*k;}
         if((ox*cos+oy*sin)/d>.8&&d<L*1.6&&near>.3){const side=(oy*cos-ox*sin)>0?-1:1,k=.35*(1-d/(L*1.6));sx-=sin*side*k;sy+=cos*side*k;}
-        if(!food&&d<L*2.5&&o.species===f.species){ax+=Math.cos(o.angle);ay+=Math.sin(o.angle);}
-        if(f.species==='silvercarp'&&o.species===f.species&&d<L*5){cx+=ox;cy+=oy;companions++;}
+        if(!food&&d<L*2.5&&(o.species||'koi')===(f.species||'koi')){ax+=Math.cos(o.angle);ay+=Math.sin(o.angle);}
+        if((f.species==='silvercarp'||speciesInfo(f.species).school)&&(o.species||'koi')===(f.species||'koi')&&d<L*5){cx+=ox;cy+=oy;companions++;}
       }
       if(companions&&f.flee<=0){const d=Math.hypot(cx,cy);if(d>L){gx+=cx/d*.65;gy+=cy/d*.65;}}
       const al=Math.hypot(ax,ay);if(al>0){ax/=al;ay/=al;}
@@ -154,7 +199,7 @@
       else f.v*=Math.exp(-dt*(f.v>want*1.6?1.6:.5));
       f.v*=Math.exp(-dt*Math.abs(f.turn)*(silver?.17:.25));
       const bl=f.v/L;
-      f.phase=(f.phase+dt*TAU*(silver?1.22:1)*(.45+f.thrust*(1.1+1.3*Math.min(2.5,bl))+Math.abs(f.turn)*.35))%(TAU*1000);
+      f.phase=(f.phase+dt*TAU*(silver?1.22:speciesInfo(f.species).beat)*(.45+f.thrust*(1.1+1.3*Math.min(2.5,bl))+Math.abs(f.turn)*.35))%(TAU*1000);
       f.amp+=((.14+.86*f.thrust*Math.min(1,.5+bl*.6)+Math.min(.4,Math.abs(f.turn)*.25))-f.amp)*Math.min(1,dt*3);
       x+=Math.cos(f.angle)*f.v*dt;y+=Math.sin(f.angle)*f.v*dt;
       f.x=clamp(x/w,.03,.97);f.y=clamp(y/h,.035,.965);
@@ -166,11 +211,11 @@
     if(!data||!Array.isArray(data.fish)||!data.fish.length) return null;
     const fish=data.fish.slice(0,60).filter(f=>f&&typeof f.name==='string').map((f,i)=>{
       const defaults=createFish(i,randomSeed(i+8));
-      return {...defaults,id:typeof f.id==='string'?f.id.slice(0,80):defaults.id,name:f.name.trim().slice(0,12)||defaults.name,palette:Number.isInteger(f.palette)?clamp(f.palette,0,PALETTES.length-1):0,size:clamp(Number(f.size)||.8,.45,1.5),seed:Number.isFinite(f.seed)?f.seed:defaults.seed,eaten:clamp(Math.floor(Number(f.eaten)||0),0,9999999),marks:Array.isArray(f.marks)?f.marks.slice(0,400).filter(m=>m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.r)&&/^#[0-9a-f]{6}$/i.test(m.color)).map(m=>({x:clamp(m.x,-32,32),y:clamp(m.y,-16,16),r:clamp(m.r,1,8),color:m.color})):[]};
+      return {...defaults,species:speciesInfo(f.species).id,id:typeof f.id==='string'?f.id.slice(0,80):defaults.id,name:f.name.trim().slice(0,12)||defaults.name,palette:Number.isInteger(f.palette)?clamp(f.palette,0,PALETTES.length-1):0,size:clamp(Number(f.size)||.8,.45,1.5),seed:Number.isFinite(f.seed)?f.seed:defaults.seed,eaten:clamp(Math.floor(Number(f.eaten)||0),0,9999999),marks:Array.isArray(f.marks)?f.marks.slice(0,400).filter(m=>m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.r)&&/^#[0-9a-f]{6}$/i.test(m.color)).map(m=>({x:clamp(m.x,-32,32),y:clamp(m.y,-16,16),r:clamp(m.r,1,8),color:m.color})):[]};
     });
     return fish.length?{fish,settings:data.settings&&typeof data.settings==='object'?data.settings:{},daily:data.daily}:null;
   }
-  const api={PALETTES,SILVER_CARP,fishPalette,createSilverCarpShoal,BODY,randomSeed,weatherFromCode,clamp,wrap,createFish,updateSpine,fishPose,PondSimulation,sanitizeSave};
+  const api={PALETTES,SILVER_CARP,SPECIES,speciesInfo,createSpeciesFish,configureSchool,fishPalette,createSilverCarpShoal,BODY,randomSeed,weatherFromCode,clamp,wrap,createFish,updateSpine,fishPose,PondSimulation,sanitizeSave};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.PondCore=api;
 })(typeof window!=='undefined'?window:globalThis);

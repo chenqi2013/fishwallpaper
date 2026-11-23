@@ -11,4 +11,4 @@ case "$PLATFORM" in
 esac
 xcodebuild -project "$ROOT/native/apple/BichiPond.xcodeproj" -scheme "$SCHEME" \
   -configuration Debug -destination "$DESTINATION" -derivedDataPath "$ROOT/build/apple" \
-  CODE_SIGNING_ALLOWED=NO build
+  CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build

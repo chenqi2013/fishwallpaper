@@ -1,7 +1,7 @@
 // Everything alive in the pond besides the simulation: koi drawing, turtles, butterflies, petals, weather.
 (function (root) {
   'use strict';
-  const { PALETTES, fishPalette, BODY, clamp, wrap, fishPose } = root.PondCore;
+  const { PALETTES, fishPalette, speciesInfo, BODY, clamp, wrap, fishPose } = root.PondCore;
   const { halfWidth, girthOf } = root.PondArt;
   const TAU = Math.PI * 2;
   const rgb = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
@@ -19,10 +19,10 @@
   const grow = f => f[3] === 'f' || f[3] === 'b' ? 1.1 : f[3] === 'l' ? 1.02 : 1;
   // Mask in image space: red = above water (no refraction or caustics), green = casts a shadow on the bed,
   // blue = rests on the water and leaves a wet line (flowers on stalks do not).
-  function floatMask(width, height) {
+  function floatMask(width, height, enabled = true) {
     const k = .5, c = document.createElement('canvas'); c.width = Math.round(width * k); c.height = Math.round(height * k);
     const ctx = c.getContext('2d');
-    for (const f of FLOATERS) {
+    for (const f of enabled ? FLOATERS : []) {
       const [x, y, rx, kind, ry = rx, rot = 0] = f, g = grow(f), stalk = kind === 'b' || (kind === 'f' && rx > 25);
       ctx.fillStyle = kind === 'r' ? 'rgb(215,0,215)' : stalk ? 'rgb(255,255,0)' : 'rgb(255,255,255)';
       ctx.beginPath(); ctx.ellipse(x * k, y * k, rx * g * k, ry * g * k, rot, 0, TAU); ctx.fill();
@@ -306,6 +306,7 @@
       const rank = f => ({ r: 0, l: 1, f: f[2] > 25 ? 4 : 2, b: 3 })[f[3]];
       // Each also carries a small spring (angle ja, offset ox/oy) that raindrops knock and that settles back.
       this.floaters = FLOATERS.map(f => ({ f, p: [rnd() * TAU, rnd() * TAU, rnd() * TAU, rnd() * TAU], sp: .8 + rnd() * .4, seed: rnd(), ja: 0, jv: 0, ox: 0, oy: 0, vx: 0, vy: 0, dx: 0, dy: 0 })).sort((a, b) => rank(a.f) - rank(b.f) || b.f[2] - a.f[2]);
+      this.allFloaters = this.floaters; this.floaterDefs = FLOATERS;
       this.petals = []; this.flies = []; this.rain = []; this.snow = []; this.splashes = []; this.wakes = new Map();
       // Lightning in a downpour; each flash asks the app for the thunder that follows it.
       this.bolts = []; this.nextBolt = 15; this.events = []; this.calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -313,6 +314,13 @@
       this.look = lookFor('sunny', false); this.look.shadowDir = [.7, .72];
       this.pose = new Float32Array((BODY.segments + 1) * 4);
       this.spots = []; this.finTint = PALETTES.map(p => [...rgb(p.fin), .9]);
+    }
+    setBackdrop(pond) {
+      this.floaterDefs = pond ? FLOATERS : [];
+      this.floaters = pond ? this.allFloaters : [];
+      this.petals = []; this.flies = []; this.rain = []; this.snow = []; this.splashes = []; this.bolts = [];
+      for(const c of this.crabs){c.state='hidden';c.timer=1;}
+      this.layout(this.w,this.h);
     }
     dragonflyWeather(settings) { return settings.butterflies && !settings.night && (settings.weather === 'sunny' || settings.weather === 'cloudy'); }
     // Something disturbed the water at (x, y): crabs close by bolt for it and dive.
@@ -336,12 +344,12 @@
     layout(w, h) {
       this.w = w; this.h = h; this.scale = clamp(Math.min(w, h) / 800, .62, 1.12);
       const R = this.R, inside = ([x, y]) => x > 20 && x < w - 20 && y > 20 && y < h - 20;
-      this.spots = FLOATERS.filter(f => f[3] !== 'r' && f[2] > 25).map(([x, y]) => R.imageToScreen(x, y)).filter(inside);
-      this.buds = FLOATERS.filter(f => f[3] === 'b').map(([x, y, rx, k, ry = rx, rot = 0]) => R.imageToScreen(x - Math.sin(rot) * ry * .7, y - Math.cos(rot) * ry * .7)).filter(inside);
+      this.spots = this.floaterDefs.filter(f => f[3] !== 'r' && f[2] > 25).map(([x, y]) => R.imageToScreen(x, y)).filter(inside);
+      this.buds = this.floaterDefs.filter(f => f[3] === 'b').map(([x, y, rx, k, ry = rx, rot = 0]) => R.imageToScreen(x - Math.sin(rot) * ry * .7, y - Math.cos(rot) * ry * .7)).filter(inside);
       for (const d of this.dragonflies) { d.x = -1; d.state = 'hover'; d.timer = 1; }
       // Koi may slip under the rim of a leaf, but not through rocks.
       const [x0, y0] = R.imageToScreen(0, 0), [x1, y1] = R.imageToScreen(1, 0), k = Math.hypot(x1 - x0, y1 - y0);
-      this.sim.obstacles = FLOATERS.filter(f => f[2] > 25).map(([x, y, rx, kind, ry = rx]) => { const [sx, sy] = R.imageToScreen(x, y); return { x: sx, y: sy, r: Math.min(rx, ry) * k * (kind === 'r' ? .95 : .55) }; });
+      this.sim.obstacles = this.floaterDefs.filter(f => f[2] > 25).map(([x, y, rx, kind, ry = rx]) => { const [sx, sy] = R.imageToScreen(x, y); return { x: sx, y: sy, r: Math.min(rx, ry) * k * (kind === 'r' ? .95 : .55) }; });
       // Leaves, flowers and rocks on screen, weighted by area, for raindrops to land on.
       this.targets = []; this.targetArea = 0;
       for (const fl of this.floaters) {
@@ -350,7 +358,7 @@
         this.targetArea += Math.PI * rx * ry * k * k; this.targets.push([this.targetArea, fl]);
       }
       // Crabs only live on the rocks and banks that are on screen.
-      this.crabHomes = CRAB_HOMES.map((c, i) => [i, R.imageToScreen(c[0], c[1])]).filter(([, [x, y]]) => x > 30 && x < w - 30 && y > 30 && y < h - 30).map(([i]) => i);
+      this.crabHomes = (this.floaterDefs.length ? CRAB_HOMES : []).map((c, i) => [i, R.imageToScreen(c[0], c[1])]).filter(([, [x, y]]) => x > 30 && x < w - 30 && y > 30 && y < h - 30).map(([i]) => i);
       for (const c of this.crabs) if (!this.crabHomes.includes(c.home)) { c.state = 'hidden'; c.timer = 1 + this.rnd() * 5; }
       this.causticCell = clamp(Math.min(w, h) / 7, 70, 150);
       const [mx, my] = R.imageToScreen(1000, 255); this.moonAt = [clamp(mx, w * .2, w * .8), clamp(my, h * .15, h * .5)]; this.phaseAt = 0;
@@ -359,6 +367,11 @@
     }
     setLook(weather, night, dt, amounts = {}) {
       const target = lookFor(weather, night, amounts.rainAmount, amounts.snowAmount);
+      const backdrop = root.PondThemes?.get(amounts.background);
+      if(backdrop && !backdrop.pond){
+        Object.assign(target,{cloudCover:0,cloudShade:0,skyK:0,glint:0,moon:0,mist:0,tint:[1,1,1],water:[...backdrop.water]});
+        target.caustic *= backdrop.caustic;
+      }
       if (dt === undefined) { const dir = this.look.shadowDir; this.look = target; this.look.shadowDir = dir; }
       else lerpLook(this.look, target, 1 - Math.exp(-dt * 1.1));
       // Clouds sail right and a little down the screen at a pace that reads as moving without hurrying.
@@ -390,7 +403,7 @@
       if (this.flies.length > wantFlies) this.flies.length = wantFlies;
       for (const f of this.flies) { f.a += (rnd() - .5) * dt * 2; f.x += Math.cos(f.a) * 14 * dt; f.y += Math.sin(f.a) * 14 * dt; f.p += dt; if (f.x < 0 || f.x > w || f.y < 0 || f.y > h) f.a += Math.PI; }
       // Lotus petals drift on the surface and get pushed by ripples.
-      if (this.petals.length < 5 && rnd() < dt * .05) {
+      if (this.floaterDefs.length && this.petals.length < 5 && rnd() < dt * .05) {
         const lotus = LOTUS.map(([x, y]) => this.R.imageToScreen(x, y)).filter(([x, y]) => x > -40 && x < w + 40 && y > -40 && y < h + 40), p0 = lotus.length ? lotus[Math.floor(rnd() * lotus.length)] : [rnd() * w, rnd() * h];
         this.petals.push({ x: p0[0] + (rnd() - .5) * 60, y: p0[1] + (rnd() - .5) * 60, a: rnd() * TAU, spin: (rnd() - .5) * .3, vx: (w / 2 - p0[0]) * .02, vy: (h / 2 - p0[1]) * .02, life: 60 + rnd() * 60, age: 0, s: .8 + rnd() * .5 });
       }
@@ -475,14 +488,14 @@
       const off = (6 + (1 - f.depth) * 30) * this.scale, dx = look.shadowDir[0] * off, dy = look.shadowDir[1] * off, sh = [0, 0, 0, .92 - (1 - f.depth) * .22], blur = [(1 - f.depth) * 1.1, 0, 0, 0];
       // Pectoral fins spread when gliding or braking, fold back at speed, the inner one flares in a turn.
       const L = BODY.length * s, bl = f.v / L, pal = fishPalette(f), slender = pal.kind === 'silvercarp', finDef = R.sprites[pal.kind === 'utsuri' ? 'finMoto' : 'fin'];
-      const tint = pal.kind === 'utsuri' ? [1, 1, 1, .92] : f.species === 'silvercarp' ? [...rgb(pal.fin), .85] : this.finTint[f.palette];
+      const tint = pal.kind === 'utsuri' ? [1, 1, 1, .92] : f.species && f.species !== 'koi' ? [...rgb(pal.fin), .85] : this.finTint[f.palette];
       const base = 1.05 - .6 * clamp(bl / 1.4, 0, 1) + (f.thrust < .3 ? Math.sin(this.time * 4.2 + f.seed) * .16 : 0);
       const fins = [[4, .95, 1], [8, .55, .58]];
       for (const [i, spreadK, size] of fins) {
         const px = pose[i * 4], py = pose[i * 4 + 1], nx = pose[i * 4 + 2], ny = pose[i * 4 + 3], heading = Math.atan2(-nx, ny), hw = halfWidth(BODY.nose - i * BODY.length / BODY.segments, girthOf(f.seed), pal.kind) * s * .8;
         for (const side of [1, -1]) {
           const spread = (base + clamp(side * f.turn * .35, -.3, .5)) * spreadK, ang = heading + side * (Math.PI - spread);
-          const X = cx + (px + nx * hw * side - cx) * k, Y = cy + (py + ny * hw * side - cy) * k, fs = s * k * .85 * size;
+          const X = cx + (px + nx * hw * side - cx) * k, Y = cy + (py + ny * hw * side - cy) * k, fs = s * k * .85 * size * (speciesInfo(f.species).finScale || 1);
           R.sprite('under', finDef, X, Y, ang, fs * (slender ? .88 : 1), side * fs * (slender ? .5 : 1), tint, fog);
           if (size === 1) R.sprite('shadow', finDef, X + dx, Y + dy, ang, fs * (slender ? .88 : 1), side * fs * (slender ? .5 : 1), [0, 0, 0, sh[3] * .6], blur);
         }
@@ -557,7 +570,7 @@
     for (const [i, spread, size] of [[8, .6, .58], [4, 1, 1]]) {
       const px = pose[i * 4], py = pose[i * 4 + 1], nx = pose[i * 4 + 2], ny = pose[i * 4 + 3], heading = Math.atan2(-nx, ny), hw = halfWidth(BODY.nose - i * seg, girthOf(f.seed), pal.kind) * s * .8;
       for (const side of [1, -1]) {
-        ctx.save(); ctx.translate(px + nx * hw * side, py + ny * hw * side); ctx.rotate(heading + side * (Math.PI - spread)); ctx.scale(s * .85 * size / finDef.ppu * (pal.kind === 'silvercarp' ? .88 : 1), side * s * .85 * size / finDef.ppu * (pal.kind === 'silvercarp' ? .5 : 1));
+        ctx.save(); ctx.translate(px + nx * hw * side, py + ny * hw * side); ctx.rotate(heading + side * (Math.PI - spread)); ctx.scale(s * .85 * size * (speciesInfo(f.species).finScale || 1) / finDef.ppu * (pal.kind === 'silvercarp' ? .88 : 1), side * s * .85 * size * (speciesInfo(f.species).finScale || 1) / finDef.ppu * (pal.kind === 'silvercarp' ? .5 : 1));
         ctx.globalAlpha = .9; ctx.drawImage(fin, -finDef.px * fin.width, -finDef.py * fin.height); ctx.restore();
       }
     }

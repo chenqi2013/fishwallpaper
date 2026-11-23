@@ -239,3 +239,70 @@ xcrun simctl launch <Watch模拟器UUID> com.anyukang.fishpet.watchkitapp
 Debug 构建可在 `simctl launch` 前加 `SIMCTL_CHILD_BICHI_SELFTEST=1`，在应用 Documents 下输出 `apple-smoke.json`。iOS 检查渲染器、投喂、面板、天气、暂停和存档；手表检查投喂、追食、边界和计数保存。
 
 Apple 包名统一配置在 `native/apple/project.yml` 的 `POND_BUNDLE_ID`（当前 `com.anyukang.fishpet`）。手表包名和 `WKCompanionAppBundleIdentifier` 从它派生；修改后运行 `./scripts/prepare-apple.sh` 重新生成工程。开发团队配置也保存在该文件的 `DEVELOPMENT_TEAM` 中。
+
+### iPhone / iPad 桌面小组件
+
+`BichiPondWidget` 扩展提供小、中两种尺寸：小尺寸显示池塘、锦鲤数量和今日投喂次数；中尺寸增加天气摘要和「投喂」按钮（iOS 17+）。iOS 16 可查看并点击打开应用。组件使用原生静态绘图，按现有锦鲤的花色、大小和种子绘制代表鱼只，不运行网页动画，不显示全部鱼只或手绘笔触。
+
+安装新版本后先打开一次应用，再长按桌面空白处 → 编辑 → 添加小组件，搜索「碧池观鱼」并选择尺寸。点击组件可打开完整池塘；点击投喂按钮会保存一次记录，回到应用后合并到今日投喂，并在池塘中央显示一批鱼食。小组件的数据刷新由 WidgetKit 调度，投喂后请求刷新；不保证持续动画或固定刷新频率。
+
+手机应用与扩展通过 `group.$(POND_BUNDLE_ID)` 的 App Group 共享存储。当前标识为 `group.com.anyukang.fishpet`，扩展包名为 `com.anyukang.fishpet.widget`。真机签名时，`BichiPond` 与 `BichiPondWidget` 两个 target 需要相同开发团队和同一个 App Groups 权限；配置已保存在工程、entitlements 与 `project.yml`，重新生成工程会保留。模拟器构建采用本地 ad-hoc 签名以携带模拟权限，不需要真机开发证书。
+
+桌面投喂使用独立的每日计数器和进程间文件锁，网页存档保留已合并的计数，防止旧存档覆盖、连续点击和重复读取导致计数丢失或重复；到本地午夜重置今日显示。已有网页存档仍兼容。
+
+```sh
+./scripts/test-apple-widget.sh  # 网页同步与原生共享存储测试
+./scripts/build-apple.sh ios   # 同时编译、嵌入桌面小组件
+```
+
+Debug 验证：`SIMCTL_CHILD_BICHI_WIDGET_SELFTEST=1 xcrun simctl launch --terminate-running-process <iPhone模拟器UUID> com.anyukang.fishpet` 会调用两次与按钮相同的 App Intent，并验证主应用读取两次也不会重复计数；结果写入 Documents/widget-smoke.json。`BICHI_WIDGET_PREVIEW=1` 可在 Debug 应用中显示两种组件的实际共用视图，供布局核对（不会改变正式应用入口）。
+
+本次验证：31 项 JavaScript 测试通过；原生测试覆盖快照、旧存档、投喂确认、80 次并发写入、重启和跨天；模拟器中扩展注册、App Intent 和网页数据同步验证通过；手机真机架构编译通过，尚未在真机桌面验证。组件预览与自检结果位于 `output/apple/widgets.png`、`output/apple/widget-smoke.json`。
+
+
+桌面锦鲤短游动（iOS 17+）：池面可点击「逗鱼」，不增加投喂次数；中尺寸的投喂也会触发动作。鱼使用独立的头、后半身和尾鳍矢量层，尾鳍与后半身用低阻尼弹性动画产生多次往返，并与约 1.8 秒的前进、转向同时进行；不采用网页计时器或无限循环。系统开启减弱动态效果或降低亮度时使用静止姿态。小尺寸底部标题可打开完整池塘。动画的桌面播放仍由 WidgetKit 决定，iOS 16 不播放此效果。
+
+Debug 的 `BICHI_WIDGET_SWIM_TEST=1` 在应用退入后台后延迟 20 秒调用同一个逗鱼 Intent，便于在模拟器桌面录屏核对。此路径不进入 Release 构建。
+
+### iOS 横屏与极简主页面
+
+手机和 iPad 应用仅支持左右横屏。主页面默认隐藏标题、时间天气卡片、诗句、统计和底部工具栏，只在安全区域内的右上角显示「更多」。菜单依次为「投喂」「我的鱼群」「声音」「设置」「全屏」；投喂和声音显示开关状态，食量榜和天气入口暂不显示。投喂开启后轻点池面即可喂鱼。点击池面空白处关闭菜单时不会顺带投喂；Esc 也可关闭菜单。全屏模式自动隐藏系统指示条，仍可通过更多菜单退出。
+
+原有存档、鱼只编辑、声音细项和画面设置继续使用。这个布局仅在 iOS 原生外壳启用，其他宿主使用已有界面。运行 `./scripts/prepare-apple.sh` 后重新编译即可同步网页资源。`BICHI_SELFTEST=1` 的 Debug 自检会验证横屏、旧界面隐藏、五项菜单、投喂切换、设置面板、全屏进出和关闭菜单不误投喂，结束时展开菜单供截图核对。
+
+### 10 套可切换的水景背景
+
+在「更多 → 设置 → 水景背景」点击缩略图选择，选择会随存档保存，重启后恢复；锦鲤、手绘花纹和投喂记录保持不变。
+
+| 风格 | 场景 |
+| --- | --- |
+| 碧荷清池 | 原版荷塘与荷叶 |
+| 珊瑚浅海 | 碧蓝水色与彩色珊瑚 |
+| 玻璃海湾 | 通透海水与白沙细纹 |
+| 海藻森林 | 翡翠水色与海藻林 |
+| 山涧卵石 | 清溪、卵石与苔岸 |
+| 雨林沉木 | 琥珀水色、沉木与水草 |
+| 青山草缸 | 岩石、水草与白沙小径 |
+| 禅意岩池 | 玄石、浅砂与极简留白 |
+| 深蓝海沟 | 深蓝岩床与水下幽光 |
+| 星砂秘境 | 幽光水草与幻想水境 |
+
+新增 9 张背景使用内置 image_gen 生成，最终 JPG 与缩略图保存在 `assets/backgrounds/`；完整生成提示词见 `assets/backgrounds/PROMPTS.json`。原版继续使用 `assets/pond.jpg`。全部为俯视水底素材，图中不包含固定鱼只，游鱼和水波由应用实时绘制。
+
+原图的荷叶坐标和碰撞只用于原版荷塘。新水下场景停用这些旧遮罩、岸上动物、花瓣及雨雪，保留用户的原始开关设置，切回荷塘后恢复。切换直接更新已有渲染器的底图和遮罩纹理，避免重建鱼群与堆积 GPU 对象；载入失败保留当前画面，连续快速选择以最后一次为准。Canvas 2D 回退也同步切换底图。
+
+iOS 桌面小组件会读取同一背景选择，并使用压缩后的原生图片。Apple、macOS、Android、Windows 与静态网页的打包脚本均包含新素材；`scripts/embed.mjs` 同时生成 `assets/themes-data.js`，直接打开 HTML 也可离线切换。当前已验证网页逻辑、iOS 模拟器和真机架构编译，未重新运行其余平台的原生应用。
+
+Debug 环境 `BICHI_BACKDROP_SELFTEST=1` 会逐套加载并检查同一渲染器、同一鱼群、投喂记录、持久化、荷叶遮罩，以及失败回退和快速切换；报告写入 Documents/background-smoke.json，结束时选中珊瑚浅海并打开设置页。
+
+### 多品种鱼群、数量与大小
+
+「更多 → 我的鱼群」保留原有锦鲤，再提供 10 种观赏鱼：金鱼、孔雀鱼、斗鱼、红绿灯鱼、斑马鱼、神仙鱼、七彩神仙鱼、玛丽鱼、月光鱼、小丑鱼。每个品种有独立的俯视轮廓、尾鳍、配色或条纹，游速与摆尾节奏也有所区别。常见品种参考 [Petco 观赏鱼分类](https://www.petco.com/category/fish/aquatic-life/freshwater-fish)和 [Florida Aquarium 小丑鱼资料](https://www.flaquarium.org/explore/habitats/heart-of-the-sea/clownfish/)，并非销量排名。
+
+品种卡片中输入数量或使用加减按钮，设为 0 即不保留该品种，再点「应用鱼群配置」。自选鱼总量为 1–60 尾；独立的青鲢住客仍可在设置中开关。减少数量时保留该品种排在前面的鱼，保留下来的名字、手绘花纹及吃食记录不变。单纯修改数量不会统一原有鱼的大小。
+
+每个品种的大小滑杆范围为 45%–150%，移动后应用即可统一调整该品种；下方「我的小伙伴」也可逐尾实时缩放、改名和放生。展开「单独添加与命名」可选择品种、数量、大小和名字批量加入；锦鲤继续支持花色与手绘。比例是画面尺寸，不表示真实成鱼体长。
+
+品种、数量和大小随原有存档保存，旧存档自动按锦鲤读取；未知品种安全回退锦鲤。iOS 桌面小组件同步读取品种与尺寸，并使用对应的原生简化造型。Apple Watch 仍为原有独立锦鲤池，尚未加入手机鱼群同步。
+
+`npm test` 覆盖数量上限、输入校验、原有鱼保留、品种尺寸存档、多品种追食与游动稳定性、轮廓及纹理。Debug 的 `BICHI_FISH_SELFTEST=1` 会通过真实页面控件验证选择、批量加入、尺寸调整、放生与跨页面保存同步，输出 Documents/fish-smoke.json；随后使用 `BICHI_FISH_REOPEN=1` 验证重启读取，输出 Documents/fish-reopen.json。自检会修改模拟器测试鱼群，仅在显式启用的 Debug 环境运行。

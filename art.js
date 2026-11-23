@@ -1,7 +1,8 @@
 // Procedural sprites: koi, fins, turtles, butterflies and small props, painted once into canvases.
 (function (root) {
   'use strict';
-  const { BODY, randomSeed, fishPalette } = root.PondCore;
+  const { BODY, randomSeed, fishPalette, SPECIES } = root.PondCore;
+  const profiles = Object.fromEntries(SPECIES.filter(s=>s.id!=='koi').map(s=>[s.id,s]));
   const TAU = Math.PI * 2;
   const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
   const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -28,6 +29,13 @@
   // clearly narrower than the body; the body swells to its widest over the pectoral fins and front of the
   // dorsal fin (about two fifths back), then tapers to a thick tail stalk.
   function halfWidth(x, girth, kind) {
+    const profile=profiles[kind];
+    if(profile){
+      const t=(BODY.nose-x)/profile.length;if(t<0||t>1)return 0;
+      const p=profile.peak,W=profile.width*girth;
+      const end=t>.93?Math.sqrt(Math.max(0,1-((t-.93)/.07)**2)):1;
+      return W*(t<p?Math.pow(1-(1-t/p)**2,.55):1-.84*Math.pow((t-p)/(1-p),1.2))*end;
+    }
     const silver = kind === 'silvercarp', len = silver ? 70 : 64, t = (BODY.nose - x) / len;
     if (t < 0 || t > 1) return 0;
     const peak = silver ? .32 : .42, W = (silver ? 7.2 : 9.4) * girth;
@@ -76,10 +84,65 @@
   }
   // Heavy per-pixel layers, cached per palette/seed/resolution; marks are composited on top cheaply.
   const layerCache = new Map();
+  function aquariumLayers(pal,seed,ppu){
+    const W=Math.round(BODY.width*ppu),H=Math.round(BODY.half*2*ppu),girth=girthOf(seed),kind=pal.kind;
+    const albedo=new ImageData(W,H),shade=new Float32Array(W*H),spec=new Float32Array(W*H),fin=new ImageData(W,H);
+    const base=hex(pal.base),accent=hex(pal.spot),finC=hex(pal.fin),noise=valueNoise(seed+7),root=BODY.nose-pal.length+5;
+    for(let py=0;py<H;py++)for(let px=0;px<W;px++){
+      const x=(px+.5)/ppu+BODY.left,y=(py+.5)/ppu-BODY.half,ay=Math.abs(y),i=py*W+px,j=i*4,w=halfWidth(x,girth,kind);
+      if(w>0&&ay<w+.5/ppu){
+        const v=ay/w,nz=Math.sqrt(Math.max(0,1-v*v));let color=base.slice();
+        const blend=(c,k)=>{color=color.map((n,z)=>mix(n,c[z],clamp01(k)));};
+        if(kind==='goldfish'){blend(accent,.22+.25*nz);blend([239,91,29],smooth(.42,.68,noise(x*.075,y*.12))*.6);}
+        if(kind==='guppy'){blend([226,221,170],smooth(.15,.85,v));blend([32,82,103],smooth(.66,.78,noise(x*.3,y*.4))*.85);blend(accent,smooth(16,27,x)*.6);}
+        if(kind==='betta'){blend([36,195,203],Math.pow(nz,3)*(.35+.3*Math.sin(x*.5)**2));blend(accent,smooth(.5,1,v)*.65);}
+        if(kind==='neon'){blend([218,40,55],(1-smooth(0,9,x))*smooth(.4,.8,v));blend(accent,(1-smooth(.12,.3,Math.abs(v-.48)))*smooth(-29,-22,x));}
+        if(kind==='zebra')blend(accent,smooth(.1,.5,Math.cos(v*15+x*.025))*.95);
+        if(kind==='angel')blend(accent,Math.max(...[23,1,-13].map(c=>1-smooth(2,4,Math.abs(x-c))))*.94);
+        if(kind==='discus')blend(accent,smooth(.28,.65,Math.sin(x*.65+Math.sin(y*.65)*1.7))*.9);
+        if(kind==='molly')blend(accent,Math.pow(nz,8)*.3+smooth(.83,.97,noise(x*1.2,y*1.2))*.6);
+        if(kind==='platy'){blend(accent,.25+.4*(1-nz));blend([28,43,45],1-smooth(-15,-9,x));}
+        if(kind==='clownfish'){
+          const band=Math.min(...[24,3,-15].map(c=>Math.abs(x-c)));
+          blend([27,36,36],1-smooth(4,5.4,band));blend(accent,1-smooth(2.6,3.5,band));
+        }
+        const scale=.95+.05*Math.cos(x*3.8+Math.round(y*1.3)*2.3)*Math.cos(y*4.8),mottle=.96+.08*noise(x*.25,y*.3);
+        for(let k=0;k<3;k++)albedo.data[j+k]=color[k]*scale*mottle;
+        albedo.data[j+3]=clamp01((w-ay)*ppu+.5)*255;shade[i]=.72+.28*nz;spec[i]=.045*Math.pow(nz,8);
+      }
+      // A broad tail grows from the shortened body, and remains part of the bending sprite strip.
+      if(x<root+1&&x>-58){
+        const u=clamp01((root-x)/(root+57)),fan=['fan','veil','double'].includes(pal.tail);
+        let span=1.6+(fan?11:7.5)*Math.pow(u,.65);
+        if(pal.tail==='round'||pal.tail==='veil')span*=Math.pow(Math.max(0,Math.sin(Math.PI*u*.91)),.35);
+        const end=-57+(pal.tail==='fork'?9:pal.tail==='lyre'?15:pal.tail==='double'?6:0)*(1-Math.min(1,ay/11.5))**2;
+        const edge=Math.min(span-ay,x-end,root+1-x);
+        if(edge>-.5){
+          const angle=Math.atan2(y,root-x+1),ray=Math.pow(.5+.5*Math.cos(angle*35),6);let color=finC.slice();
+          if(kind==='guppy'){const spots=Math.sin(x*.7+seed)*Math.cos(y*.85+x*.15);color=color.map((c,k)=>mix(c,[29,77,116][k],smooth(.45,.75,spots)*.9));}
+          if(kind==='betta')color=color.map((c,k)=>mix(c,accent[k],u*.6));
+          if(kind==='clownfish'&&(u>.8||ay>span-1.5))color=[37,41,35];
+          const split=pal.tail==='double'?(.45+.55*smooth(.2,2,ay)):1;
+          for(let k=0;k<3;k++)fin.data[j+k]=color[k]*(.85+.15*ray);
+          fin.data[j+3]=clamp01((edge+.5)*ppu)*255*(.48+.3*ray)*split;
+        }
+      }
+      if((kind==='betta'||kind==='angel')&&x>-19&&x<15&&ay>w&&ay<13){
+        const extent=kind==='betta'?12*Math.sin((x+19)/34*Math.PI):5+7*(1-(x+19)/34);
+        if(ay<extent){for(let k=0;k<3;k++)fin.data[j+k]=finC[k];fin.data[j+3]=125+65*Math.sin(x*1.7+ay*.9)**2;}
+      }
+    }
+    return {W,H,ppu,girth,albedo,shade,spec,fin,kind,pal};
+  }
   function fishLayers(palette, seed, ppu, species) {
     const key = `${species || 'koi'}:${palette}:${seed}:${ppu}`;
     if (layerCache.has(key)) return layerCache.get(key);
     const pal = fishPalette({ palette, species }), kind = pal.kind, girth = girthOf(seed), pattern = patternFor(kind, seed), grain = valueNoise(seed + 7);
+    if(profiles[kind]){
+      const layers=aquariumLayers(pal,seed,ppu);
+      if(layerCache.size>90)layerCache.delete(layerCache.keys().next().value);
+      layerCache.set(key,layers);return layers;
+    }
     const W = Math.round(BODY.width * ppu), H = Math.round(BODY.half * 2 * ppu), N = W * H;
     const albedo = new ImageData(W, H), shade = new Float32Array(N), spec = new Float32Array(N), fin = new ImageData(W, H);
     const base = hex(pal.base), hiC = hex(pal.spot), sumiC = hex(pal.second || pal.spot), finC = hex(pal.fin);
@@ -242,7 +305,7 @@
     }
     ctx.globalCompositeOperation = 'source-over';
     for (const s of [-1, 1]) {
-      if (L.kind !== 'silvercarp') {
+      if (L.kind !== 'silvercarp' && !profiles[L.kind]) {
       ctx.beginPath(); ctx.moveTo(32.6, s * 1.9); ctx.quadraticCurveTo(34, s * 2.3, 34.7, s * 3.5);
       ctx.strokeStyle = dark ? 'rgba(60,70,66,.55)' : 'rgba(214,196,168,.55)'; ctx.lineWidth = .38; ctx.stroke();
       }

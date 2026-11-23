@@ -26,10 +26,12 @@ fi
 echo "▸ Bundling web app…"
 cp "$ROOT/native/macos/Info.plist" "$CONTENTS/Info.plist"
 plutil -lint -s "$CONTENTS/Info.plist"
-for f in index.html app.js core.js art.js gl.js scene.js audio.js style.css; do
+for f in index.html app.js core.js themes.js art.js gl.js scene.js audio.js style.css; do
   cp "$ROOT/$f" "$CONTENTS/Resources/$f"
 done
-cp "$ROOT/assets/pond.jpg" "$ROOT/assets/pond-data.js" "$ROOT/assets/favicon.svg" "$CONTENTS/Resources/assets/"
+cp "$ROOT/assets/pond.jpg" "$ROOT/assets/pond-data.js" "$ROOT/assets/themes-data.js" "$ROOT/assets/favicon.svg" "$CONTENTS/Resources/assets/"
+
+cp -R "$ROOT/assets/backgrounds" "$CONTENTS/Resources/assets/"
 
 echo "▸ Generating app icon…"
 # assets/app-icon.png: 1024 px, drawn on Apple's icon grid (824 px rounded square with its own shadow).

@@ -9,11 +9,13 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
   <script src="core.js" defer></script>
+  <script src="themes.js" defer></script>
   <script src="art.js" defer></script>
   <script src="gl.js" defer></script>
   <script src="scene.js" defer></script>
   <script src="audio.js" defer></script>
   <script src="assets/pond-data.js" defer></script>
+  <script src="assets/themes-data.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -23,6 +25,16 @@
     <canvas id="world" tabindex="0" aria-label="交互池塘：点击水面投喂锦鲤，按空格在中央投喂"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <canvas id="labels" aria-hidden="true"></canvas>
+    <details id="app-menu" class="app-menu">
+      <summary aria-label="更多" title="更多"><span data-icon="more"></span><span>更多</span></summary>
+      <nav class="app-menu-items" aria-label="池塘更多操作">
+        <button type="button" data-app-action="feed" aria-pressed="true"><span data-icon="feed"></span><span>投喂</span><small data-app-state="feed">已开启</small></button>
+        <button type="button" data-app-action="fish"><span data-icon="fish"></span><span>我的鱼群</span></button>
+        <button type="button" data-app-action="sound" aria-pressed="false"><span data-app-icon="sound" data-icon="sound-off"></span><span>声音</span><small data-app-state="sound">已关闭</small></button>
+        <button type="button" data-app-action="settings"><span data-icon="sliders"></span><span>设置</span></button>
+        <button type="button" data-app-action="fullscreen" aria-pressed="false"><span data-icon="expand"></span><span data-app-label="fullscreen">全屏</span></button>
+      </nav>
+    </details>
     <header class="masthead ui">
       <span class="seal" aria-hidden="true">观</span>
       <div><h1>碧池观鱼</h1><p>A LITTLE POND, A QUIET MIND</p></div>
@@ -40,7 +52,7 @@
       <nav class="dock" aria-label="池塘工具">
         <button id="feed-button" class="dock-button active" aria-pressed="true"><span data-icon="feed"></span><span>投喂</span></button>
         <span class="dock-divider"></span>
-        <button class="dock-button" data-panel="fish"><span data-icon="fish"></span><span>我的锦鲤</span></button>
+        <button class="dock-button" data-panel="fish"><span data-icon="fish"></span><span>我的鱼群</span></button>
         <button class="dock-button" data-panel="ranking"><span data-icon="trophy"></span><span>食量榜</span></button>
         <button class="dock-button" data-panel="weather"><span data-icon="sun"></span><span>天气</span></button>
         <span class="dock-divider"></span>
@@ -53,7 +65,7 @@
     <div id="toast" role="status" aria-live="polite"></div>
   </main>
   <dialog id="panel" aria-labelledby="panel-title">
-    <div class="panel-header"><div><span class="eyebrow" id="panel-eyebrow">MY LITTLE POND</span><h2 id="panel-title">我的锦鲤</h2></div><button class="icon-button close-panel" aria-label="关闭面板" data-icon="close"></button></div>
+    <div class="panel-header"><div><span class="eyebrow" id="panel-eyebrow">MY LITTLE POND</span><h2 id="panel-title">我的鱼群</h2></div><button class="icon-button close-panel" aria-label="关闭面板" data-icon="close"></button></div>
     <div id="panel-content"></div>
   </dialog>
 </body>

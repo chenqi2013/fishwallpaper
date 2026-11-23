@@ -658,6 +658,15 @@ void main(){
 
     const api = {
       kind: 'webgl2', ripples: !!floatRT, sprites, resize, imageToScreen, setFish, render,
+      setBedImage(image, mask) {
+        gl.bindTexture(gl.TEXTURE_2D, bedTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, image); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.bindTexture(gl.TEXTURE_2D, floatTex);
+        if(mask)gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, mask);
+        else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+        gl.generateMipmap(gl.TEXTURE_2D);
+        bedImage=image;state.bed=fitBed(image.width,image.height,state.w,state.h);
+      },
       drop(x, y, r, s) { if (drops.length < 96) drops.push([x, y, r, s]); },
       // One leaf, flower or rock from the painting (image px ellipse), turned by angle and moved by (dx, dy) screen px.
       floater(ix, iy, irx, iry, rot, angle, dx, dy, push, snowK = 1, wetKind = 1, pool = 0, seed = 0) {
@@ -724,6 +733,7 @@ void main(){
     for (const l of LAYERS) queue[l] = [];
     return {
       kind: '2d', ripples: false, sprites,
+      setBedImage(image) {bedImage=image;state.bed=fitBed(image.width,image.height,state.w,state.h,false);},
       resize(w, h, dpr) {
         Object.assign(state, { w, h, dpr: Math.min(dpr, 1.5) });
         canvas.width = Math.round(w * state.dpr); canvas.height = Math.round(h * state.dpr);
