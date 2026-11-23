@@ -10,3 +10,7 @@ native/windows/obj/
 .claude/
 node_modules/
 .DS_Store
+# Generated Apple web resources, icons and per-user Xcode state
+native/apple/Web/
+native/apple/*Assets.xcassets/
+**/xcuserdata/

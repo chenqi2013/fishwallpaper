@@ -202,3 +202,40 @@ gh auth login              # 首次使用时登录
 验证：已在 Android 14 / 15 / 16 模拟器（Pixel 6，WebView 113 / 133，主机 GPU）上安装并设为桌面与锁屏壁纸，确认池塘在主屏幕上以 60 帧、1082×2402 原生分辨率实时渲染，轻点空白处投喂、滑动不投喂，应用里切换下雨后桌面随之下雨，被应用遮挡时 CPU 占用降为零。
 
 安装：把 APK 传到手机（隔空投送不可用于安卓，可用网盘/USB/局域网），点开安装并允许「安装未知来源应用」。
+
+## iOS 与 Apple Watch
+
+新增工程位于 `native/apple/BichiPond.xcodeproj`，需要 Xcode 和 XcodeGen（`brew install xcodegen`）。首次打开工程前运行：
+
+```sh
+./scripts/prepare-apple.sh
+open native/apple/BichiPond.xcodeproj
+```
+
+- **BichiPond**：iOS 16+，支持 iPhone 和 iPad。通过 WKWebView 离线加载原有完整池塘，保留投喂、养鱼、手绘花纹、天气、声音与本地存档；进入后台暂停，回到前台恢复。网页存档另有原生备份。
+- **BichiPondWatch**：watchOS 10+，可独立运行。使用 SwiftUI Canvas 绘制 8 尾锦鲤，轻点水面或「投喂」按钮喂鱼，锦鲤会追食；设置可切换月色和游动速度。投喂次数与设置保存在手表上，后台和屏幕暗下时停止动画更新。
+
+手表是轻量原生版本，不包含网页端的天气查询、声音合成、鱼只编辑或跨设备存档同步。iOS 版本作为应用运行；不提供系统桌面动态壁纸，手表版本也不是系统表盘。
+
+命令行编译（无需签名的模拟器版本）：
+
+```sh
+./scripts/build-apple.sh ios
+./scripts/build-apple.sh watch
+```
+
+产物分别位于 `build/apple/Build/Products/Debug-iphonesimulator/BichiPond.app` 与 `build/apple/Build/Products/Debug-watchsimulator/BichiPondWatch.app`。安装到已启动的对应模拟器：
+
+```sh
+xcrun simctl list devices booted
+xcrun simctl install <iPhone模拟器UUID> build/apple/Build/Products/Debug-iphonesimulator/BichiPond.app
+xcrun simctl launch <iPhone模拟器UUID> com.anyukang.fishpet
+xcrun simctl install <Watch模拟器UUID> build/apple/Build/Products/Debug-watchsimulator/BichiPondWatch.app
+xcrun simctl launch <Watch模拟器UUID> com.anyukang.fishpet.watchkitapp
+```
+
+网页源文件修改后重新运行 `prepare-apple.sh`，再从 Xcode 编译；生成的 `Web/` 和图标目录不纳入版本控制。真机安装需在两个 target 的 Signing & Capabilities 中选择自己的开发团队，并使用配对的 iPhone / Apple Watch。当前验证范围为模拟器，尚未验证真机耗电和长时间运行。
+
+Debug 构建可在 `simctl launch` 前加 `SIMCTL_CHILD_BICHI_SELFTEST=1`，在应用 Documents 下输出 `apple-smoke.json`。iOS 检查渲染器、投喂、面板、天气、暂停和存档；手表检查投喂、追食、边界和计数保存。
+
+Apple 包名统一配置在 `native/apple/project.yml` 的 `POND_BUNDLE_ID`（当前 `com.anyukang.fishpet`）。手表包名和 `WKCompanionAppBundleIdentifier` 从它派生；修改后运行 `./scripts/prepare-apple.sh` 重新生成工程。开发团队配置也保存在该文件的 `DEVELOPMENT_TEAM` 中。

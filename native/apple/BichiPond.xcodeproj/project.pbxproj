@@ -1,0 +1,454 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02EE99766AF6B435BCF81C51 /* PondApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600EBE6370D08668498B2F5F /* PondApp.swift */; };
+		2488D6E997612A56B95391C7 /* BichiPondWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 95E8E620072C940373FCE9A2 /* BichiPondWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		860AD3A2492D0C866474DAA4 /* WatchAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ACF858467FEC75C32C316D2D /* WatchAssets.xcassets */; };
+		BCAFC05B66C7A0FD7E9AD6E0 /* PondWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C69F492A6A4FFD78999D776 /* PondWatchApp.swift */; };
+		D159AFC6E79173FA4DF37DF5 /* iOSAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C55A1116135F4ECE49FEC5A7 /* iOSAssets.xcassets */; };
+		D4E7CD8B56A740529F5BD9C4 /* Web in Resources */ = {isa = PBXBuildFile; fileRef = 5E78D3C48F226119CB4AEB29 /* Web */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F2401BC26E0DEE27F20EA828 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5C5D5BDFF09C999F7CE58F39 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E1FC6DF1E58FD32907DA8FB9;
+			remoteInfo = BichiPondWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A2B8FE2A3DD07CAEB2A2429A /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				2488D6E997612A56B95391C7 /* BichiPondWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		5E78D3C48F226119CB4AEB29 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = SOURCE_ROOT; };
+		600EBE6370D08668498B2F5F /* PondApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondApp.swift; sourceTree = "<group>"; };
+		6CD50FC3FBD4A34154A2940D /* BichiPond.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BichiPond.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7C69F492A6A4FFD78999D776 /* PondWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondWatchApp.swift; sourceTree = "<group>"; };
+		95E8E620072C940373FCE9A2 /* BichiPondWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BichiPondWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		ACF858467FEC75C32C316D2D /* WatchAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = WatchAssets.xcassets; sourceTree = "<group>"; };
+		C55A1116135F4ECE49FEC5A7 /* iOSAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = iOSAssets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		002CEBF01C9075202B083EB4 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				600EBE6370D08668498B2F5F /* PondApp.swift */,
+			);
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		29AF74E1C50D66E15B659188 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				7C69F492A6A4FFD78999D776 /* PondWatchApp.swift */,
+			);
+			path = Watch;
+			sourceTree = "<group>";
+		};
+		5515F08E451FAE1E46A45D84 = {
+			isa = PBXGroup;
+			children = (
+				C55A1116135F4ECE49FEC5A7 /* iOSAssets.xcassets */,
+				ACF858467FEC75C32C316D2D /* WatchAssets.xcassets */,
+				5E78D3C48F226119CB4AEB29 /* Web */,
+				002CEBF01C9075202B083EB4 /* iOS */,
+				29AF74E1C50D66E15B659188 /* Watch */,
+				5A1C09A38536F4139A5D25CE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5A1C09A38536F4139A5D25CE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6CD50FC3FBD4A34154A2940D /* BichiPond.app */,
+				95E8E620072C940373FCE9A2 /* BichiPondWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B1648CE57A46A02263A3F872 /* BichiPond */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7BDE3455F8F5B1F9328388E3 /* Build configuration list for PBXNativeTarget "BichiPond" */;
+			buildPhases = (
+				0AF6B6F325226F656C118BFC /* Sources */,
+				9D3031302672ADB402024D4C /* Resources */,
+				A2B8FE2A3DD07CAEB2A2429A /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CBFAD979270245CA4AD44D31 /* PBXTargetDependency */,
+			);
+			name = BichiPond;
+			packageProductDependencies = (
+			);
+			productName = BichiPond;
+			productReference = 6CD50FC3FBD4A34154A2940D /* BichiPond.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E1FC6DF1E58FD32907DA8FB9 /* BichiPondWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D814B0BACD8293E474871812 /* Build configuration list for PBXNativeTarget "BichiPondWatch" */;
+			buildPhases = (
+				F3D6DE1C4278AB5802277ADC /* Sources */,
+				8B4A9F5BF17A6960AD251672 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BichiPondWatch;
+			packageProductDependencies = (
+			);
+			productName = BichiPondWatch;
+			productReference = 95E8E620072C940373FCE9A2 /* BichiPondWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5C5D5BDFF09C999F7CE58F39 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					B1648CE57A46A02263A3F872 = {
+						DevelopmentTeam = 5PSV6DLA9W;
+						ProvisioningStyle = Automatic;
+					};
+					E1FC6DF1E58FD32907DA8FB9 = {
+						DevelopmentTeam = 5PSV6DLA9W;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 3AA9E3993D436D843D1E21C6 /* Build configuration list for PBXProject "BichiPond" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 5515F08E451FAE1E46A45D84;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5A1C09A38536F4139A5D25CE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B1648CE57A46A02263A3F872 /* BichiPond */,
+				E1FC6DF1E58FD32907DA8FB9 /* BichiPondWatch */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8B4A9F5BF17A6960AD251672 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				860AD3A2492D0C866474DAA4 /* WatchAssets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9D3031302672ADB402024D4C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4E7CD8B56A740529F5BD9C4 /* Web in Resources */,
+				D159AFC6E79173FA4DF37DF5 /* iOSAssets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0AF6B6F325226F656C118BFC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				02EE99766AF6B435BCF81C51 /* PondApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3D6DE1C4278AB5802277ADC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BCAFC05B66C7A0FD7E9AD6E0 /* PondWatchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CBFAD979270245CA4AD44D31 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E1FC6DF1E58FD32907DA8FB9 /* BichiPondWatch */;
+			targetProxy = F2401BC26E0DEE27F20EA828 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		14182CDA0B47216CEBDF4953 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 5PSV6DLA9W;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "碧池观鱼";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.3.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				POND_BUNDLE_ID = com.anyukang.fishpet;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		3466493200D518D01BD2898E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(POND_BUNDLE_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		509ADDB8E2E6F1C4FAF0B0F8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(POND_BUNDLE_ID)";
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(POND_BUNDLE_ID).watchkitapp";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		7062D7A8CADD9B808FD1CFAF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 5PSV6DLA9W;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "碧池观鱼";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.3.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				POND_BUNDLE_ID = com.anyukang.fishpet;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		A177E4A65501EDA4490D1F80 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(POND_BUNDLE_ID)";
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(POND_BUNDLE_ID).watchkitapp";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		C147056D148564E9CF9016DE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(POND_BUNDLE_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3AA9E3993D436D843D1E21C6 /* Build configuration list for PBXProject "BichiPond" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				14182CDA0B47216CEBDF4953 /* Debug */,
+				7062D7A8CADD9B808FD1CFAF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7BDE3455F8F5B1F9328388E3 /* Build configuration list for PBXNativeTarget "BichiPond" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C147056D148564E9CF9016DE /* Debug */,
+				3466493200D518D01BD2898E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D814B0BACD8293E474871812 /* Build configuration list for PBXNativeTarget "BichiPondWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A177E4A65501EDA4490D1F80 /* Debug */,
+				509ADDB8E2E6F1C4FAF0B0F8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5C5D5BDFF09C999F7CE58F39 /* Project object */;
+}
