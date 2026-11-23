@@ -35,8 +35,8 @@ struct PondWidget: Widget {
     }
     private var configuration: some WidgetConfiguration {
         StaticConfiguration(kind: PondWidgetStore.kind, provider: PondProvider()) { PondWidgetView(entry: $0) }
-            .configurationDisplayName("碧池观鱼")
-            .description("把一方池塘放在桌面，看看锦鲤，投下一点欢喜。")
+            .configurationDisplayName("Aqualume")
+            .description("把水族馆放在桌面，欣赏游鱼，轻点投喂。")
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

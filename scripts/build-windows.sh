@@ -1,5 +1,5 @@
 #!/bin/zsh
-# 碧池观鱼 · build the Windows desktop-wallpaper app into dist/碧池观鱼-Windows-<version>.zip.
+# Aqualume · build the Windows desktop-wallpaper app into dist/Aqualume-Windows-<version>.zip.
 # Needs the .NET SDK (8 or later; builds on macOS/Linux too): https://dot.net — or set DOTNET to its path.
 # The app targets .NET Framework 4.8 and WebView2, both already part of Windows 10/11, so nothing else is installed.
 set -euo pipefail
@@ -9,27 +9,14 @@ DOTNET="${DOTNET:-$(command -v dotnet || echo "$HOME/.dotnet/dotnet")}"
 VERSION="1.2.1"
 PROJ="$ROOT/native/windows"
 OUT="$ROOT/build/windows/BichiPond"
-ZIP="$ROOT/dist/碧池观鱼-Windows-$VERSION.zip"
+ZIP="$ROOT/dist/Aqualume-Windows-$VERSION.zip"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 echo "▸ Generating the icon…"
-# The rounded pond tile from assets/app-icon.png, at every size Windows asks for, packed as PNG-in-ICO.
-sips -c 824 824 "$ROOT/assets/app-icon.png" --out "$WORK/tile.png" >/dev/null
-for s in 16 20 24 32 40 48 64 96 128 256; do sips -z $s $s "$WORK/tile.png" --out "$WORK/$s.png" >/dev/null; done
-python3 - "$WORK" "$PROJ/AppIcon.ico" <<'PY'
-import struct, sys
-work, out = sys.argv[1], sys.argv[2]
-sizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
-pngs = [open(f"{work}/{s}.png", "rb").read() for s in sizes]
-head = struct.pack("<HHH", 0, 1, len(sizes))
-offset, entries = 6 + 16 * len(sizes), b""
-for s, data in zip(sizes, pngs):
-    entries += struct.pack("<BBBBHHII", s % 256, s % 256, 0, 0, 1, 32, len(data), offset)
-    offset += len(data)
-open(out, "wb").write(head + entries + b"".join(pngs))
-PY
+mkdir -p "$ROOT/build/icon-module-cache"
+swift -module-cache-path "$ROOT/build/icon-module-cache" "$ROOT/scripts/prepare-icons.swift"
 
 echo "▸ Building (.NET Framework 4.8 + WebView2)…"
 rm -rf "$OUT"
@@ -39,9 +26,9 @@ rm -f "$OUT"/*.pdb "$OUT"/*.xml
 [[ -d "$OUT/runtimes" ]] && find "$OUT/runtimes" -mindepth 1 -maxdepth 1 ! -name 'win-x64' ! -name 'win-x86' ! -name 'win-arm64' -exec rm -rf {} +
 
 cat > "$OUT/README.txt" <<'TXT'
-碧池观鱼 · Windows 桌面动态壁纸
+Aqualume · Windows 桌面动态壁纸
 
-使用：解压整个文件夹（不要只拿出 exe），双击 BichiPond.exe，池塘即铺满每块屏幕的桌面背景，
+使用：解压整个文件夹（不要只拿出 exe），双击 Aqualume.exe，池塘即铺满每块屏幕的桌面背景，
 位于桌面图标之下，不影响正常使用桌面。
 
 · 在桌面空白处轻点一下：锦鲤游过来抢食。

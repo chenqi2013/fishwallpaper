@@ -20,7 +20,7 @@ struct PondWidgetContent: View {
                     LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .center, endPoint: .bottom)
                     Link(destination: URL(string: "bichipond://pond")!) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("碧池观鱼").font(.system(size: 18, weight: .semibold, design: .serif))
+                        Text("Aqualume").font(.system(size: 18, weight: .semibold, design: .serif))
                         Text(pond.hasPond ? "\(pond.fish.count) 尾鱼儿 · 今日喂 \(pond.feedCount) 次" : "打开应用，迎接鱼儿")
                             .font(.system(size: 10)).minimumScaleFactor(0.8).lineLimit(1)
                     }.foregroundStyle(.white).padding(14)
@@ -35,7 +35,7 @@ struct PondWidgetContent: View {
                             .background(.black.opacity(0.38), in: Capsule()).padding(12)
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("碧池观鱼").font(.system(size: 19, weight: .medium, design: .serif))
+                        Text("Aqualume").font(.system(size: 19, weight: .medium, design: .serif))
                         Text(weather).font(.system(size: 10)).foregroundStyle(.secondary)
                         Text("今日投喂 \(pond.feedCount) 次").font(.system(size: 12)).monospacedDigit()
                             .padding(.top, 3)
@@ -85,9 +85,9 @@ struct PondWidgetContent: View {
                     let scale = min(size.width, size.height) / 155 * min(1.5, max(0.45, fish.size))
                     Group {
                         if fish.species == "koi" {
-                            WidgetKoiSprite(palette: fish.palette, tailAngle: pose.tailAngle, motionStep: motionStep, animates: !reduceMotion && !dimmed)
+                            WidgetKoiSprite(palette: fish.palette, colorHex: fish.color, tailAngle: pose.tailAngle, motionStep: motionStep, animates: !reduceMotion && !dimmed)
                         } else {
-                            WidgetAquariumSprite(species: fish.species, tailAngle: pose.tailAngle, motionStep: motionStep, animates: !reduceMotion && !dimmed)
+                            WidgetAquariumSprite(species: fish.species, colorHex: fish.color, tailAngle: pose.tailAngle, motionStep: motionStep, animates: !reduceMotion && !dimmed)
                         }
                     }
                         .frame(width: 48, height: 32)
@@ -112,10 +112,12 @@ struct PondWidgetContent: View {
 /// Native path layers keep the head stable while the rear body and tail swing independently.
 private struct WidgetKoiSprite: View {
     let palette: Int
+    let colorHex: String?
     let tailAngle: Double
     let motionStep: Int
     let animates: Bool
     private var color: Color {
+        if let custom = widgetFishColor(colorHex) { return custom }
         let colors: [Color] = [.init(red: 0.8, green: 0.2, blue: 0.12), .red,
             .init(red: 0.85, green: 0.63, blue: 0.2), .init(white: 0.14), .red,
             .init(white: 0.16), .init(red: 0.8, green: 0.16, blue: 0.1)]
@@ -201,12 +203,14 @@ private struct WidgetKoiSprite: View {
 /// Small native silhouettes mirror the web collection without loading a WebView inside a widget.
 private struct WidgetAquariumSprite: View {
     let species: String
+    let colorHex: String?
     let tailAngle: Double
     let motionStep: Int
     let animates: Bool
     private var broadTail: Bool { ["guppy", "betta", "goldfish"].contains(species) }
     private var width: Double { ["goldfish", "discus"].contains(species) ? 6 : ["neon", "zebra", "guppy"].contains(species) ? 2.6 : 4.1 }
     private var color: Color {
+        if let custom = widgetFishColor(colorHex) { return custom }
         switch species {
         case "betta": return .init(red: 0.18, green: 0.34, blue: 0.8)
         case "neon": return .init(red: 0.08, green: 0.34, blue: 0.4)
@@ -259,4 +263,9 @@ private struct WidgetAquariumSprite: View {
             }
         }.frame(width: 48, height: 32).accessibilityHidden(true)
     }
+}
+
+private func widgetFishColor(_ hex: String?) -> Color? {
+    guard let hex, hex.count == 7, hex.first == "#", let value = UInt32(hex.dropFirst(), radix: 16) else { return nil }
+    return Color(red: Double((value >> 16) & 255) / 255, green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255)
 }

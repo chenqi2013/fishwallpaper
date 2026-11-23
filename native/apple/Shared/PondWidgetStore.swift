@@ -8,6 +8,7 @@ struct WidgetFish: Codable, Equatable {
     var seed: Double
     var size: Double
     var species: String = "koi"
+    var color: String? = nil
 }
 
 struct PondWidgetSnapshot {
@@ -54,7 +55,7 @@ struct PondWidgetStore {
         var errorDescription: String? {
             switch self {
             case .unavailable: return "池塘共享空间不可用，请检查 App Groups 签名配置。"
-            case .missingPond: return "请先打开碧池观鱼，创建池塘。"
+            case .missingPond: return "请先打开Aqualume，创建池塘。"
             }
         }
     }
@@ -94,8 +95,10 @@ struct PondWidgetStore {
             let kinds = ["koi", "goldfish", "guppy", "betta", "neon", "zebra", "angel", "discus", "molly", "platy", "clownfish"]
             let value = row["species"] as? String ?? "koi"
             let species = kinds.contains(value) ? value : "koi"
+            let candidate = row["color"] as? String
+            let color = candidate?.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil ? candidate?.lowercased() : nil
             return WidgetFish(id: row["id"] as? String ?? "koi-\(index)", name: row["name"] as? String ?? "锦鲤",
-                       palette: row["palette"] as? Int ?? 0, seed: row["seed"] as? Double ?? 0, size: min(1.5, max(0.45, row["size"] as? Double ?? 1)), species: species)
+                       palette: row["palette"] as? Int ?? 0, seed: row["seed"] as? Double ?? 0, size: min(1.5, max(0.45, row["size"] as? Double ?? 1)), species: species, color: color)
         }
         let daily = raw["daily"] as? [String: Any] ?? [:]
         let receipt = raw["widgetDaily"] as? [String: Any] ?? [:]

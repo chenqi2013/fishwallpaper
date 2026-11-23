@@ -1,5 +1,5 @@
 #!/bin/zsh
-# 碧池观鱼 · publish to GitHub: create the public repository (if needed), push, and release every app.
+# Aqualume · publish to GitHub: create the public repository (if needed), push, and release every app.
 # Needs the GitHub CLI signed in to the owning account:  gh auth login
 # Builds are taken from dist/ (run the scripts/build-*.sh first), renamed to plain ASCII for the release.
 set -euo pipefail
@@ -13,15 +13,15 @@ cd "$ROOT"
 
 echo "▸ Collecting the apps…"
 OUT="$ROOT/build/release"; rm -rf "$OUT"; mkdir -p "$OUT"
-cp "dist/碧池观鱼-$VERSION.dmg" "$OUT/BichiKoiPond-$VERSION-macOS.dmg"
-cp "dist/碧池观鱼-Windows-$VERSION.zip" "$OUT/BichiKoiPond-$VERSION-Windows.zip"
-cp "dist/碧池观鱼.apk" "$OUT/BichiKoiPond-$VERSION-Android.apk"
-(cd dist && zip -qr -X "$OUT/BichiKoiPond-$VERSION-Web.zip" index.html style.css core.js art.js gl.js scene.js audio.js app.js project.json assets -x '*.DS_Store')
-(cd "$OUT" && shasum -a 256 BichiKoiPond-* > SHA256SUMS.txt)
+cp "dist/Aqualume-$VERSION.dmg" "$OUT/Aqualume-$VERSION-macOS.dmg"
+cp "dist/Aqualume-Windows-$VERSION.zip" "$OUT/Aqualume-$VERSION-Windows.zip"
+cp "dist/Aqualume.apk" "$OUT/Aqualume-$VERSION-Android.apk"
+(cd dist && zip -qr -X "$OUT/Aqualume-$VERSION-Web.zip" index.html style.css core.js themes.js art.js gl.js scene.js audio.js app.js project.json assets -x '*.DS_Store')
+(cd "$OUT" && shasum -a 256 Aqualume-* > SHA256SUMS.txt)
 
 echo "▸ Repository $REPO…"
 if ! "$GH" repo view "$REPO" >/dev/null 2>&1; then
-  "$GH" repo create "$REPO" --public --description "碧池观鱼 · 锦鲤池塘动态壁纸（macOS / Windows / Android / Web）"
+  "$GH" repo create "$REPO" --public --description "Aqualume · 锦鲤池塘动态壁纸（macOS / Windows / Android / Web）"
 fi
 git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$REPO.git"
 "$GH" auth setup-git
@@ -32,6 +32,6 @@ NOTES="docs/release-notes-$VERSION.md"
 if "$GH" release view "v$VERSION" --repo "$REPO" >/dev/null 2>&1; then
   "$GH" release upload "v$VERSION" "$OUT"/* --repo "$REPO" --clobber
 else
-  "$GH" release create "v$VERSION" "$OUT"/* --repo "$REPO" --title "碧池观鱼 v$VERSION" --notes-file "$NOTES"
+  "$GH" release create "v$VERSION" "$OUT"/* --repo "$REPO" --title "Aqualume v$VERSION" --notes-file "$NOTES"
 fi
 echo "✓ https://github.com/$REPO/releases/tag/v$VERSION"

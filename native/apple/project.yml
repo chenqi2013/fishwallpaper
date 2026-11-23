@@ -13,7 +13,7 @@ settings:
     DEVELOPMENT_TEAM: 5PSV6DLA9W
     POND_BUNDLE_ID: com.anyukang.fishpet
     GENERATE_INFOPLIST_FILE: YES
-    INFOPLIST_KEY_CFBundleDisplayName: 碧池观鱼
+    INFOPLIST_KEY_CFBundleDisplayName: Aqualume
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 targets:

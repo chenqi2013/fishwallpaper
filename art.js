@@ -1,7 +1,7 @@
 // Procedural sprites: koi, fins, turtles, butterflies and small props, painted once into canvases.
 (function (root) {
   'use strict';
-  const { BODY, randomSeed, fishPalette, SPECIES } = root.PondCore;
+  const { BODY, randomSeed, fishPalette, SPECIES, validFishColor } = root.PondCore;
   const profiles = Object.fromEntries(SPECIES.filter(s=>s.id!=='koi').map(s=>[s.id,s]));
   const TAU = Math.PI * 2;
   const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
@@ -84,6 +84,23 @@
   }
   // Heavy per-pixel layers, cached per palette/seed/resolution; marks are composited on top cheaply.
   const layerCache = new Map();
+  // Recolor pigment while retaining pale markings, black edging, scales and light variation.
+  function recolorLayers(layers,color){
+    if(!validFishColor(color))return layers;
+    const tint=hex(color),darkBody=['karasu','utsuri','molly'].includes(layers.kind);
+    for(const [layer,fin] of [[layers.albedo,false],[layers.fin,true]]){
+      const data=layer.data;
+      for(let j=0;j<data.length;j+=4){
+        if(!data[j+3])continue;
+        const r=data[j],g=data[j+1],b=data[j+2],max=Math.max(r,g,b),min=Math.min(r,g,b),lum=(r*.3+g*.59+b*.11)/255;
+        if(!fin&&max-min<38&&(lum>.78||(!darkBody&&lum<.16)))continue;
+        if(fin&&max<42)continue;
+        const light=darkBody && !fin ? .72+lum*.6 : .65+lum*.55;
+        for(let k=0;k<3;k++)data[j+k]=Math.min(255,tint[k]*light);
+      }
+    }
+    return layers;
+  }
   function aquariumLayers(pal,seed,ppu){
     const W=Math.round(BODY.width*ppu),H=Math.round(BODY.half*2*ppu),girth=girthOf(seed),kind=pal.kind;
     const albedo=new ImageData(W,H),shade=new Float32Array(W*H),spec=new Float32Array(W*H),fin=new ImageData(W,H);
@@ -134,12 +151,12 @@
     }
     return {W,H,ppu,girth,albedo,shade,spec,fin,kind,pal};
   }
-  function fishLayers(palette, seed, ppu, species) {
-    const key = `${species || 'koi'}:${palette}:${seed}:${ppu}`;
+  function fishLayers(palette, seed, ppu, species, color) {
+    const key = `${species || 'koi'}:${palette}:${seed}:${ppu}:${color||''}`;
     if (layerCache.has(key)) return layerCache.get(key);
-    const pal = fishPalette({ palette, species }), kind = pal.kind, girth = girthOf(seed), pattern = patternFor(kind, seed), grain = valueNoise(seed + 7);
+    const pal = fishPalette({ palette, species, color }), kind = pal.kind, girth = girthOf(seed), pattern = patternFor(kind, seed), grain = valueNoise(seed + 7);
     if(profiles[kind]){
-      const layers=aquariumLayers(pal,seed,ppu);
+      const layers=recolorLayers(aquariumLayers(pal,seed,ppu),color);
       if(layerCache.size>90)layerCache.delete(layerCache.keys().next().value);
       layerCache.set(key,layers);return layers;
     }
@@ -263,12 +280,13 @@
       }
     }
     const layers = { W, H, ppu, girth, albedo, shade, spec, fin, kind, pal };
+    recolorLayers(layers,color);
     if (layerCache.size > 90) layerCache.delete(layerCache.keys().next().value);
     layerCache.set(key, layers);
     return layers;
   }
   function fishSprite(f, ppu = 3.5, out) {
-    const L = fishLayers(f.palette, f.seed, ppu, f.species), { W, H } = L;
+    const L = fishLayers(f.palette, f.seed, ppu, f.species, f.color), { W, H } = L;
     const c = out && out.width === W && out.height === H ? out : canvas(W, H), ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.clearRect(0, 0, W, H);
     let alb = L.albedo.data;

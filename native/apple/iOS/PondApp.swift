@@ -74,6 +74,7 @@ final class PondController: UIViewController, WKNavigationDelegate {
         view.backgroundColor = UIColor(red: 0.35, green: 0.48, blue: 0.4, alpha: 1)
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
+        config.ignoresViewportScaleLimits = false
         config.userContentController.add(SaveHandler(), name: "pond")
         config.userContentController.add(PondUIHandler(self), name: "pondUI")
         config.userContentController.addUserScript(WKUserScript(
@@ -165,104 +166,129 @@ final class PondController: UIViewController, WKNavigationDelegate {
         if ProcessInfo.processInfo.environment["BICHI_WIDGET_SELFTEST"] == "1" {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.runWidgetSmoke() }
         }
-        guard ProcessInfo.processInfo.environment["BICHI_SELFTEST"] == "1" else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
-            self?.web.evaluateJavaScript("""
-            (() => {
-              const before = daily.count;
-              pondTap(innerWidth / 2, innerHeight / 2);
-              document.querySelector('[data-panel=fish]').click();
-              const panel = document.querySelector('dialog').open;
-              document.querySelector('dialog').close();
-              pondControl.set({weather:'rain'});
-              pondControl.pause(true);
-              const paused = pondControl.state().paused;
-              pondControl.pause(false);
-              const menu = document.querySelector('#app-menu');
-              const actions = [...menu.querySelectorAll('[data-app-action]')].map(b=>b.dataset.appAction);
-              const hiddenUI = [...document.querySelectorAll('.ui')].every(el=>getComputedStyle(el).display==='none');
-              const originalFeed = feedMode;
-              menu.querySelector('[data-app-action=feed]').click();
-              const feedToggle = feedMode !== originalFeed;
-              menu.querySelector('[data-app-action=feed]').click();
-              menu.querySelector('[data-app-action=settings]').click();
-              const settingsPanel = document.querySelector('dialog').open && document.querySelector('#panel-title').textContent==='池塘设置';
-              document.querySelector('dialog').close();
-              menu.querySelector('[data-app-action=fullscreen]').click();
-              const fullscreen = zen && getComputedStyle(menu).display!=='none';
-              menu.querySelector('[data-app-action=fullscreen]').click();
-              const exitFullscreen = !zen;
-              menu.open=true;
-              const countBeforeDismiss=daily.count;
-              canvas.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,clientX:innerWidth/2,clientY:innerHeight/2}));
-              const dismissWithoutFeeding=!menu.open && daily.count===countBeforeDismiss;
-              menu.open=true; // Leave the Debug self-test at the menu for visual QA.
-              return JSON.stringify({fish:simulation.fish.length,renderer:renderer?.constructor.name,
-                width:canvas.width,height:canvas.height,feed:daily.count===before+1,panel,
-                saved:!!localStorage.getItem('bichi-pond-v1'),weather:pondControl.state().weather,paused,
-                food:simulation.food.length,landscape:innerWidth>innerHeight,hiddenUI,actions,
-                feedToggle,settingsPanel,fullscreen,exitFullscreen,dismissWithoutFeeding});
-            })()
-            """) { result, error in
-                let report = (result as? String) ?? "ERROR: \(String(describing: error))"
-                let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("apple-smoke.json")
-                try? report.write(to: url, atomically: true, encoding: .utf8)
-                NSLog("BICHI_SELFTEST %@", report)
-            }
+        if ProcessInfo.processInfo.environment["BICHI_SELFTEST"] == "1" {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in self?.runMenuSmoke() }
         }
         #endif
     }
     #if DEBUG
+    private func runMenuSmoke() {
+        web.callAsyncJavaScript("""
+        for(let i=0;i<60&&!renderer;i++)await new Promise(r=>setTimeout(r,200));
+        const checks={},menu=document.querySelector('#app-menu'),summary=menu.querySelector('summary');
+        const actions=[...menu.querySelectorAll('[data-app-action]')].map(b=>b.dataset.appAction);
+        checks.twoItems=actions.join(',')==='fish,settings';
+        checks.iconOnly=summary.textContent.trim()===''&&!!summary.querySelector('svg')&&!!summary.getAttribute('aria-label');
+        checks.landscape=innerWidth>innerHeight;
+        checks.hiddenUI=[...document.querySelectorAll('.ui')].every(el=>getComputedStyle(el).display==='none');
+        menu.querySelector('[data-app-action=fish]').click();checks.fishPanel=document.querySelector('dialog').open&&!!document.querySelector('#school-form');
+        const zoomLocked=()=>document.querySelector('meta[name=viewport]').content.includes('maximum-scale=1')&&document.querySelector('meta[name=viewport]').content.includes('user-scalable=no');
+        checks.fishZoomLocked=zoomLocked()&&getComputedStyle(document.querySelector('dialog')).touchAction==='pan-x pan-y';
+        checks.numberInputNoAutoZoom=parseFloat(getComputedStyle(document.querySelector('[data-species-count]')).fontSize)>=16;
+        document.querySelector('dialog').close();await new Promise(requestAnimationFrame);
+        checks.viewportRestored=!document.querySelector('meta[name=viewport]').content.includes('user-scalable=no');
+        menu.querySelector('[data-app-action=settings]').click();
+        checks.settingsZoomLocked=zoomLocked();
+        const pinch=new Event('gesturestart',{cancelable:true});document.querySelector('dialog').dispatchEvent(pinch);
+        checks.pinchBlocked=pinch.defaultPrevented;
+        const twoFingers=new Event('touchmove',{cancelable:true});Object.defineProperty(twoFingers,'touches',{value:[{},{}]});document.querySelector('dialog').dispatchEvent(twoFingers);
+        const singleFinger=new Event('touchmove',{cancelable:true});Object.defineProperty(singleFinger,'touches',{value:[{}]});document.querySelector('dialog').dispatchEvent(singleFinger);
+        checks.multiTouchBlocked=twoFingers.defaultPrevented;checks.singleFingerAllowed=!singleFinger.defaultPrevented;
+        checks.settingsPanel=document.querySelector('dialog').open&&!!document.querySelector('#settings-feed')&&!!document.querySelector('#settings-sound');
+        checks.noFullscreen=!document.querySelector('#fullscreen')&&!menu.querySelector('[data-app-action=fullscreen]');
+        checks.hiddenSettings=['turtles','crabs','silverCarp','butterflies','names'].every(key=>!document.querySelector(`[data-setting="${key}"]`))&&!document.querySelector('[data-sound="weatherSound"]')&&!document.querySelector('[data-vol="weatherVol"]');
+        checks.noTips=!document.querySelector('#panel-content .dialog-footer')&&!document.querySelector('#panel-content p.small-note');
+        await new Promise(requestAnimationFrame);
+        const rail=document.querySelector('.background-grid'),last=rail.querySelector('.background-tile:last-child'),previous=activeBackground;
+        checks.horizontalBackgrounds=rail.scrollWidth>rail.clientWidth&&getComputedStyle(rail).display==='flex';
+        rail.scrollLeft=rail.scrollWidth;await new Promise(requestAnimationFrame);
+        checks.lastBackgroundReachable=last.getBoundingClientRect().right<=rail.getBoundingClientRect().right+1;
+        last.click();for(let i=0;i<100&&activeBackground!==last.dataset.background;i++)await new Promise(r=>setTimeout(r,50));
+        checks.backgroundSelection=activeBackground===last.dataset.background&&last.getAttribute('aria-checked')==='true';
+        await selectBackground(previous,{notify:false});rail.scrollLeft=0;
+
+        const originalFeed=feedMode;setFeedMode(true,{save:false,notify:false});
+        document.querySelector('#settings-feed').click();const meals=daily.count;feedAt(innerWidth/2,innerHeight/2);
+        checks.feedToggle=!feedMode&&daily.count===meals;
+        checks.feedSaved=JSON.parse(localStorage.getItem('bichi-pond-v1')).settings.feedOn===false;
+        setFeedMode(originalFeed,{notify:false});
+        const originalActive=sound.active,originalSound=settings.soundOn,originalSetActive=sound.setActive;
+        sound.setActive=async function(on){this.active=on;return on;};
+        const audio=document.querySelector('#settings-sound');audio.click();await new Promise(r=>setTimeout(r,30));
+        checks.soundToggle=sound.active!==originalActive&&audio.checked===sound.active;
+        checks.soundSaved=JSON.parse(localStorage.getItem('bichi-pond-v1')).settings.soundOn===sound.active;
+        audio.click();await new Promise(r=>setTimeout(r,30));
+        sound.setActive=originalSetActive;sound.active=originalActive;settings.soundOn=originalSound;updateSoundButton(originalActive);persist();
+        document.querySelector('dialog').close();menu.open=true;
+        const before=daily.count;canvas.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,clientX:innerWidth/2,clientY:innerHeight/2}));
+        checks.dismissWithoutFeeding=!menu.open&&daily.count===before;
+        if(showFish)openPanel('fish');else if(showSettings)openPanel('settings');else menu.open=true;
+        return JSON.stringify({checks,actions,renderer:renderer?.kind,feedOn:settings.feedOn});
+        """, arguments: ["showSettings": ProcessInfo.processInfo.environment["BICHI_SETTINGS_PREVIEW"] == "1", "showFish": ProcessInfo.processInfo.environment["BICHI_FISH_PREVIEW"] == "1"], in: nil, in: .page) { result in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                if case .success(let value) = result, let raw = value as? String,
+                   var object = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any],
+                   var checks = object["checks"] as? [String: Any] {
+                    let scroll = self.web.scrollView
+                    let shouldLock = ProcessInfo.processInfo.environment["BICHI_SETTINGS_PREVIEW"] == "1" || ProcessInfo.processInfo.environment["BICHI_FISH_PREVIEW"] == "1"
+                    checks["nativeRespectsViewportLimits"] = !self.web.configuration.ignoresViewportScaleLimits
+                    checks["nativeScaleLocked"] = !shouldLock || (abs(scroll.maximumZoomScale - scroll.minimumZoomScale) < 0.001 && abs(scroll.zoomScale - 1) < 0.001)
+                    object["checks"] = checks
+                    object["nativeScaleRange"] = [scroll.minimumZoomScale, scroll.maximumZoomScale, scroll.zoomScale]
+                    if let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]), let report = String(data: data, encoding: .utf8) {
+                        self.writeDebugReport(.success(report), name: "apple-smoke.json"); return
+                    }
+                }
+                self.writeDebugReport(result, name: "apple-smoke.json")
+            }
+        }
+    }
     private func runFishSmoke() {
         web.callAsyncJavaScript("""
         for(let i=0;i<60&&!renderer;i++)await new Promise(r=>setTimeout(r,200));
-        const checks={},original=simulation.fish[0],originalSize=original.size,originalMeals=original.eaten;
+        const checks={},original=simulation.fish[0],name=original.name,meals=original.eaten;
         openPanel('fish');
-        checks.cards=document.querySelectorAll('[data-species-card]').length===11;
+        checks.list=document.querySelectorAll('.species-list>.species-row').length===11;
+        checks.advancedHidden=!document.querySelector('.fish-customizer')&&!document.querySelector('#fish-grid')&&!document.querySelector('#preview');
         const setCount=(id,n)=>{const input=document.querySelector(`[data-species-count="${id}"]`);input.value=n;input.dispatchEvent(new Event('input',{bubbles:true}));};
         for(const s of SPECIES)setCount(s.id,0);
         checks.zeroBlocked=document.querySelector('#school-form button[type=submit]').disabled;
         setCount('guppy',61);checks.capacityBlocked=document.querySelector('#school-form button[type=submit]').disabled;
-        for(const s of SPECIES)setCount(s.id,2);
-        const gold=document.querySelector('[data-species-size="goldfish"]');gold.value='1.35';gold.dispatchEvent(new Event('input',{bubbles:true}));
+        document.querySelector('#school-defaults').click();
+        checks.defaultInputs=[...document.querySelectorAll('[data-species-count]')].every(input=>input.value==='3');
         document.querySelector('#school-form').requestSubmit();
-        checks.counts=SPECIES.every(s=>simulation.fish.filter(f=>(f.species||'koi')===s.id).length===2);
-        checks.retained=simulation.fish.includes(original)&&original.eaten===originalMeals&&original.size===originalSize;
-        checks.groupSize=simulation.fish.filter(f=>f.species==='goldfish').every(f=>f.size===1.35);
-        const guppy=simulation.fish.find(f=>f.species==='guppy'),slider=document.querySelector(`[data-fish-size="${guppy.id}"]`);
-        slider.value='1.1';slider.dispatchEvent(new Event('input',{bubbles:true}));slider.dispatchEvent(new Event('change',{bubbles:true}));
-        checks.individualSize=guppy.size===1.1;
-        document.querySelector('.fish-customizer').open=true;
-        const select=document.querySelector('#fish-species');select.value='clownfish';select.dispatchEvent(new Event('change',{bubbles:true}));
-        checks.customSpecies=previewFish.species==='clownfish'&&document.querySelector('.koi-options').hidden;
-        document.querySelector('#fish-quantity').value='2';document.querySelector('#fish-name').value='泡泡';document.querySelector('#add-fish-form').requestSubmit();
-        checks.batchAdd=simulation.fish.filter(f=>f.species==='clownfish').length===4&&simulation.fish.some(f=>f.name==='泡泡1');
-        const release=document.querySelector('.release-fish');release.click();release.click();
-        checks.release=simulation.fish.length===23&&document.querySelector('[data-species-count="koi"]').value==='1';
+        checks.defaultCounts=simulation.fish.length===33&&SPECIES.every(s=>simulation.fish.filter(f=>(f.species||'koi')===s.id).length===3);
+        checks.retained=simulation.fish.includes(original)&&original.name===name&&original.eaten===meals;
+        const gold=document.querySelector('[data-species-size="goldfish"]');gold.value='1.25';gold.dispatchEvent(new Event('input',{bubbles:true}));
+        let color=document.querySelector('[data-species-color="goldfish"]');color.value='#457bdd';color.dispatchEvent(new Event('input',{bubbles:true}));
+        document.querySelector('#school-form').requestSubmit();
+        checks.groupSize=simulation.fish.filter(f=>f.species==='goldfish').every(f=>f.size===1.25);
+        checks.groupColor=simulation.fish.filter(f=>f.species==='goldfish').every(f=>f.color==='#457bdd'&&f.spriteReady);
+        const sample=simulation.fish.find(f=>f.species==='goldfish'),layers=PondArt.fishLayers(sample.palette,sample.seed,3,sample.species,sample.color);
+        const raw=PondArt.fishLayers(sample.palette,sample.seed,3,sample.species),pixel=(Math.floor((PondCore.BODY.half+2)*3)*layers.W+Math.floor(-PondCore.BODY.left*3))*4;
+        checks.coloredTexture=layers!==raw&&layers.albedo.data[pixel+2]>layers.albedo.data[pixel]*1.5;
+        document.querySelector('[data-reset-color="goldfish"]').click();document.querySelector('#school-form').requestSubmit();
+        checks.resetColor=simulation.fish.filter(f=>f.species==='goldfish').every(f=>!f.color);
+        color=document.querySelector('[data-species-color="goldfish"]');color.value='#457bdd';color.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#school-form').requestSubmit();
         const next=JSON.parse(localStorage.getItem('bichi-pond-v1'));next.rev=Date.now()+1000;
-        const external=next.fish.find(f=>f.species==='betta');external.size=1.2;external.name='蓝宝';applyExternalSave(JSON.stringify(next));persist();
-        checks.externalSync=simulation.fish.find(f=>f.id===external.id).size===1.2&&simulation.fish.some(f=>f.name==='蓝宝');
+        const external=next.fish.find(f=>f.species==='molly');external.color='#d46fa5';applyExternalSave(JSON.stringify(next));persist();
+        checks.externalSync=simulation.fish.find(f=>f.id===external.id).color==='#d46fa5';
         for(let i=0;i<60;i++)simulation.step(1/60);
         checks.rendered=simulation.allFish.every(f=>f.spriteReady&&f.spine&&PondCore.fishPose(f,f.size*simulation.scale).every(Number.isFinite));
         const stored=JSON.parse(localStorage.getItem('bichi-pond-v1')),clean=sanitizeSave(stored);
-        checks.roundTrip=clean.fish.every((f,i)=>f.species===(simulation.fish[i].species||'koi')&&f.size===simulation.fish[i].size);
+        checks.roundTrip=clean.fish.every((f,i)=>f.species===(simulation.fish[i].species||'koi')&&f.size===simulation.fish[i].size&&f.color===simulation.fish[i].color);
         openPanel('fish');
-        const catalog=document.createElement('canvas');catalog.width=1080;catalog.height=680;
-        const ctx=catalog.getContext('2d');ctx.fillStyle='#e7eee4';ctx.fillRect(0,0,1080,680);
-        SPECIES.forEach((info,i)=>{const x=(i%3)*360,y=Math.floor(i/3)*170,f=createSpeciesFish(info.id,i,randomSeed(42));f.palette=0;f.size=1;f.phase=1;
-          ctx.fillStyle='#365346';ctx.font='22px sans-serif';ctx.fillText(info.name,x+24,y+35);
-          PondScene.drawKoi2D(ctx,f,fishCanvas(f),sprites,x+205,y+102,0,2.55,.3);});
-        return JSON.stringify({checks,fish:stored.fish,renderer:renderer.kind,background:settings.background,catalog:catalog.toDataURL()});
-        """, arguments: [:], in: nil, in: .page) { result in self.writeFishReport(result, name: "fish-smoke.json") }
+        return JSON.stringify({checks,fish:stored.fish,renderer:renderer.kind,background:settings.background});
+        """, arguments: [:], in: nil, in: .page) { result in self.writeDebugReport(result, name: "fish-smoke.json") }
     }
     private func runFishReopen() {
         web.callAsyncJavaScript("""
         for(let i=0;i<60&&!renderer;i++)await new Promise(r=>setTimeout(r,200));
-        return JSON.stringify({fish:simulation.fish.map(({id,species,name,size,eaten})=>({id,species:species||'koi',name,size,eaten})),renderer:renderer.kind,
+        return JSON.stringify({fish:simulation.fish.map(({id,species,color,name,size,eaten})=>({id,species:species||'koi',color,name,size,eaten})),renderer:renderer.kind,
           allDrawn:simulation.allFish.every(f=>f.spriteReady&&f.spine)});
-        """, arguments: [:], in: nil, in: .page) { result in self.writeFishReport(result, name: "fish-reopen.json") }
+        """, arguments: [:], in: nil, in: .page) { result in self.writeDebugReport(result, name: "fish-reopen.json") }
     }
-    private func writeFishReport(_ result: Result<Any, Error>, name: String) {
+    private func writeDebugReport(_ result: Result<Any, Error>, name: String) {
         let report: String
         switch result { case .success(let value): report = value as? String ?? "Missing report"
         case .failure(let error): report = String(describing: error) }

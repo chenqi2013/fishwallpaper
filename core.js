@@ -26,10 +26,12 @@
   ].map(s=>Object.freeze(s));
   const speciesByID=new Map(SPECIES.map(s=>[s.id,s]));
   const speciesInfo = id => speciesByID.get(id) || SPECIES[0];
+  const validFishColor = color => typeof color==='string' && /^#[0-9a-f]{6}$/i.test(color);
   const fishPalette = f => {
     if(f.species==='silvercarp')return SILVER_CARP;
     const info=speciesInfo(f.species);
-    return info.id==='koi' ? PALETTES[f.palette] || PALETTES[0] : {...info,kind:info.id};
+    const pal=info.id==='koi' ? PALETTES[f.palette] || PALETTES[0] : {...info,kind:info.id};
+    return validFishColor(f.color)?{...pal,fin:f.color}:pal;
   };
   // Fish body in local units: nose at +34, tail tip at -58; sprites span x -60..36, y -14..14.
   const BODY = { nose: 34, tail: -58, length: 92, segments: 16, rigid: 5, left: -60, width: 96, half: 14 };
@@ -48,12 +50,18 @@
     return {...f,id:`${info.id}-${Date.now()}-${++fishSerial}`,species:info.id,
       name:info.id==='koi'?f.name:`${info.name}${index+1}`,size:info.size,marks:[]};
   }
+  function createDefaultSchool(){
+    return SPECIES.flatMap((info,j)=>Array.from({length:3},(_,i)=>({
+      ...createSpeciesFish(info.id,i,randomSeed(j*101+i*7+3)),id:`${info.id}-${i+1}`
+    })));
+  }
   // Validate the entire plan before changing live fish. Keep identities and meal records of retained fish.
   function configureSchool(fish,plans,random=Math.random){
     if(!Array.isArray(plans)||plans.length!==SPECIES.length)throw Error('请为每种鱼填写数量');
     const bySpecies=new Map();
     for(const p of plans){
       if(!SPECIES.some(s=>s.id===p.species)||bySpecies.has(p.species)||!Number.isInteger(p.count)||p.count<0||p.count>60||!Number.isFinite(p.size)||p.size<.45||p.size>1.5)throw Error('数量需为 0–60 的整数，大小需在 45%–150% 之间');
+      if(p.color!=null&&!validFishColor(p.color))throw Error('请选择有效的鱼身颜色');
       bySpecies.set(p.species,p);
     }
     const total=plans.reduce((n,p)=>n+p.count,0);
@@ -64,7 +72,8 @@
     }
     const added=[];
     for(const info of SPECIES){const p=bySpecies.get(info.id);for(let i=counts.get(info.id)||0;i<p.count;i++){const f=createSpeciesFish(info.id,i,random);next.push(f);added.push(f);}}
-    for(const f of next){const p=bySpecies.get(speciesInfo(f.species).id);if(p.resize!==false||added.includes(f))f.size=p.size;}
+    for(const f of next){const p=bySpecies.get(speciesInfo(f.species).id);if(p.resize!==false||added.includes(f))f.size=p.size;
+      if(p.recolor===true||added.includes(f)){if(validFishColor(p.color))f.color=p.color.toLowerCase();else delete f.color;f.spriteReady=false;}}
     return {fish:next,added,removed};
   }
   // Resident shoal is separate from the saved koi collection and its 60-fish limit.
@@ -211,11 +220,11 @@
     if(!data||!Array.isArray(data.fish)||!data.fish.length) return null;
     const fish=data.fish.slice(0,60).filter(f=>f&&typeof f.name==='string').map((f,i)=>{
       const defaults=createFish(i,randomSeed(i+8));
-      return {...defaults,species:speciesInfo(f.species).id,id:typeof f.id==='string'?f.id.slice(0,80):defaults.id,name:f.name.trim().slice(0,12)||defaults.name,palette:Number.isInteger(f.palette)?clamp(f.palette,0,PALETTES.length-1):0,size:clamp(Number(f.size)||.8,.45,1.5),seed:Number.isFinite(f.seed)?f.seed:defaults.seed,eaten:clamp(Math.floor(Number(f.eaten)||0),0,9999999),marks:Array.isArray(f.marks)?f.marks.slice(0,400).filter(m=>m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.r)&&/^#[0-9a-f]{6}$/i.test(m.color)).map(m=>({x:clamp(m.x,-32,32),y:clamp(m.y,-16,16),r:clamp(m.r,1,8),color:m.color})):[]};
+      return {...defaults,...(validFishColor(f.color)?{color:f.color.toLowerCase()}:{}),species:speciesInfo(f.species).id,id:typeof f.id==='string'?f.id.slice(0,80):defaults.id,name:f.name.trim().slice(0,12)||defaults.name,palette:Number.isInteger(f.palette)?clamp(f.palette,0,PALETTES.length-1):0,size:clamp(Number(f.size)||.8,.45,1.5),seed:Number.isFinite(f.seed)?f.seed:defaults.seed,eaten:clamp(Math.floor(Number(f.eaten)||0),0,9999999),marks:Array.isArray(f.marks)?f.marks.slice(0,400).filter(m=>m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.r)&&/^#[0-9a-f]{6}$/i.test(m.color)).map(m=>({x:clamp(m.x,-32,32),y:clamp(m.y,-16,16),r:clamp(m.r,1,8),color:m.color})):[]};
     });
     return fish.length?{fish,settings:data.settings&&typeof data.settings==='object'?data.settings:{},daily:data.daily}:null;
   }
-  const api={PALETTES,SILVER_CARP,SPECIES,speciesInfo,createSpeciesFish,configureSchool,fishPalette,createSilverCarpShoal,BODY,randomSeed,weatherFromCode,clamp,wrap,createFish,updateSpine,fishPose,PondSimulation,sanitizeSave};
+  const api={PALETTES,SILVER_CARP,SPECIES,speciesInfo,validFishColor,createSpeciesFish,createDefaultSchool,configureSchool,fishPalette,createSilverCarpShoal,BODY,randomSeed,weatherFromCode,clamp,wrap,createFish,updateSpine,fishPose,PondSimulation,sanitizeSave};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.PondCore=api;
 })(typeof window!=='undefined'?window:globalThis);

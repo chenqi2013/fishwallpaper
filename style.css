@@ -14,11 +14,11 @@
 .app-menu{display:none}
 .ios-app .ui,.ios-app #exit-zen{display:none!important}
 .ios-app .app-menu{display:block;position:absolute;z-index:40;top:calc(14px + var(--safe-top,0px));right:calc(16px + var(--safe-right,0px))}
-.app-menu summary{display:flex;align-items:center;justify-content:center;gap:7px;min-width:82px;min-height:44px;padding:10px 15px;border-radius:24px;list-style:none;cursor:pointer;color:#f9f8ef;background:#294c3eaa;border:1px solid #ffffff66;box-shadow:0 3px 14px #173a3220;backdrop-filter:blur(14px);font-size:13px;user-select:none;-webkit-user-select:none}
+.app-menu summary{display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:10px;border-radius:50%;list-style:none;cursor:pointer;color:#f9f8ef;background:#294c3eaa;border:1px solid #ffffff66;box-shadow:0 3px 14px #173a3220;backdrop-filter:blur(14px);font-size:13px;user-select:none;-webkit-user-select:none}
 .app-menu summary::-webkit-details-marker{display:none}
-.app-menu summary svg{width:21px;height:21px}
+.app-menu summary svg{width:21px;height:21px;stroke-width:2.8}
 .app-menu[open] summary{background:#294c3ee8}
-.app-menu-items{position:absolute;right:0;top:calc(100% + 9px);width:210px;max-height:calc(100dvh - 90px - var(--safe-top,0px) - var(--safe-bottom,0px));overflow-y:auto;padding:6px;border:1px solid #fffdf0cc;border-radius:17px;background:#f6f4eaf5;box-shadow:0 12px 40px #163c3440;backdrop-filter:blur(16px)}
+.app-menu-items{position:absolute;right:0;top:calc(100% + 9px);width:168px;max-height:calc(100dvh - 90px - var(--safe-top,0px) - var(--safe-bottom,0px));overflow-y:auto;padding:6px;border:1px solid #fffdf0cc;border-radius:17px;background:#f6f4eaf5;box-shadow:0 12px 40px #163c3440;backdrop-filter:blur(16px)}
 .app-menu-items button{display:flex;align-items:center;gap:13px;width:100%;min-height:46px;padding:11px 13px;border-radius:11px;background:transparent;color:#3d5948;text-align:left;font-size:14px}
 .app-menu-items button:hover,.app-menu-items button:focus-visible{background:#dce5d4}
 .app-menu-items button svg{width:20px;height:20px}
@@ -27,51 +27,170 @@
 .ios-app #toast{top:auto;bottom:calc(18px + var(--safe-bottom,0px));max-width:70vw;width:max-content}
 .ios-app dialog{max-width:calc(100vw - 32px - var(--safe-left,0px) - var(--safe-right,0px));max-height:calc(100dvh - 28px - var(--safe-top,0px) - var(--safe-bottom,0px))}
 
-.background-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
-.background-tile{position:relative;overflow:hidden;padding:0 0 10px;border:2px solid transparent;border-radius:12px;background:#e9ecdf;text-align:left;color:#3b5547;transition:border-color .18s,box-shadow .18s}
+.background-grid{position:relative;display:flex;gap:12px;margin:15px 0;overflow-x:auto;overflow-y:hidden;padding:3px 2px 10px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#b9c9b2 transparent}
+.background-tile{position:relative;flex:0 0 168px;scroll-snap-align:start;overflow:hidden;padding:0 0 10px;border:2px solid transparent;border-radius:12px;background:#e9ecdf;text-align:left;color:#3b5547;transition:border-color .18s,box-shadow .18s}
 .background-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#b4c6be}
 .background-tile[aria-checked=true]{border-color:#577963;box-shadow:0 0 0 2px #57796324}
 .background-tile[aria-busy=true]{opacity:.65}
 .background-caption{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 10px 4px}
 .background-caption strong{font-size:12px;font-weight:500}.background-status{font-size:9px;color:#597b60}
 .background-note{display:block;padding:0 10px;font-size:9px;color:#82917e;line-height:1.7}
-@media(min-width:700px){.background-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 .underwater .pond-bed{filter:none}.underwater .water-tint{background:transparent}
 
-/* Species stock controls share the same live collection as individual fish. */
-.species-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
-.species-card{min-width:0;padding:12px;border:1px solid #c8d3c5;border-radius:14px;background:#ecede3}
-.species-card.stocked{border-color:#688c71;background:#e3e9d9;box-shadow:inset 0 0 0 1px #688c7126}
-.species-art{display:flex;align-items:center;justify-content:center;height:66px;margin:-6px -6px 6px;background:radial-gradient(ellipse,#bfd9ce80,transparent 72%);border-radius:9px}
-.species-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px}.species-heading strong{font-size:14px;font-weight:500}.species-count-label{font-size:9px;color:#6d8770}
-.species-card p{font-size:10px;color:#7a8a77;line-height:1.5;margin:6px 0 12px}
-.species-quantity,.species-size{white-space:nowrap;display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:11px;margin-top:10px}
-.fish-stepper{display:flex;align-items:center;overflow:hidden;border:1px solid #bccbb7;border-radius:8px;background:#f9f8ef}
-.fish-stepper button{width:30px;height:32px;min-height:32px;padding:0;background:transparent;color:#45664d;font-size:17px}
-.fish-stepper input{width:36px;min-width:0;height:32px;padding:0;border:0;background:transparent;text-align:center;border-radius:0;font-size:12px;appearance:textfield;-moz-appearance:textfield}
-.fish-stepper input::-webkit-inner-spin-button{appearance:none;margin:0}.fish-stepper button:disabled{opacity:.4}
-.species-size input{flex:1;min-width:0;width:60px}.species-size output,.individual-size output,#fish-size-value{width:35px;font-size:10px;text-align:right;font-variant-numeric:tabular-nums;color:#6a806c}
-.school-actions{position:sticky;bottom:-1px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;background:#f7f5e9f2;backdrop-filter:blur(12px);border-top:1px solid #ced6c6}
-#school-total{font-size:12px;color:#58735c}.over-capacity{color:#b5583c!important}.school-actions button:disabled{opacity:.45;cursor:default}
-.fish-customizer{margin:22px 0;border:1px solid #cbd4c3;border-radius:12px;padding:14px}.fish-customizer summary{font-size:13px;color:#53725a;cursor:pointer}.fish-customizer[open] summary{margin-bottom:18px}
-.individual-size{display:flex;align-items:center;gap:7px;padding:10px 9px 12px;border-top:1px solid #ccd6c4;font-size:10px;color:#75816b}.individual-size input{min-width:0;flex:1;width:45px}
-.koi-options[hidden]{display:none!important}
-@media(min-width:700px){.species-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(orientation:landscape) and (max-height:600px){.ios-app .panel-header{padding-top:14px;padding-bottom:12px}.ios-app .panel-header .eyebrow{display:none}.ios-app #panel-content>.description:first-child{margin-top:8px}.species-art{height:50px}.species-card{padding:10px}}
-
+/* The school editor is a compact list of quantity, size and color controls. */
+dialog.fish-panel{width:min(920px,calc(100vw - 32px))}
 .ios-app dialog.fish-panel{width:min(920px,calc(100vw - 40px - var(--safe-left,0px) - var(--safe-right,0px)))}
+.fish-list-note{font-size:11px;line-height:1.7;color:#82907e;margin:0 0 14px}
+.species-list{list-style:none;padding:0;margin:0}
+.species-list-head,.species-row{display:grid;grid-template-columns:minmax(170px,1.4fr) 108px minmax(140px,1fr) 80px;align-items:center;column-gap:22px}
+.species-list-head{padding:0 0 10px;border-bottom:1px solid #d4dccc;font-size:11px;color:#82907e}
+.species-row{padding:12px 0;border-bottom:1px solid #d9dfd1;min-height:67px}
+.species-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.species-art{display:flex;align-items:center;justify-content:center;width:80px;height:42px;flex-shrink:0}
+.species-name{font-size:13px;line-height:1.6;color:#3c5847}
+.not-stocked .species-identity{opacity:.5}
+.fish-stepper{display:flex;align-items:center;overflow:hidden;width:108px;border:1px solid #bccbb7;border-radius:8px;background:#f9f8ef}
+.fish-stepper button{width:34px;height:34px;min-height:34px;padding:0;background:transparent;color:#45664d;font-size:17px}
+.fish-stepper input{width:38px;min-width:0;height:34px;padding:0;border:0;background:transparent;text-align:center;border-radius:0;font-size:12px;appearance:textfield;-moz-appearance:textfield}
+.fish-stepper input::-webkit-inner-spin-button{appearance:none;margin:0}
+.species-size{display:flex;align-items:center;gap:10px;min-width:0}
+.species-size input{flex:1;min-width:0;width:80px}
+.species-size output{flex-shrink:0;width:35px;font-size:10px;text-align:right;font-variant-numeric:tabular-nums;color:#6a806c}
+.species-color{display:flex;align-items:center;gap:8px}
+.species-color input[type=color]{appearance:none;-webkit-appearance:none;width:30px;min-width:30px;height:30px;padding:2px;background:#fffdf5;border:1px solid #bdcbb8;border-radius:50%;cursor:pointer}
+.species-color input::-webkit-color-swatch-wrapper{padding:0}
+.species-color input::-webkit-color-swatch{border:0;border-radius:50%}
+.species-color input::-moz-color-swatch{border:0;border-radius:50%}
+.species-color button{width:32px;height:34px;padding:0;background:transparent;font-size:20px;color:#82937a}
+.school-actions{position:sticky;bottom:-1px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;background:#f7f5e9f2;backdrop-filter:blur(12px);border-top:1px solid #ced6c6}
+.school-buttons{display:flex;align-items:center;gap:10px}
+#school-total{font-size:12px;color:#58735c}.over-capacity{color:#b5583c!important}.school-actions button:disabled{opacity:.45;cursor:default}
 @media(orientation:landscape) and (max-height:600px){
+  .ios-app .panel-header{padding-top:14px;padding-bottom:12px}.ios-app .panel-header .eyebrow{display:none}
   .ios-app .fish-panel .panel-header{padding:12px 22px}
   .ios-app .fish-panel .panel-header h2{font-size:22px;letter-spacing:.12em;line-height:1.3}
   .ios-app .fish-panel #panel-content{padding:12px 22px 20px}
-  .ios-app .fish-panel #panel-content>.description:first-child{font-size:11px;margin:0 0 10px;line-height:1.6}
-  .ios-app .fish-panel .species-grid{margin:10px 0;gap:10px}
-  .ios-app .fish-panel .species-art{height:40px;margin-bottom:4px}
-  .ios-app .fish-panel .species-art canvas{width:96px!important;height:48px!important}
-  .ios-app .fish-panel .species-heading strong{font-size:12px}
-  .ios-app .fish-panel .species-card p{font-size:9px;margin:4px 0 8px}
-  .ios-app .fish-panel .species-quantity,.ios-app .fish-panel .species-size{margin-top:7px}
+  .ios-app .fish-panel .fish-list-note{margin-bottom:10px}
+  .ios-app .fish-panel .species-row{padding:6px 0;min-height:56px}
   .ios-app .fish-panel .school-actions{padding:8px 0}
   .ios-app .fish-panel .school-actions button{padding:10px 18px;font-size:12px}
 }
-@media(min-width:1000px){.ios-app .fish-panel .species-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){
+  .species-list-head{display:none}
+  .species-row{grid-template-columns:minmax(0,1fr) 108px;gap:10px 18px;padding:12px 0}
+  .species-identity{gap:8px}.species-art{width:64px;overflow:hidden}.species-name{font-size:12px}
+  .species-size:before{content:'大小';font-size:10px;color:#82907e}
+  .species-color:before{content:'颜色';font-size:10px;color:#82907e}
+  .species-color{justify-content:flex-end}
+  .school-buttons{gap:6px}.school-buttons button{padding:9px 12px;font-size:11px}
+}
+
+@media(orientation:landscape) and (max-height:600px){
+  .ios-app .settings-panel .panel-header{padding:12px 22px}
+  .ios-app .settings-panel .panel-header h2{font-size:22px;letter-spacing:.12em;line-height:1.3}
+  .ios-app .settings-panel #panel-content{padding:12px 22px 20px}
+  .ios-app .settings-panel .settings-toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .ios-app .settings-panel .settings-toggles .setting-row{padding:10px 0;gap:12px}
+  .ios-app .settings-panel .settings-toggles label{min-width:0;line-height:1.5}
+  .ios-app .settings-panel .settings-toggles small{font-size:9px;line-height:1.5;margin-top:3px}
+  .ios-app .settings-panel h3{font-size:16px;margin:18px 0 10px}
+  .ios-app .settings-panel .background-grid{margin:8px 0 12px}
+}
+
+/* Allow scrolling in both directions without pinch or double-tap page zoom. */
+dialog.fish-panel,dialog.settings-panel{touch-action:pan-x pan-y}
+.ios-app .fish-panel input[type=number],.ios-app .settings-panel select{font-size:16px}
+
+.ios-app .settings-panel select{max-width:160px}
+.ios-app .settings-panel .sound-ctl select{width:112px}
+
+/* Midnight aquarium: dark glass, cool light and a unified duotone icon family. */
+.app-menu,#panel.aquarium-panel{--ui-accent:#8cccff;--ui-text:#eef5ff;--ui-muted:#9aadc4;--ui-line:#bdd9ff16;--ui-surface:#ffffff06;color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.app-menu summary{border-radius:14px;background:#111e31dc;border-color:#d6eaff30;box-shadow:0 8px 24px #02091538,inset 0 1px #ffffff0b;color:#e7f3ff;backdrop-filter:blur(18px)}
+.app-menu summary svg{width:23px;height:23px}
+.app-menu summary:hover,.app-menu[open] summary{background:#203950f2;border-color:#8cccff6b;color:#a4d8ff}
+.app-menu-items{width:190px;top:calc(100% + 10px);padding:7px;border:1px solid #cbe3ff20;border-radius:17px;background:linear-gradient(145deg,#1b2b40f7,#0e1c2ff7);box-shadow:0 16px 48px #02071366,inset 0 1px #ffffff0a;backdrop-filter:blur(24px)}
+.app-menu-items button{gap:11px;min-height:54px;padding:8px 10px;border-radius:11px;color:#eaf3ff;font-size:14px;font-weight:500}
+.app-menu-items button+button{margin-top:3px}
+.app-menu-items button:hover,.app-menu-items button:focus-visible{background:#8cccff13}
+.menu-glyph{display:grid;place-items:center;width:33px;height:33px;flex-shrink:0;border-radius:10px;background:#8cccff12;color:#9ed5ff}
+.menu-chevron{margin-left:auto;color:#7892ae}.app-menu-items .menu-chevron svg{width:13px;height:13px}
+#panel.aquarium-panel{border:1px solid #d1e7ff24;border-radius:22px;color:var(--ui-text);background:linear-gradient(145deg,#192a3ff5,#0d1a2bf8);box-shadow:0 28px 90px #01071280,inset 0 1px #ffffff0b;backdrop-filter:blur(24px);scrollbar-color:#3d5772 transparent}
+#panel.aquarium-panel::backdrop{background:#02091565;backdrop-filter:blur(6px)}
+#panel.aquarium-panel .panel-header{padding:10px 20px;background:#101e30f5;border-bottom:1px solid var(--ui-line);z-index:5}
+.panel-heading{display:flex;align-items:center;gap:12px;min-width:0}.panel-glyph{display:none}
+#panel.aquarium-panel .panel-glyph{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:11px;background:linear-gradient(145deg,#5dbeff27,#9fbbff10);border:1px solid #8cccff1c;color:#a7dbff}
+#panel.aquarium-panel .panel-glyph svg{width:22px;height:22px}
+#panel.aquarium-panel .panel-header h2{margin:0;font:600 19px/1.25 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;letter-spacing:.02em;color:var(--ui-text)}
+#panel.aquarium-panel .eyebrow{display:none}
+#panel.aquarium-panel .close-panel{width:36px;height:36px;flex-shrink:0;border:1px solid #bcd9ff12;border-radius:11px;background:#ffffff05;color:#9fb2c9}
+#panel.aquarium-panel .close-panel:hover{color:#fff;background:#ffffff10}
+#panel.aquarium-panel .close-panel svg{width:19px;height:19px}
+#panel.aquarium-panel #panel-content{padding:14px 20px 20px}
+#panel.aquarium-panel .description,#panel.aquarium-panel .small-note,#panel .fish-list-note{color:var(--ui-muted)}
+#panel .fish-list-note{font-size:10px;line-height:1.6;margin-bottom:13px}
+#panel .species-list-head{padding-bottom:10px;font-size:10px;letter-spacing:.06em;color:#7992ae;border-color:var(--ui-line)}
+#panel .species-row{border-color:#bdd9ff0e;padding:7px 0;min-height:57px}
+#panel .species-name{color:#e1edfc;font-size:12px;font-weight:500}
+#panel .species-art{border:1px solid #c2e1ff0d;border-radius:10px;background:linear-gradient(135deg,#bcd8ec36,#7ba8c41c);height:40px}
+#panel .species-art canvas{max-width:100%;object-fit:contain}
+#panel .fish-stepper{border-color:#b7d6ff20;border-radius:10px;background:#06132666;box-shadow:inset 0 1px 3px #02071326}
+#panel .fish-stepper button{display:grid;place-items:center;color:#91bfe4}
+#panel .fish-stepper button:hover{background:#8cccff12;color:#e7f6ff}
+#panel .fish-stepper button svg{width:15px;height:15px}
+#panel .fish-stepper input{color:var(--ui-text);font-weight:500;font-variant-numeric:tabular-nums}
+#panel .species-size output{color:#a3c8eb;font-size:10px}
+#panel .species-color input[type=color]{background:#061326;border-color:#bfdcff29;border-radius:9px;padding:3px}
+#panel .species-color input::-webkit-color-swatch{border-radius:5px}
+#panel .species-color input::-moz-color-swatch{border-radius:5px}
+#panel .species-color button{display:grid;place-items:center;color:#839db9}
+#panel .species-color button:hover{color:#b3e0ff}
+#panel .species-color button svg{width:17px;height:17px}
+#panel .school-actions{padding:9px 0;background:linear-gradient(180deg,#101e30ed,#101e30);border-color:var(--ui-line);backdrop-filter:blur(20px);z-index:4}
+#panel #school-total{padding:6px 10px;border:1px solid #8cccff13;border-radius:8px;background:#8cccff09;color:#a3c6e8;font-size:11px;font-variant-numeric:tabular-nums}
+#panel #school-total.over-capacity{color:#ffb4bd!important;border-color:#ff8d9e3d;background:#ff8d9e0d}
+#panel.aquarium-panel .primary,#panel.aquarium-panel .secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:9px 14px;border-radius:10px;font-size:12px;font-weight:500;letter-spacing:0;transition:background .15s,border-color .15s}
+#panel.aquarium-panel .primary{border:1px solid #b6e4ff33;background:#95d2ff;color:#10243c;box-shadow:0 3px 12px #3b9ef51a}
+#panel.aquarium-panel .primary:hover{background:#b2e2ff}
+#panel.aquarium-panel .secondary{border:1px solid #bcd9ff25;color:#a9bdd5;background:#ffffff04}
+#panel.aquarium-panel .secondary:hover{color:#e9f5ff;background:#ffffff0a;border-color:#bcd9ff40}
+#panel .school-buttons svg{width:15px;height:15px}
+#panel.aquarium-panel button:focus-visible,#panel.aquarium-panel input:focus-visible,#panel.aquarium-panel select:focus-visible,.app-menu button:focus-visible,.app-menu summary:focus-visible{outline:2px solid #8cccff;outline-offset:3px}
+#panel.settings-panel{width:min(720px,calc(100vw - 40px - var(--safe-left,0px) - var(--safe-right,0px)))}
+#panel.aquarium-panel .settings-toggles{gap:14px}
+#panel.aquarium-panel .settings-toggles .setting-row{padding:12px;border:1px solid #bad8ff13;border-radius:13px;background:#8cccff06;gap:12px}
+#panel.aquarium-panel .setting-row{padding:15px 0;border-color:var(--ui-line);color:#e3eefc;font-size:12px}
+#panel.aquarium-panel .setting-label{display:flex;align-items:center;gap:11px;min-width:0;line-height:1.5}
+#panel.aquarium-panel .setting-label>span:last-child{min-width:0}
+#panel.aquarium-panel .setting-row small{margin-top:3px;color:#849cb6;font-size:10px;line-height:1.5;font-weight:400}
+.setting-glyph{display:grid;place-items:center;width:30px;height:30px;flex-shrink:0;border-radius:9px;color:#91c8f4;background:#8cccff0c}
+.setting-glyph svg{width:18px;height:18px}
+#panel.aquarium-panel .settings-toggles small{font-size:9px}
+#panel.aquarium-panel .settings-section-title{display:flex;align-items:center;gap:9px;margin:20px 0 12px;font:500 13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;letter-spacing:.03em;color:#d3e5f9}
+#panel .settings-section-title svg{width:17px;height:17px;color:#7eb7e4}
+#panel .background-grid{gap:12px;padding:3px 2px 9px;margin:8px 0 12px;scrollbar-color:#365775 transparent}
+#panel .background-tile{padding-bottom:7px;border:1px solid #abcfff18;border-radius:13px;background:#08182c;color:#e4f0ff;box-shadow:inset 0 1px #ffffff05}
+#panel .background-tile img{opacity:.88;background:#1c3248;transition:opacity .15s}
+#panel .background-tile:hover img,#panel .background-tile[aria-checked=true] img{opacity:1}
+#panel .background-tile[aria-checked=true]{border-color:#8cccff;box-shadow:0 0 0 2px #8cccff1f}
+#panel .background-caption{padding:9px 10px 3px;gap:5px}
+#panel .background-caption strong{font-size:11px;font-weight:500;color:#dcecff}
+#panel .background-status{font-size:9px;color:#91ceff}
+.background-check{display:none;position:absolute;top:8px;right:8px;width:21px;height:21px;align-items:center;justify-content:center;border-radius:7px;background:#a7dcff;color:#10243c;box-shadow:0 2px 8px #0004}
+.background-check svg{width:14px;height:14px}.background-tile[aria-checked=true] .background-check{display:flex}
+#panel.aquarium-panel input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex-shrink:0;width:42px;height:24px;border:1px solid #b9d3ef28;border-radius:14px;background:#3a4b62;cursor:pointer;transition:background .18s,border-color .18s}
+#panel.aquarium-panel input[type=checkbox]:before{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#d4dfeb;box-shadow:0 1px 4px #0003;transition:transform .18s}
+#panel.aquarium-panel input[type=checkbox]:checked{background:#67baff;border-color:#a0d7ff55}
+#panel.aquarium-panel input[type=checkbox]:checked:before{transform:translateX(18px);background:#f7fcff}
+#panel.aquarium-panel input[type=checkbox]:disabled{opacity:.5}
+#panel.aquarium-panel input[type=range]{appearance:none;-webkit-appearance:none;height:24px;min-width:0;padding:0;background:transparent;accent-color:#91ceff}
+#panel.aquarium-panel input[type=range]::-webkit-slider-runnable-track{height:4px;border:0;border-radius:4px;background:#354b65}
+#panel.aquarium-panel input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border:2px solid #d7eeff;border-radius:50%;background:#88caff;box-shadow:0 0 0 3px #8cccff0d,0 2px 6px #0003}
+#panel.aquarium-panel input[type=range]::-moz-range-track{height:4px;border:0;border-radius:4px;background:#354b65}
+#panel.aquarium-panel input[type=range]::-moz-range-thumb{width:13px;height:13px;border:2px solid #d7eeff;border-radius:50%;background:#88caff}
+#panel.aquarium-panel select{border:1px solid #abcfff22;border-radius:9px;background:#0b1b2e;color:#d8eaff;padding:8px 10px}
+.ios-app #toast{padding:12px 18px;border:1px solid #bddcff28;border-radius:12px;background:#102139f2;color:#e4f2ff;box-shadow:0 8px 30px #0209154d;font-size:12px;letter-spacing:.02em;backdrop-filter:blur(16px)}
+@media(max-width:680px){#panel .species-size:before,#panel .species-color:before{color:#8ea7c2}}
+@media(orientation:landscape) and (max-height:600px){#panel.aquarium-panel .setting-row{padding:11px 0}#panel.aquarium-panel .settings-toggles .setting-row{padding:10px 12px}#panel.aquarium-panel .settings-section-title{margin:16px 0 10px}#panel.aquarium-panel .species-row{padding:6px 0}}
+@media(prefers-reduced-motion:reduce){.app-menu *,#panel.aquarium-panel *{transition:none!important}}

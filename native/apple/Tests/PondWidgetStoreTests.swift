@@ -27,11 +27,11 @@ struct PondWidgetStoreTests {
         // New species and size edits survive the shared store and trigger widget refreshes.
         var mixed = try JSONSerialization.jsonObject(with: Data(original.utf8)) as! [String: Any]
         var rows = mixed["fish"] as! [[String: Any]]
-        rows[0]["species"] = "clownfish"; rows[0]["size"] = 0.45; mixed["fish"] = rows
+        rows[0]["species"] = "clownfish"; rows[0]["size"] = 0.45; rows[0]["color"] = "#457bdd"; mixed["fish"] = rows
         let mixedRaw = String(data: try JSONSerialization.data(withJSONObject: mixed), encoding: .utf8)!
         expect(try store.saveWeb(mixedRaw, date: today))
         let mixedSnapshot = try store.snapshot(date: today)
-        expect(mixedSnapshot.fish[0].species == "clownfish" && mixedSnapshot.fish[0].size == 0.45)
+        expect(mixedSnapshot.fish[0].species == "clownfish" && mixedSnapshot.fish[0].size == 0.45 && mixedSnapshot.fish[0].color == "#457bdd")
         expect(try store.saveWeb(original, date: today))
         expect(try store.snapshot(date: today).fish[0].species == "koi")
         try store.feed(date: today); try store.feed(date: today)

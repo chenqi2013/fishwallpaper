@@ -8,3 +8,8 @@
 ## 最终生成提示词
 
 Use case: stylized-concept. Asset type: full-screen landscape 16:9 background for an interactive top-down koi pond desktop wallpaper. Create an exquisite tranquil shallow Chinese garden pond seen from PERFECTLY VERTICAL OVERHEAD, orthographic view. Wide 16:9 image. Soft pale jade-green translucent water, beautiful natural fine mottled sand and blue-grey stones visible underwater, subtle caustic sun patterns and organic moss textures. A few natural clusters of olive green lily pads and delicate pale pink lotus blossoms hugging the far left lower corner and right edges, small submerged rocks around perimeter. Center 75% is open pale green water with understated underwater texture to clearly show animated fish added later. Quiet, painterly naturalistic game art with rich detail, restrained muted jade and sage palette, soft warm afternoon light, refined East Asian atmosphere. No fish, no turtles, no butterflies, no animals, no text, no UI, no borders, no people, no perspective horizon, no large foreground objects. Fill every pixel with pond, no dry land. 2560x1440 landscape composition.
+
+
+## Aqualume 应用图标
+
+应用图标使用内置 image_gen 全新生成，原图、完整提示词和工具说明见 `branding/`。平台尺寸由 `scripts/prepare-icons.swift` 导出；不再使用荷塘照片作为启动图标。

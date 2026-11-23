@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#738c7c" />
-  <meta name="description" content="一方碧潭，片刻闲心。投喂锦鲤、听雨观鱼，拥有属于自己的小小池塘。" />
-  <title>碧池观鱼 · 一方池塘，片刻闲心</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#102034" />
+  <meta name="description" content="Aqualume，随身水族馆。多种观赏鱼、十套水景，轻点投喂，静赏游鱼。" />
+  <title>Aqualume · Your Living Aquarium</title>
+  <link rel="icon" href="assets/favicon.png" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
   <script src="core.js" defer></script>
   <script src="themes.js" defer></script>
@@ -26,18 +26,15 @@
     <div class="vignette" aria-hidden="true"></div>
     <canvas id="labels" aria-hidden="true"></canvas>
     <details id="app-menu" class="app-menu">
-      <summary aria-label="更多" title="更多"><span data-icon="more"></span><span>更多</span></summary>
-      <nav class="app-menu-items" aria-label="池塘更多操作">
-        <button type="button" data-app-action="feed" aria-pressed="true"><span data-icon="feed"></span><span>投喂</span><small data-app-state="feed">已开启</small></button>
-        <button type="button" data-app-action="fish"><span data-icon="fish"></span><span>我的鱼群</span></button>
-        <button type="button" data-app-action="sound" aria-pressed="false"><span data-app-icon="sound" data-icon="sound-off"></span><span>声音</span><small data-app-state="sound">已关闭</small></button>
-        <button type="button" data-app-action="settings"><span data-icon="sliders"></span><span>设置</span></button>
-        <button type="button" data-app-action="fullscreen" aria-pressed="false"><span data-icon="expand"></span><span data-app-label="fullscreen">全屏</span></button>
+      <summary aria-label="更多操作" title="更多操作"><span data-icon="more"></span></summary>
+      <nav class="app-menu-items" aria-label="池塘菜单">
+        <button type="button" data-app-action="fish"><span class="menu-glyph" data-icon="school"></span><span>鱼群</span><span class="menu-chevron" data-icon="chevron"></span></button>
+        <button type="button" data-app-action="settings"><span class="menu-glyph" data-icon="settings"></span><span>设置</span><span class="menu-chevron" data-icon="chevron"></span></button>
       </nav>
     </details>
     <header class="masthead ui">
       <span class="seal" aria-hidden="true">观</span>
-      <div><h1>碧池观鱼</h1><p>A LITTLE POND, A QUIET MIND</p></div>
+      <div><h1>Aqualume</h1><p>YOUR QUIET AQUARIUM</p></div>
     </header>
     <aside class="weather-card ui" aria-label="时间与天气">
       <div class="weather-top"><span id="weather-location">池畔时光</span><button class="icon-button" data-panel="weather" aria-label="天气设置" data-icon="sliders"></button></div>
@@ -65,7 +62,7 @@
     <div id="toast" role="status" aria-live="polite"></div>
   </main>
   <dialog id="panel" aria-labelledby="panel-title">
-    <div class="panel-header"><div><span class="eyebrow" id="panel-eyebrow">MY LITTLE POND</span><h2 id="panel-title">我的鱼群</h2></div><button class="icon-button close-panel" aria-label="关闭面板" data-icon="close"></button></div>
+    <div class="panel-header"><div class="panel-heading"><span class="panel-glyph" id="panel-glyph" aria-hidden="true"></span><div><span class="eyebrow" id="panel-eyebrow">MY LITTLE POND</span><h2 id="panel-title">我的鱼群</h2></div></div><button class="icon-button close-panel" aria-label="关闭面板" data-icon="dismiss"></button></div>
     <div id="panel-content"></div>
   </dialog>
 </body>

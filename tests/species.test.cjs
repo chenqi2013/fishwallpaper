@@ -64,3 +64,29 @@ test('新增鱼具有独立轮廓、身体配色与尾鳍贴图，均在图集�
   }
   assert.equal(signatures.size,10);
 });
+test('新池塘每个品种默认三条，多个宿主首次创建得到相同身份与外观',()=>{
+  const first=core.createDefaultSchool(),second=core.createDefaultSchool();
+  assert.equal(first.length,33);assert.deepEqual(first,second);
+  for(const s of SPECIES)assert.equal(first.filter(f=>f.species===s.id).length,3);
+});
+test('颜色可按品种应用、恢复原色并往返存档，不改动未触碰的品种颜色',()=>{
+  const fish=core.createDefaultSchool();fish[0].color='#112233';
+  const p=plans(Object.fromEntries(SPECIES.map(s=>[s.id,3])));const gold=p.find(p=>p.species==='goldfish');gold.color='#457BDD';gold.recolor=true;
+  const result=configureSchool(fish,p).fish;assert.equal(result[0].color,'#112233');
+  assert.ok(result.filter(f=>f.species==='goldfish').every(f=>f.color==='#457bdd'));
+  const saved=sanitizeSave(JSON.parse(JSON.stringify({fish:result})));assert.deepEqual(saved.fish.map(f=>f.color),result.map(f=>f.color));
+  gold.color=null;configureSchool(result,p);assert.ok(result.filter(f=>f.species==='goldfish').every(f=>!f.color));
+  const before=JSON.stringify(result);gold.color='invalid';assert.throws(()=>configureSchool(result,p));assert.equal(JSON.stringify(result),before);
+  assert.equal(sanitizeSave({fish:[{name:'鱼',color:'invalid'}]}).fish[0].color,undefined);
+});
+test('自定义颜色独立缓存并保留鱼身轮廓和透明度，不污染原色贴图',()=>{
+  const context={window:{PondCore:core},ImageData:class{constructor(w,h){this.width=w;this.height=h;this.data=new Uint8ClampedArray(w*h*4);}}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../art.js'),'utf8'),context);const art=context.window.PondArt;
+  for(const s of SPECIES){
+    const original=art.fishLayers(0,42,2,s.id),before=Buffer.from(original.albedo.data);
+    const blue=art.fishLayers(0,42,2,s.id,'#457bdd');assert.notEqual(blue,original);assert.equal(art.fishLayers(0,42,2,s.id,'#457bdd'),blue);
+    assert.deepEqual(Buffer.from(original.albedo.data),before);let changed=0;
+    for(let i=0;i<blue.albedo.data.length;i+=4){assert.equal(blue.albedo.data[i+3],original.albedo.data[i+3]);if(blue.albedo.data[i]!==original.albedo.data[i])changed++;}
+    assert.ok(changed>100,`${s.name}需要可见的颜色变化`);
+  }
+});

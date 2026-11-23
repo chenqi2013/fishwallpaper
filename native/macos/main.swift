@@ -1,4 +1,4 @@
-// 碧池观鱼 · macOS 桌面动态壁纸
+// Aqualume · macOS 桌面动态壁纸
 // Borderless windows one level above the desktop picture (below the icons) render the pond
 // on every space of every screen; a transparent window above the desktop icons passes clicks on the
 // pond's own controls through to it. A menu-bar item controls the app, and a normal window
@@ -114,7 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         self?.applyPause()
       }
     }
-    NSLog("碧池观鱼 wallpaper ready on %d screen(s)", NSScreen.screens.count)
+    NSLog("Aqualume wallpaper ready on %d screen(s)", NSScreen.screens.count)
     if let folder = ProcessInfo.processInfo.environment["BICHI_SELFTEST"] { runSelfTest(folder: folder) }
   }
 
@@ -200,7 +200,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private func newWebView(dockInset: CGFloat = 0) -> WKWebView {
     let config = WKWebViewConfiguration()
     config.websiteDataStore = .default()
-    config.applicationNameForUserAgent = "BichiKoiPond/1.1"
+    config.applicationNameForUserAgent = "Aqualume/1.2.1"
     config.userContentController.add(WeakScriptHandler(self), name: "pond")
     if dockInset > 0 {
       let source = "document.documentElement.style.setProperty('--dock-inset','\(Int(dockInset))px');"
@@ -229,7 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       window.backgroundColor = .black
       window.hasShadow = false
       window.ignoresMouseEvents = true
-      window.title = "碧池观鱼 Wallpaper"
+      window.title = "Aqualume Wallpaper"
       let view = newWebView(dockInset: dockInset(for: screen))
       window.contentView = view
       window.orderFrontRegardless()
@@ -244,7 +244,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       overlay.hasShadow = false
       overlay.ignoresMouseEvents = true
       overlay.acceptsMouseMovedEvents = true
-      overlay.title = "碧池观鱼 Controls"
+      overlay.title = "Aqualume Controls"
       let catcher = ClickCatcher(frame: NSRect(origin: .zero, size: screen.frame.size))
       catcher.target = view
       catcher.onRelease = { [weak self] in
@@ -292,7 +292,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let main = NSMenu()
     let appItem = NSMenuItem()
     let appMenu = NSMenu()
-    appMenu.addItem(withTitle: "退出碧池观鱼", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    appMenu.addItem(withTitle: "退出Aqualume", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     appItem.submenu = appMenu
     main.addItem(appItem)
     let editItem = NSMenuItem()
@@ -322,7 +322,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     item.button?.title = "🐟"
     let menu = NSMenu()
     menu.delegate = self
-    let title = NSMenuItem(title: "碧池观鱼", action: nil, keyEquivalent: "")
+    let title = NSMenuItem(title: "Aqualume", action: nil, keyEquivalent: "")
     title.isEnabled = false
     menu.addItem(title)
     menu.addItem(.separator())
@@ -351,7 +351,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       menu.addItem(login)
     }
     menu.addItem(.separator())
-    menu.addItem(menuItem("退出碧池观鱼", #selector(quitApp), "q"))
+    menu.addItem(menuItem("退出Aqualume", #selector(quitApp), "q"))
     item.menu = menu
     statusItem = item
   }
@@ -398,7 +398,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     } catch {
       let alert = NSAlert()
       alert.messageText = "无法更改登录项"
-      alert.informativeText = "请在“系统设置 › 通用 › 登录项”中手动添加碧池观鱼。\n\(error.localizedDescription)"
+      alert.informativeText = "请在“系统设置 › 通用 › 登录项”中手动添加Aqualume。\n\(error.localizedDescription)"
       alert.runModal()
     }
   }
@@ -415,7 +415,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       contentRect: NSRect(x: 0, y: 0, width: 1180, height: 760),
       styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
-    window.title = "碧池观鱼"
+    window.title = "Aqualume"
     window.minSize = NSSize(width: 420, height: 560)
     window.delegate = self
     window.center()

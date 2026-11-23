@@ -1,8 +1,8 @@
 {
-  "name": "bichi-koi-pond",
+  "name": "aqualume",
   "version": "1.0.0",
   "private": true,
-  "description": "碧池观鱼 · 可交互的锦鲤池塘动态壁纸",
+  "description": "Aqualume · 可交互的随身水族馆",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",

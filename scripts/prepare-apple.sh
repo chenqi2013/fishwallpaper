@@ -3,12 +3,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 command -v xcodegen >/dev/null || { echo '请先安装 XcodeGen：brew install xcodegen'; exit 1; }
+mkdir -p build/icon-module-cache
+swift -module-cache-path build/icon-module-cache scripts/prepare-icons.swift
 node scripts/embed.mjs
 mkdir -p native/apple/Web/assets
 for file in index.html style.css core.js themes.js art.js gl.js scene.js audio.js app.js; do
   cp "$file" native/apple/Web/
 done
-cp assets/pond.jpg assets/pond-data.js assets/themes-data.js assets/favicon.svg native/apple/Web/assets/
+cp assets/pond.jpg assets/pond-data.js assets/themes-data.js assets/favicon.png native/apple/Web/assets/
 mkdir -p native/apple/Web/assets/backgrounds
 cp -R assets/backgrounds/. native/apple/Web/assets/backgrounds/
 python3 - <<'PY'

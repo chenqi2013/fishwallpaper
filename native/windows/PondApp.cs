@@ -1,4 +1,4 @@
-// 碧池观鱼 · the Windows app: the pond as the desktop wallpaper on every screen, a tray icon to control it, and an
+// Aqualume · the Windows app: the pond as the desktop wallpaper on every screen, a tray icon to control it, and an
 // interactive window. Every save one pond page makes is passed to the others, so they stay in step.
 using System;
 using System.Collections.Generic;
@@ -67,7 +67,7 @@ namespace BichiPond
             try { runtime = CoreWebView2Environment.GetAvailableBrowserVersionString(); } catch (WebView2RuntimeNotFoundException) { }
             if (string.IsNullOrEmpty(runtime))
             {
-                if (MessageBox.Show("碧池观鱼需要 Microsoft Edge WebView2 运行时（Windows 11 自带，Windows 10 多数已通过更新安装）。\n\n现在打开下载页面吗？", "碧池观鱼", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                if (MessageBox.Show("Aqualume需要 Microsoft Edge WebView2 运行时（Windows 11 自带，Windows 10 多数已通过更新安装）。\n\n现在打开下载页面吗？", "Aqualume", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                     PondPage.OpenInBrowser("https://developer.microsoft.com/microsoft-edge/webview2/");
                 ExitThread();
                 return;
@@ -227,7 +227,7 @@ namespace BichiPond
         {
             string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BichiPond"), log = Path.Combine(dir, "error.log");
             try { Directory.CreateDirectory(dir); File.AppendAllText(log, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {what} (Windows {Environment.OSVersion.Version})\r\n{ex}\r\n\r\n"); } catch (Exception) { }
-            MessageBox.Show($"{what}：{ex.Message}\n\n详细信息已记录在：\n{log}", "碧池观鱼", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show($"{what}：{ex.Message}\n\n详细信息已记录在：\n{log}", "Aqualume", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         /// <summary>Records something worth knowing without interrupting anyone: a lost WebView2 process is recovered on its
@@ -243,9 +243,9 @@ namespace BichiPond
         private void BuildTray()
         {
             tray.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            tray.Text = "碧池观鱼";
+            tray.Text = "Aqualume";
             var menu = new ContextMenuStrip();
-            menu.Items.Add(new ToolStripMenuItem("碧池观鱼") { Enabled = false });
+            menu.Items.Add(new ToolStripMenuItem("Aqualume") { Enabled = false });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("打开交互窗口", null, (s, e) => OpenWindow());
             var weatherMenu = new ToolStripMenuItem("天气");
@@ -264,7 +264,7 @@ namespace BichiPond
             var startup = new ToolStripMenuItem("开机时启动", null, (s, e) => SetStartup(!IsStartup()));
             menu.Items.Add(startup);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("退出碧池观鱼", null, (s, e) => Quit());
+            menu.Items.Add("退出Aqualume", null, (s, e) => Quit());
             menu.Opening += (s, e) =>
             {
                 foreach (ToolStripItem i in weatherMenu.DropDownItems) if (i is ToolStripMenuItem mi && mi.Tag is string v) mi.Checked = v == weather;

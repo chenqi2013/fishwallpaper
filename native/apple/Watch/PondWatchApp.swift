@@ -110,7 +110,7 @@ struct WatchPondView: View {
                 .accessibilityAction { feed(at: CGPoint(x: 0.5, y: 0.5)) }
                 VStack {
                     Spacer()
-                    Text("碧池观鱼").font(.system(size: 17, weight: .medium, design: .serif))
+                    Text("Aqualume").font(.system(size: 17, weight: .medium, design: .serif))
                     Text("已投喂 \(feedCount) 次").font(.system(size: 10)).opacity(0.8)
                     HStack {
                         Button { feed(at: CGPoint(x: 0.5, y: 0.58)) } label: { Label("投喂", systemImage: "fish") }

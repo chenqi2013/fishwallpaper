@@ -52,3 +52,21 @@ test('直接双击 HTML 也能离线载入全部新背景',()=>{
     assert.equal(sandbox.window.POND_BACKGROUNDS[t.id],'data:image/jpeg;base64,'+fs.readFileSync(path.join(root,t.image)).toString('base64'));
   }
 });
+
+test('新安装仅默认显示鱼，关闭乌龟、螃蟹、蝴蝶、蜻蜓与萤火虫',()=>{
+  const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const defaults=vm.runInNewContext(source.slice(source.indexOf('const defaults='),source.indexOf('if(saved)readSettings(saved.settings);'))+';({...settings})');
+  assert.equal(defaults.turtles,false);assert.equal(defaults.crabs,false);assert.equal(defaults.butterflies,false);
+  assert.equal(defaults.silverCarp,true);
+  const pond=scene();let turtleUpdates=0,crabVisible=false,butterflyUpdates=0,dragonflyUpdates=0;
+  pond.turtles.forEach(t=>t.update=()=>turtleUpdates++);
+  pond.butterflies.forEach(b=>b.update=()=>butterflyUpdates++);
+  pond.dragonflies.forEach(d=>d.update=()=>dragonflyUpdates++);
+  pond.crabs.forEach(c=>c.update=(dt,R,scale,homes,out)=>{crabVisible ||= out;});
+  for(const weather of ['sunny','cloudy','rain','snow'])for(const night of [false,true]){
+    const options=themes.options({...defaults,weather,night});pond.setLook(weather,night,undefined,options);
+    for(let i=0;i<60;i++)pond.update(1/60,options);
+    assert.equal(pond.dragonflyWeather(options),false);assert.equal(pond.flies.length,0);
+  }
+  assert.equal(turtleUpdates,0);assert.equal(butterflyUpdates,0);assert.equal(dragonflyUpdates,0);assert.equal(crabVisible,false);
+});

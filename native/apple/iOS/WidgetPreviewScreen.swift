@@ -8,7 +8,7 @@ struct WidgetPreviewScreen: View {
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            Text("碧池观鱼 · 桌面小组件").font(.title2)
+            Text("Aqualume · 桌面小组件").font(.title2)
             PondWidgetContent(pond: pond, compact: true)
                 .frame(width: 170, height: 170).clipShape(RoundedRectangle(cornerRadius: 23))
             PondWidgetContent(pond: pond, compact: false)
