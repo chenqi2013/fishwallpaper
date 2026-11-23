@@ -4,7 +4,18 @@
   'use strict';
   const TAU = Math.PI * 2;
   const rand = (a, b) => a + Math.random() * (b - a);
-  const MUSIC = ['guqin', 'bowl', 'chimes', 'off'];
+  const MUSIC_PRESETS = Object.freeze([
+    {id:'guqin',name:'古琴'}, {id:'bowl',name:'颂钵'}, {id:'chimes',name:'风铃'},
+    {id:'piano',name:'空灵钢琴'}, {id:'kalimba',name:'拇指琴'}, {id:'handpan',name:'手碟'},
+    {id:'flute',name:'竹笛'}, {id:'pad',name:'氛围长音'}
+  ].map(p=>Object.freeze(p)));
+  const WATER_PRESETS = Object.freeze([
+    {id:'stream',name:'溪流潺潺'}, {id:'spring',name:'山泉叮咚'}, {id:'cascade',name:'叠水瀑声'},
+    {id:'lapping',name:'池水轻漾'}, {id:'bamboo',name:'竹筒惊鹿'}, {id:'ocean',name:'海浪轻涌'},
+    {id:'bubbles',name:'水族气泡'}, {id:'fountain',name:'庭院喷泉'}, {id:'cave',name:'岩洞滴水'},
+    {id:'underwater',name:'深水回响'}
+  ].map(p=>Object.freeze(p)));
+  const MUSIC = Object.freeze(MUSIC_PRESETS.map(p=>p.id));
 
   // ---------- Offline synthesis ----------
   const noise = n => { const d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return d; };
@@ -100,6 +111,54 @@
       for (const [t0, a, pan] of laps) for (let k = 0; k < 3; k++) { const f0 = rand(260, 620); bubble(L, R, sr, t0 + .25 + k * rand(.05, .2), f0, 14 / f0 + .03, .18 * a * rand(.4, 1), pan, rand(.3, .8)); }
       normalize(L, R, .6); return [L, R];
     },
+    // Long, overlapping ocean swells with a soft retreating wash.
+    ocean(sr) {
+      const n=sr*16,L=new Float32Array(n),R=new Float32Array(n);
+      for(const pan of [-.7,.7]){
+        const swell=i=>.08+.92*(.5+.5*Math.sin(TAU*2*i/n+pan))**2;
+        mixInto(L,R,band(noise(n),55,420,sr),.65,pan,swell);
+        mixInto(L,R,band(noise(n),420,3600,sr),.35,pan,i=>swell(i)*(.8+.2*Math.sin(TAU*7*i/n)));
+      }
+      normalize(L,R,.65);return [L,R];
+    },
+    // Rounded air bubbles rising in small clusters through an aquarium.
+    bubbles(sr) {
+      const n=sr*12,L=new Float32Array(n),R=new Float32Array(n);
+      mixInto(L,R,band(noise(n),75,420,sr),.1,0,loopLfo(n,[[3,.2,0]]));
+      for(let t=0;t<12;t+=rand(.3,.85)){
+        const pan=rand(-.7,.7),f=rand(170,500);
+        for(let k=0;k<3+Math.floor(rand(0,5));k++)bubble(L,R,sr,t+k*.065,f*rand(.85,1.4),rand(.06,.14),rand(.1,.26),pan,rand(.8,2.2));
+      }
+      normalize(L,R,.65);return [L,R];
+    },
+    // A broad spray falling into a basin, with separate large splashes.
+    fountain(sr) {
+      const n=sr*12,L=new Float32Array(n),R=new Float32Array(n);
+      for(const pan of [-.65,.65])mixInto(L,R,band(noise(n),350,5200,sr),.26,pan,loopLfo(n,[[2,.15,pan],[9,.08,1]]));
+      for(let t=0;t<12;t+=rand(.025,.085))bubble(L,R,sr,t,rand(550,1800),rand(.018,.045),rand(.06,.15),rand(-.8,.8),rand(.4,1.3));
+      for(let t=.4;t<12;t+=rand(.5,1))bubble(L,R,sr,t,rand(200,400),.09,.13,rand(-.6,.6),.6);
+      normalize(L,R,.65);return [L,R];
+    },
+    // Sparse drips and increasingly distant reflections in a stone cave.
+    cave(sr) {
+      const n=sr*14,L=new Float32Array(n),R=new Float32Array(n);
+      mixInto(L,R,band(noise(n),100,480,sr),.025,0);
+      for(let t=.2;t<14;t+=rand(.7,1.8)){
+        const f=rand(550,1200),pan=rand(-.5,.5),amp=rand(.18,.3);
+        for(const [delay,gain] of [[0,1],[.18,.36],[.46,.17],[.84,.07]])bubble(L,R,sr,t+delay,f,.055,amp*gain,delay?-pan:pan,.8);
+      }
+      normalize(L,R,.6);return [L,R];
+    },
+    // Soft, dark underwater currents and an occasional distant bubble.
+    underwater(sr) {
+      const n=sr*16,L=new Float32Array(n),R=new Float32Array(n);
+      for(const pan of [-.6,.6]){
+        mixInto(L,R,band(noise(n),55,240,sr),.45,pan,loopLfo(n,[[2,.3,pan],[5,.08,1]]));
+        mixInto(L,R,band(noise(n),180,850,sr),.12,pan,loopLfo(n,[[7,.18,2]]));
+      }
+      for(let t=1;t<16;t+=rand(1.4,3.2))bubble(L,R,sr,t,rand(130,300),.14,.06,rand(-.8,.8),.3);
+      normalize(L,R,.55);return [L,R];
+    },
     // The thin stream feeding a bamboo spout (竹筒惊鹿), punctuated by live knocks.
     trickle(sr) {
       const n = sr * 10, L = new Float32Array(n), R = new Float32Array(n);
@@ -108,7 +167,8 @@
       normalize(L, R, .5); return [L, R];
     }
   };
-  const WATERS = ['stream', 'spring', 'cascade', 'lapping', 'bamboo'];
+  const WATERS = Object.freeze(WATER_PRESETS.map(p=>p.id));
+  function renderWater(id,sr=22050){return AMBIENT_SYNTH[id==='bamboo'?'trickle':WATERS.includes(id)?id:'stream'](sr);}
   // Loops for the weather of the moment; birds, frogs, drops and thunder are added as live events.
   // Weather loops carry no water or wind (those belong to the water setting): rain on the pond, or insects at night.
   function weatherLayers({ weather, night, rain }) {
@@ -146,24 +206,61 @@
   const GUQIN = [130.81, 146.83, 174.61, 196, 220, 261.63, 293.66, 349.23, 392, 440];
   const BOWLS = [146.83, 196, 261.63];
   const TUBES = [523.25, 587.33, 659.25, 783.99, 880];
+  const VOICES = {
+    piano:{duration:6,gain:.58,phrase:[3,6],gap:[1,2],pause:[4,8],octave:1},
+    kalimba:{duration:4,gain:.48,phrase:[4,8],gap:[.4,.9],pause:[3,7],octave:2},
+    handpan:{duration:7,gain:.52,phrase:[3,6],gap:[.8,1.7],pause:[4,9],octave:1},
+    flute:{duration:4.5,gain:.38,phrase:[2,4],gap:[2.2,3.8],pause:[5,10],octave:2},
+    pad:{duration:12,gain:.3,phrase:[1,2],gap:[8,12],pause:[8,13],octave:.5}
+  };
+  function renderMusicNote(kind,sr,freq) {
+    const profile=VOICES[kind];if(!profile)throw Error('Unknown music voice: '+kind);
+    let out;
+    if(kind==='piano')out=struck(sr,freq,profile.duration,[[1,1,2.8,0],[2.002,.38,1.5,.2],[3.01,.16,.9,.3],[4.02,.06,.5,.5]],.04);
+    else if(kind==='kalimba'){
+      out=struck(sr,freq,profile.duration,[[1,1,1.8,.1],[2.76,.32,.6,.4],[5.4,.1,.25,.7]],.08);
+      const wood=pluck(sr,freq,profile.duration);for(let i=0;i<out.length;i++)out[i]=out[i]*.8+wood[i]*.25;
+    }else if(kind==='handpan')out=struck(sr,freq,profile.duration,[[1,1,3.5,.2],[2,.5,2.4,.35],[3,.28,1.6,.6],[4.06,.08,.7,1]],.06);
+    else {
+      const n=Math.floor(sr*profile.duration);out=new Float32Array(n);
+      const breath=kind==='flute'?band(noise(n),800,Math.min(4500,sr*.44),sr):null;
+      for(let i=0;i<n;i++){
+        const t=i/sr;
+        if(kind==='flute'){
+          const phase=TAU*freq*t+.13*Math.sin(TAU*5.1*t)*Math.min(1,t/.8);
+          const env=Math.min(1,t/.22)*Math.min(1,(profile.duration-t)/.7)*Math.exp(-t/7);
+          out[i]=(Math.sin(phase)+.2*Math.sin(phase*2)+.06*Math.sin(phase*3)+breath[i]*.12)*env;
+        }else {
+          const env=Math.sin(Math.PI*t/profile.duration)**2;
+          out[i]=(Math.sin(TAU*freq*t)*.65+Math.sin(TAU*(freq*1.5+.25)*t)*.23+Math.sin(TAU*(freq*2-.18)*t)*.12)*env;
+        }
+      }
+    }
+    let peak=1e-6;for(const sample of out)peak=Math.max(peak,Math.abs(sample));
+    const gain=.72/peak;for(let i=0;i<out.length;i++)out[i]*=gain;
+    return out;
+  }
 
   const unit = v => Math.max(0, Math.min(1, Number(v)));
   class PondAudio {
     constructor() {
       this.active = false; this.context = null; this.layers = {}; this.buffers = {}; this.timer = 0; this.next = 0; this.events = {};
+      this.musicVoices = new Set();
       this.opts = { water: true, waterType: 'stream', waterVol: .6, weatherSound: true, weatherVol: .6, music: 'guqin', musicVol: .5, sfx: true, volume: .7 };
       this.scene = { weather: 'sunny', night: false, rain: .5 };
     }
     configure(settings) {
       const vol = (v, d) => Number.isFinite(Number(v)) ? unit(v) : d;
+      const previousMusic=this.opts.music;
       this.opts = { water: settings.water !== false, waterType: WATERS.includes(settings.waterType) ? settings.waterType : 'stream', waterVol: vol(settings.waterVol, .6), weatherSound: settings.weatherSound !== false, weatherVol: vol(settings.weatherVol, .6), music: MUSIC.includes(settings.music) ? settings.music : 'guqin', musicVol: vol(settings.musicVol, .5), sfx: settings.sfx !== false, volume: vol(settings.volume, .7) };
       this.scene = { weather: settings.weather, night: !!settings.night, rain: vol(settings.rainAmount, .5) };
       if (!this.context) return;
       const now = this.context.currentTime, o = this.opts;
-      this.master.gain.setTargetAtTime(o.volume, now, .1);
+      this.master.gain.setTargetAtTime(this.active?o.volume:0, now, .1);
       this.waterBus.gain.setTargetAtTime(o.water ? o.waterVol * .7 : 0, now, .3);
       this.weatherBus.gain.setTargetAtTime(o.weatherSound ? o.weatherVol * .75 : 0, now, .3);
       this.musicBus.gain.setTargetAtTime(o.musicVol * .9, now, .3);
+      if(previousMusic!==o.music){this.fadeMusic(now);this.next=now+.25;this.phrase=0;}
       if (this.active) this.refresh();
     }
     setup() {
@@ -203,24 +300,42 @@
         if (!level) { const l = layer; delete this.layers[name]; setTimeout(() => { try { l.src.stop(); } catch {} }, 6000); }
       }
       clearInterval(this.timer); this.timer = 0;
-      if (this.active) { this.next = Math.max(this.next, now + 1.5); this.phrase = 0; this.timer = setInterval(() => { this.schedule(); this.weatherEvents(); this.waterEvents(); }, 250); }
+      if (this.active) { this.next = Math.max(this.next, now + .25); this.phrase = 0; this.timer = setInterval(() => { this.schedule(); this.weatherEvents(); this.waterEvents(); }, 250);this.schedule(); }
+    }
+    trackMusic(src,gain,pan) {
+      const voice={src,gain};this.musicVoices.add(voice);
+      src.onended=()=>{this.musicVoices.delete(voice);src.disconnect();gain.disconnect();if(pan)pan.disconnect();};
+    }
+    fadeMusic(now) {
+      for(const {src,gain} of this.musicVoices){gain.gain.cancelScheduledValues(now);gain.gain.setTargetAtTime(0,now,.1);try{src.stop(now+.5);}catch{}}
+      this.musicVoices.clear();
     }
     play(buf, when, gain, rate = 1, pan = 0, bus = this.musicBus) {
       const ctx = this.context, src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
       src.buffer = buf; src.playbackRate.value = rate; g.gain.value = gain;
       if (p) { p.pan.value = pan; src.connect(g).connect(p).connect(bus); } else src.connect(g).connect(bus);
+      if(bus===this.musicBus)this.trackMusic(src,g,p);
       src.start(when); return src;
     }
     // Look-ahead scheduler for the sparse instrument lines.
     schedule() {
-      const ctx = this.context; if (!ctx || ctx.state !== 'running' || this.opts.music === 'off') return;
+      const ctx = this.context; if (!this.active || !ctx || ctx.state !== 'running' || this.opts.musicVol<=0) return;
       if (this.next < ctx.currentTime - .5) this.next = ctx.currentTime + rand(.5, 2);
       while (this.next < ctx.currentTime + 1.2) {
         const t = this.next, m = this.opts.music;
         if (m === 'guqin') this.guqin(t);
         else if (m === 'bowl') { const i = Math.floor(rand(0, BOWLS.length)); this.play(this.buffer(`bowl${i}`, () => [44100, [struck(44100, BOWLS[i], 16, [[1, 1, 9, .9], [2.71, .45, 5.5, 1.6], [5.2, .2, 3, 2.3], [8.4, .08, 1.8, 3]], .15)]]), t, rand(.7, .95), 1, rand(-.3, .3)); this.next = t + rand(13, 24); }
-        else { const strikes = 2 + Math.floor(rand(0, 6)); let s = t; for (let k = 0; k < strikes; k++) { const i = Math.floor(rand(0, TUBES.length)); this.play(this.buffer(`tube${i}`, () => [44100, [struck(44100, TUBES[i], 6, [[1, .9, 3.2, .4], [2.756, .5, 1.8, .9], [5.404, .25, .9, 1.4]], .35)]]), s, rand(.18, .45), 1, rand(-.7, .7)); s += rand(.08, .45); } this.next = s + rand(6, 16); }
+        else if(m==='chimes') { const strikes = 2 + Math.floor(rand(0, 6)); let s = t; for (let k = 0; k < strikes; k++) { const i = Math.floor(rand(0, TUBES.length)); this.play(this.buffer(`tube${i}`, () => [44100, [struck(44100, TUBES[i], 6, [[1, .9, 3.2, .4], [2.756, .5, 1.8, .9], [5.404, .25, .9, 1.4]], .35)]]), s, rand(.18, .45), 1, rand(-.7, .7)); s += rand(.08, .45); } this.next = s + rand(6, 16); }
+        else this.instrument(t,m);
       }
+    }
+    instrument(t,kind) {
+      const p=VOICES[kind];
+      if(!this.phrase){this.phrase=Math.floor(rand(...p.phrase));this.degree=Math.floor(rand(1,7));}
+      this.degree=Math.max(0,Math.min(GUQIN.length-1,this.degree+[-1,0,1,2][Math.floor(rand(0,4))]));
+      const i=this.degree,freq=GUQIN[i]*p.octave;
+      this.play(this.buffer(`${kind}${i}`,()=>[44100,[renderMusicNote(kind,44100,freq)]]),t,p.gain*rand(.8,1),1,rand(-.35,.35));
+      this.phrase--;this.next=t+rand(...(this.phrase?p.gap:p.pause));
     }
     // Pentatonic phrases wandering by small steps, with the odd slide, vibrato or harmonic.
     guqin(t) {
@@ -230,7 +345,7 @@
       if (roll < .12) {
         // Harmonic (泛音): a clear bell tone an octave or two above.
         const ctx = this.context, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = GUQIN[i] * (Math.random() < .5 ? 2 : 4); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + 2.6);
-        o.connect(g).connect(this.musicBus); o.start(t); o.stop(t + 2.7);
+        o.connect(g).connect(this.musicBus);this.trackMusic(o,g); o.start(t); o.stop(t + 2.7);
       } else {
         const src = this.play(note, t, rand(.5, .85), 1, rand(-.25, .25));
         if (roll > .8 && i > 0) { src.playbackRate.setValueAtTime(GUQIN[i - 1] / GUQIN[i], t); src.playbackRate.linearRampToValueAtTime(1, t + .28); }
@@ -328,6 +443,9 @@
       else if (!this.context) { this.active = false; return this.active; }
       this.active = next;
       if (this.active) await this.context.resume();
+      const now=this.context.currentTime;
+      this.master.gain.cancelScheduledValues(now);this.master.gain.setTargetAtTime(this.active?this.opts.volume:0,now,.08);
+      if(this.active){this.next=now+.25;this.phrase=0;}else this.fadeMusic(now);
       this.refresh();
       if (!this.active) setTimeout(() => { if (!this.active) this.context.suspend(); }, 2500);
       return this.active;
@@ -351,5 +469,5 @@
     tap() { if (this.ok()) this.drop(this.context.currentTime, rand(520, 700), .2, 0, 1.2); }
     drop(t, f, gain, pan, rise = .9) { this.tone(t, f, f * (1 + rise), Math.min(.12, 22 / f + .02) * 1.6, gain, pan, this.sfxBus, 'sine', .002); }
   }
-  root.PondAudio = { PondAudio, MUSIC, WATERS };
+  root.PondAudio = { PondAudio, MUSIC, WATERS, MUSIC_PRESETS, WATER_PRESETS, renderWater, renderMusicNote };
 })(window);

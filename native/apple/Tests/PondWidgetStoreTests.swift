@@ -16,7 +16,8 @@ struct PondWidgetStoreTests {
                 "widgetDaily":["date":date ?? day, "count":acknowledged]]
             return String(decoding: try JSONSerialization.data(withJSONObject: raw), as: UTF8.self)
         }
-        expect(try store.snapshot(date: today).hasPond == false)
+        let freshSnapshot = try store.snapshot(date: today)
+        expect(!freshSnapshot.hasPond && freshSnapshot.background == "coral")
         do { try store.feed(date: today); fatalError("Empty ponds must reject feeds") }
         catch PondWidgetStore.StoreError.missingPond { }
         let original = try save(4)
@@ -32,6 +33,16 @@ struct PondWidgetStoreTests {
         expect(try store.saveWeb(mixedRaw, date: today))
         let mixedSnapshot = try store.snapshot(date: today)
         expect(mixedSnapshot.fish[0].species == "clownfish" && mixedSnapshot.fish[0].size == 0.45 && mixedSnapshot.fish[0].color == "#457bdd")
+        let newKinds = ["swordtail", "tigerbarb", "harlequin", "corydoras", "pearlgourami", "ram", "rainbow", "bluetang", "yellowtang", "royalgramma"]
+        let newBackgrounds = ["dutch", "bonsai", "dragonstone", "mangrove", "cenote", "tidepool", "volcanic", "ruins", "sakura", "autumn"]
+        mixed["fish"] = (0..<90).map { ["id":"new-\($0)", "name":"新伙伴", "species":newKinds[$0 % 10], "size":1.25, "color":"#457bdd"] as [String: Any] }
+        for background in newBackgrounds {
+            mixed["settings"] = ["background":background]
+            try store.saveWeb(String(decoding: JSONSerialization.data(withJSONObject: mixed), as: UTF8.self), date: today)
+            let expanded = try store.snapshot(date: today)
+            expect(expanded.background == background && expanded.fish.count == 90)
+            expect(expanded.fish.enumerated().allSatisfy { $0.element.species == newKinds[$0.offset % 10] && $0.element.color == "#457bdd" && $0.element.size == 1.25 })
+        }
         expect(try store.saveWeb(original, date: today))
         expect(try store.snapshot(date: today).fish[0].species == "koi")
         try store.feed(date: today); try store.feed(date: today)

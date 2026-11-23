@@ -105,6 +105,26 @@
           {
             "label": "竹筒惊鹿",
             "value": "bamboo"
+          },
+          {
+            "label": "海浪轻涌",
+            "value": "ocean"
+          },
+          {
+            "label": "水族气泡",
+            "value": "bubbles"
+          },
+          {
+            "label": "庭院喷泉",
+            "value": "fountain"
+          },
+          {
+            "label": "岩洞滴水",
+            "value": "cave"
+          },
+          {
+            "label": "深水回响",
+            "value": "underwater"
           }
         ],
         "order": 7
@@ -133,8 +153,24 @@
             "value": "chimes"
           },
           {
-            "label": "关闭",
-            "value": "off"
+            "label": "空灵钢琴",
+            "value": "piano"
+          },
+          {
+            "label": "拇指琴",
+            "value": "kalimba"
+          },
+          {
+            "label": "手碟",
+            "value": "handpan"
+          },
+          {
+            "label": "竹笛",
+            "value": "flute"
+          },
+          {
+            "label": "氛围长音",
+            "value": "pad"
           }
         ],
         "order": 9

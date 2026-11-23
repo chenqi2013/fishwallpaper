@@ -1,7 +1,7 @@
 // 碧池观鱼 · the pond page in a WebView, shared by the app window and the live wallpaper.
 // Every pond page in the process is registered here: when one saves, the save is handed to the others,
 // so a koi named in the app is named on the home screen a moment later.
-package com.bichi.koipond;
+package com.anyukang.fishpet;
 
 import android.app.WallpaperManager;
 import android.content.ComponentName;
@@ -25,7 +25,7 @@ import java.util.List;
 final class PondWeb {
     static final String INDEX = "file:///android_asset/index.html";
     // The pond's own backdrop colour, shown instead of a white flash while the page loads.
-    static final int POND = Color.rgb(0x74, 0x8d, 0x79);
+    static final int POND = Color.rgb(0x10, 0x20, 0x34);
     private static final List<WebView> LIVE = new ArrayList<>();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -68,7 +68,7 @@ final class PondWeb {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { context.startActivity(pick); return; } catch (Exception ignored) { }
         try { context.startActivity(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception ignored) { }
-        Toast.makeText(context, "请在系统「壁纸」设置中选择动态壁纸「碧池观鱼」", Toast.LENGTH_LONG).show();
+        Toast.makeText(context, "请在系统「壁纸」设置中选择动态壁纸「Aqualume」", Toast.LENGTH_LONG).show();
     }
 
     /** window.PondHost in the page. Calls arrive on a WebView thread; everything is done on the main thread. */
@@ -80,6 +80,13 @@ final class PondWeb {
 
         @JavascriptInterface
         public void postMessage(String json) {
+            try {
+                JSONObject settings = new JSONObject(json).optJSONObject("settings");
+                if (settings != null) {
+                    String id = settings.optString("background", "coral");
+                    if (id.matches("[a-z]+")) context.getSharedPreferences("pond", Context.MODE_PRIVATE).edit().putString("background", id).apply();
+                }
+            } catch (org.json.JSONException ignored) { }
             final String call = "window.__pondSync&&__pondSync(" + JSONObject.quote(json) + ")";
             MAIN.post(() -> { for (WebView other : new ArrayList<>(LIVE)) if (other != owner) other.evaluateJavascript(call, null); });
         }

@@ -22,6 +22,7 @@ targets:
     platform: iOS
     sources:
       - path: iOS
+      - path: Companion
       - path: Shared
       - path: Web
         type: folder
@@ -64,7 +65,11 @@ targets:
     platform: watchOS
     sources:
       - path: Watch
+      - path: Companion
       - path: WatchAssets.xcassets
+      - path: ../../assets/watch-fish
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(POND_BUNDLE_ID).watchkitapp

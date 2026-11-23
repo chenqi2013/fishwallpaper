@@ -6,9 +6,9 @@ const vm=require('node:vm');
 const themes=require('../themes.js');
 const core=require('../core.js');
 const root=path.join(__dirname,'..');
-test('10 套背景有独立素材与缩略图，未知或旧存档恢复默认荷塘',()=>{
-  assert.equal(themes.THEMES.length,10);assert.equal(new Set(themes.THEMES.map(t=>t.id)).size,10);
-  assert.equal(themes.get(undefined).id,'lotus');assert.equal(themes.get('../invalid').id,'lotus');
+test('20 套背景有独立素材与缩略图，未知或无背景配置时默认珊瑚浅海',()=>{
+  assert.equal(themes.THEMES.length,20);assert.equal(new Set(themes.THEMES.map(t=>t.id)).size,20);
+  assert.equal(themes.get(undefined).id,'coral');assert.equal(themes.get('../invalid').id,'coral');
   assert.equal(themes.valid('../invalid'),false);
   for(const t of themes.THEMES){
     for(const asset of [t.image,t.thumbnail]){
@@ -55,7 +55,7 @@ test('直接双击 HTML 也能离线载入全部新背景',()=>{
 
 test('新安装仅默认显示鱼，关闭乌龟、螃蟹、蝴蝶、蜻蜓与萤火虫',()=>{
   const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
-  const defaults=vm.runInNewContext(source.slice(source.indexOf('const defaults='),source.indexOf('if(saved)readSettings(saved.settings);'))+';({...settings})');
+  const defaults=vm.runInNewContext(source.slice(source.indexOf('const defaults='),source.indexOf('if(saved)readSettings(saved.settings);'))+';({...settings})',{PondThemes:themes});
   assert.equal(defaults.turtles,false);assert.equal(defaults.crabs,false);assert.equal(defaults.butterflies,false);
   assert.equal(defaults.silverCarp,true);
   const pond=scene();let turtleUpdates=0,crabVisible=false,butterflyUpdates=0,dragonflyUpdates=0;

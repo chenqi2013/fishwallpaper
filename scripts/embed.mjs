@@ -11,4 +11,4 @@ const {THEMES}=createRequire(import.meta.url)('../themes.js');
 const backgrounds={};
 for(const theme of THEMES)if(!theme.pond)backgrounds[theme.id]='data:image/jpeg;base64,'+(await readFile(root+theme.image)).toString('base64');
 await writeFile(root+'assets/themes-data.js','window.POND_BACKGROUNDS=Object.freeze('+JSON.stringify(backgrounds)+');\n');
-console.log('已生成 9 套新水景的离线素材 assets/themes-data.js');
+console.log(`已生成 ${Object.keys(backgrounds).length} 套水景的离线素材 assets/themes-data.js`);

@@ -7,7 +7,7 @@
 // Letting the virtual display write straight into the wallpaper's surface works on stock Android but leaves it black on
 // some manufacturers' systems. If no frame ever arrives (or the window cannot be shown), the wallpaper shows the pond
 // painting instead of black, and says why in the app's settings.
-package com.bichi.koipond;
+package com.anyukang.fishpet;
 
 import android.app.Presentation;
 import android.app.WallpaperManager;
@@ -172,9 +172,15 @@ public class PondWallpaperService extends WallpaperService {
             SurfaceHolder holder = target;
             if (holder == null || width == 0) return;
             Bitmap pond;
-            try (InputStream in = getAssets().open("assets/pond.jpg")) { pond = BitmapFactory.decodeStream(in); } catch (Exception e) { return; }
+            String id = getSharedPreferences("pond", MODE_PRIVATE).getString("background", "coral");
+            String asset = "lotus".equals(id) ? "assets/pond.jpg" : "assets/backgrounds/" + (id != null && id.matches("[a-z]+") ? id : "coral") + ".jpg";
+            try (InputStream in = getAssets().open(asset)) { pond = BitmapFactory.decodeStream(in); }
+            catch (Exception e) {
+                try (InputStream in = getAssets().open("assets/backgrounds/coral.jpg")) { pond = BitmapFactory.decodeStream(in); }
+                catch (Exception ignored) { return; }
+            }
             if (pond == null) return;
-            // Fitted like the live pond: cover the screen, turned a quarter on a portrait screen so the lotus shows.
+            // Fit the selected scene like the live pond, rather than showing a different fallback bed.
             boolean turn = height > width * 1.15f;
             float pw = turn ? pond.getHeight() : pond.getWidth(), ph = turn ? pond.getWidth() : pond.getHeight();
             float k = Math.max(width / pw, height / ph);

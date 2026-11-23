@@ -22,8 +22,19 @@
     {id:'discus',name:'七彩神仙鱼',note:'饱满彩背 · 蓝绿波纹',size:.85,width:12.6,length:48,peak:.5,tail:'round',finScale:.8,cruise:.65,beat:.8,base:'#cc6d39',spot:'#48c8bd',fin:'#c87c49'},
     {id:'molly',name:'玛丽鱼',note:'丝绒墨色 · 圆润扇尾',size:.65,width:8.8,length:58,peak:.4,tail:'round',finScale:.9,cruise:.95,beat:1.15,base:'#283c40',spot:'#6f9c98',fin:'#40595c'},
     {id:'platy',name:'月光鱼',note:'蜜橙短身 · 黑色尾柄',size:.6,width:9.2,length:53,peak:.43,tail:'round',finScale:.75,cruise:1.05,beat:1.2,school:true,base:'#f2ad36',spot:'#e06125',fin:'#ec9930'},
-    {id:'clownfish',name:'小丑鱼',note:'橙白环带 · 黑缘圆鳍',size:.65,width:8.3,length:55,peak:.42,tail:'round',finScale:.9,cruise:.9,beat:1.2,base:'#ef792c',spot:'#f4f1d9',fin:'#e98835'}
+    {id:'clownfish',name:'小丑鱼',note:'橙白环带 · 黑缘圆鳍',size:.65,width:8.3,length:55,peak:.42,tail:'round',finScale:.9,cruise:.9,beat:1.2,base:'#ef792c',spot:'#f4f1d9',fin:'#e98835'},
+    {id:'swordtail',name:'红剑鱼',note:'朱红长身 · 剑形尾尖',size:.65,width:6.8,length:57,peak:.36,tail:'sword',finScale:.8,cruise:1.2,beat:1.3,base:'#db4b2b',spot:'#ffb146',fin:'#e65d29'},
+    {id:'tigerbarb',name:'虎皮鱼',note:'琥珀金身 · 四道黑带',size:.6,width:10.3,length:52,peak:.43,tail:'fork',finScale:.8,cruise:1.25,beat:1.45,school:true,base:'#e7b456',spot:'#253b39',fin:'#df6237'},
+    {id:'harlequin',name:'三角灯鱼',note:'玫瑰铜背 · 黑色楔斑',size:.48,width:6.6,length:58,peak:.4,tail:'fork',finScale:.55,cruise:1.15,beat:1.4,school:true,base:'#d79c88',spot:'#25384b',fin:'#d27d6c'},
+    {id:'corydoras',name:'熊猫鼠鱼',note:'奶白甲背 · 熊猫眼斑',size:.58,width:10.5,length:55,peak:.24,tail:'fork',finScale:1.05,cruise:.7,beat:1,school:true,base:'#dbd4ba',spot:'#303b3b',fin:'#a5b7a7'},
+    {id:'pearlgourami',name:'珍珠马甲鱼',note:'珍珠星点 · 墨色中线',size:.75,width:9,length:57,peak:.4,tail:'round',finScale:1.2,cruise:.7,beat:.85,base:'#b9b5a0',spot:'#f6edce',fin:'#d4bc87'},
+    {id:'ram',name:'荷兰凤凰鱼',note:'金蓝幻彩 · 黑斑红眼',size:.6,width:10,length:50,peak:.43,tail:'round',finScale:.95,cruise:.85,beat:1.15,base:'#e6b25d',spot:'#42cbd0',fin:'#dfa94f'},
+    {id:'rainbow',name:'彩虹鱼',note:'蓝金双色 · 银亮流线',size:.68,width:8.5,length:63,peak:.4,tail:'fork',finScale:.85,cruise:1.35,beat:1.4,school:true,base:'#408daa',spot:'#eda139',fin:'#e7b75f'},
+    {id:'bluetang',name:'蓝吊鱼',note:'宝蓝鱼身 · 墨纹黄尾',size:.8,width:9.8,length:52,peak:.43,tail:'fork',finScale:1.05,cruise:1.1,beat:1.2,base:'#2865d4',spot:'#172f56',fin:'#f6cb39'},
+    {id:'yellowtang',name:'黄吊鱼',note:'柠檬黄身 · 尖吻月尾',size:.75,width:8.8,length:49,peak:.5,tail:'lyre',finScale:1.15,cruise:1.05,beat:1.1,base:'#efd52c',spot:'#fff29b',fin:'#e9c928'},
+    {id:'royalgramma',name:'皇家草莓鱼',note:'紫罗兰头 · 金黄尾身',size:.58,width:6.9,length:60,peak:.38,tail:'round',finScale:.8,cruise:.85,beat:1.05,base:'#874cc3',spot:'#f1c039',fin:'#e9b936'}
   ].map(s=>Object.freeze(s));
+  const MAX_FISH = 90;
   const speciesByID=new Map(SPECIES.map(s=>[s.id,s]));
   const speciesInfo = id => speciesByID.get(id) || SPECIES[0];
   const validFishColor = color => typeof color==='string' && /^#[0-9a-f]{6}$/i.test(color);
@@ -60,12 +71,12 @@
     if(!Array.isArray(plans)||plans.length!==SPECIES.length)throw Error('请为每种鱼填写数量');
     const bySpecies=new Map();
     for(const p of plans){
-      if(!SPECIES.some(s=>s.id===p.species)||bySpecies.has(p.species)||!Number.isInteger(p.count)||p.count<0||p.count>60||!Number.isFinite(p.size)||p.size<.45||p.size>1.5)throw Error('数量需为 0–60 的整数，大小需在 45%–150% 之间');
+      if(!SPECIES.some(s=>s.id===p.species)||bySpecies.has(p.species)||!Number.isInteger(p.count)||p.count<0||p.count>MAX_FISH||!Number.isFinite(p.size)||p.size<.45||p.size>1.5)throw Error(`数量需为 0–${MAX_FISH} 的整数，大小需在 45%–150% 之间`);
       if(p.color!=null&&!validFishColor(p.color))throw Error('请选择有效的鱼身颜色');
       bySpecies.set(p.species,p);
     }
     const total=plans.reduce((n,p)=>n+p.count,0);
-    if(total<1||total>60)throw Error(total<1?'水景里至少保留一尾鱼':'自选鱼群最多容纳 60 尾，请减少数量');
+    if(total<1||total>MAX_FISH)throw Error(total<1?'水景里至少保留一尾鱼':`自选鱼群最多容纳 ${MAX_FISH} 尾，请减少数量`);
     const counts=new Map(),next=[],removed=[];
     for(const f of fish){const id=speciesInfo(f.species).id,p=bySpecies.get(id),n=counts.get(id)||0;
       if(n<p.count){next.push(f);counts.set(id,n+1);}else removed.push(f);
@@ -76,7 +87,7 @@
       if(p.recolor===true||added.includes(f)){if(validFishColor(p.color))f.color=p.color.toLowerCase();else delete f.color;f.spriteReady=false;}}
     return {fish:next,added,removed};
   }
-  // Resident shoal is separate from the saved koi collection and its 60-fish limit.
+  // Resident shoal is separate from the saved collection and its MAX_FISH limit.
   function createSilverCarpShoal(random = Math.random) {
     return Array.from({ length: 4 }, (_, i) => ({
       ...createFish(i, random), id: `silvercarp-${i}`, species: 'silvercarp', name: `青鲢${i + 1}`,
@@ -218,13 +229,13 @@
   }
   function sanitizeSave(data) {
     if(!data||!Array.isArray(data.fish)||!data.fish.length) return null;
-    const fish=data.fish.slice(0,60).filter(f=>f&&typeof f.name==='string').map((f,i)=>{
+    const fish=data.fish.slice(0,MAX_FISH).filter(f=>f&&typeof f.name==='string').map((f,i)=>{
       const defaults=createFish(i,randomSeed(i+8));
       return {...defaults,...(validFishColor(f.color)?{color:f.color.toLowerCase()}:{}),species:speciesInfo(f.species).id,id:typeof f.id==='string'?f.id.slice(0,80):defaults.id,name:f.name.trim().slice(0,12)||defaults.name,palette:Number.isInteger(f.palette)?clamp(f.palette,0,PALETTES.length-1):0,size:clamp(Number(f.size)||.8,.45,1.5),seed:Number.isFinite(f.seed)?f.seed:defaults.seed,eaten:clamp(Math.floor(Number(f.eaten)||0),0,9999999),marks:Array.isArray(f.marks)?f.marks.slice(0,400).filter(m=>m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.r)&&/^#[0-9a-f]{6}$/i.test(m.color)).map(m=>({x:clamp(m.x,-32,32),y:clamp(m.y,-16,16),r:clamp(m.r,1,8),color:m.color})):[]};
     });
     return fish.length?{fish,settings:data.settings&&typeof data.settings==='object'?data.settings:{},daily:data.daily}:null;
   }
-  const api={PALETTES,SILVER_CARP,SPECIES,speciesInfo,validFishColor,createSpeciesFish,createDefaultSchool,configureSchool,fishPalette,createSilverCarpShoal,BODY,randomSeed,weatherFromCode,clamp,wrap,createFish,updateSpine,fishPose,PondSimulation,sanitizeSave};
+  const api={PALETTES,SILVER_CARP,SPECIES,MAX_FISH,speciesInfo,validFishColor,createSpeciesFish,createDefaultSchool,configureSchool,fishPalette,createSilverCarpShoal,BODY,randomSeed,weatherFromCode,clamp,wrap,createFish,updateSpine,fishPose,PondSimulation,sanitizeSave};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.PondCore=api;
 })(typeof window!=='undefined'?window:globalThis);

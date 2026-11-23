@@ -5,6 +5,7 @@ cd "$ROOT"
 command -v xcodegen >/dev/null || { echo '请先安装 XcodeGen：brew install xcodegen'; exit 1; }
 mkdir -p build/icon-module-cache
 swift -module-cache-path build/icon-module-cache scripts/prepare-icons.swift
+swift -module-cache-path build/icon-module-cache scripts/export-watch-fish.swift
 node scripts/embed.mjs
 mkdir -p native/apple/Web/assets
 for file in index.html style.css core.js themes.js art.js gl.js scene.js audio.js app.js; do
@@ -44,5 +45,9 @@ for theme in themes:
     subprocess.run(['sips','--resampleWidth','768',theme['image'],'--out',str(imageset / 'background.jpg')], check=True, stdout=subprocess.DEVNULL)
     (imageset / 'Contents.json').write_text(json.dumps({'images':[{'filename':'background.jpg','idiom':'universal'}], 'info':{'author':'xcode','version':1}}))
     shutil.copytree(imageset, root / 'iOSAssets.xcassets' / imageset.name, dirs_exist_ok=True)
+    watchset = root / 'WatchAssets.xcassets' / imageset.name
+    watchset.mkdir(parents=True, exist_ok=True)
+    subprocess.run(['sips','--resampleWidth','512',theme['image'],'--out',str(watchset / 'background.jpg')], check=True, stdout=subprocess.DEVNULL)
+    shutil.copyfile(imageset / 'Contents.json', watchset / 'Contents.json')
 PY
 xcodegen generate --spec native/apple/project.yml

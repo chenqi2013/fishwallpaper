@@ -123,6 +123,33 @@
           const band=Math.min(...[24,3,-15].map(c=>Math.abs(x-c)));
           blend([27,36,36],1-smooth(4,5.4,band));blend(accent,1-smooth(2.6,3.5,band));
         }
+        if(kind==='swordtail'){blend(accent,Math.pow(nz,5)*.45);blend([161,36,27],smooth(.68,1,v)*.35);}
+        if(kind==='tigerbarb')blend(accent,Math.max(...[26,11,-3,-16].map(c=>1-smooth(2,3.5,Math.abs(x-c))))*.95);
+        if(kind==='harlequin'){
+          const wedge=clamp01((-x+5)/22);blend(accent,(1-smooth(wedge*.65,wedge*.65+.18,v))*(1-smooth(3,8,x)));
+          blend([240,185,153],Math.pow(nz,6)*.28);
+        }
+        if(kind==='corydoras'){
+          blend(accent,Math.max(1-smooth(3,5,Math.abs(x-24)),1-smooth(2,4,Math.abs(x+17))));
+          blend([160,164,143],smooth(.45,.8,Math.abs(Math.sin(x*.85+y*.3)))*.24);
+        }
+        if(kind==='pearlgourami'){
+          blend([53,65,55],(1-smooth(.12,.23,v))*.95);
+          const dots=Math.hypot(((x+60)%3.7)-1.85,((y+20+Math.floor(x/3.7)%2*1.8)%3.7)-1.85);
+          blend(accent,(1-smooth(.36,.8,dots))*.9);blend([228,137,79],smooth(17,29,x)*v*.3);
+        }
+        if(kind==='ram'){
+          blend(accent,(1-smooth(-12,14,x))*.65);
+          blend([35,49,48],Math.max(1-smooth(1.8,3.4,Math.abs(x-23)),1-smooth(3,5,Math.hypot(x-3,y*.65))));
+          blend([117,235,224],smooth(.7,.9,noise(x*1.5,y*1.8))*.85);
+        }
+        if(kind==='rainbow'){blend(accent,1-smooth(-7,8,x));blend([177,228,217],Math.pow(nz,12)*.45);}
+        if(kind==='bluetang'){
+          const loop=Math.hypot((x-2)/16,y/5);blend(accent,1-smooth(.18,.42,Math.abs(loop-.8)));
+          blend([31,43,62],smooth(.82,.98,v)*.6);blend([56,157,233],Math.pow(nz,8)*.25);
+        }
+        if(kind==='yellowtang'){blend(accent,Math.pow(nz,6)*.45);blend([199,168,24],smooth(.65,1,v)*.35);}
+        if(kind==='royalgramma'){blend(accent,1-smooth(-5,7,x));blend([185,133,234],Math.pow(nz,7)*smooth(5,15,x)*.4);}
         const scale=.95+.05*Math.cos(x*3.8+Math.round(y*1.3)*2.3)*Math.cos(y*4.8),mottle=.96+.08*noise(x*.25,y*.3);
         for(let k=0;k<3;k++)albedo.data[j+k]=color[k]*scale*mottle;
         albedo.data[j+3]=clamp01((w-ay)*ppu+.5)*255;shade[i]=.72+.28*nz;spec[i]=.045*Math.pow(nz,8);
@@ -132,17 +159,29 @@
         const u=clamp01((root-x)/(root+57)),fan=['fan','veil','double'].includes(pal.tail);
         let span=1.6+(fan?11:7.5)*Math.pow(u,.65);
         if(pal.tail==='round'||pal.tail==='veil')span*=Math.pow(Math.max(0,Math.sin(Math.PI*u*.91)),.35);
-        const end=-57+(pal.tail==='fork'?9:pal.tail==='lyre'?15:pal.tail==='double'?6:0)*(1-Math.min(1,ay/11.5))**2;
+        const end=-57+(pal.tail==='fork'?9:pal.tail==='lyre'?15:pal.tail==='double'?6:pal.tail==='sword'?16:0)*(1-Math.min(1,ay/11.5))**2;
         const edge=Math.min(span-ay,x-end,root+1-x);
         if(edge>-.5){
           const angle=Math.atan2(y,root-x+1),ray=Math.pow(.5+.5*Math.cos(angle*35),6);let color=finC.slice();
           if(kind==='guppy'){const spots=Math.sin(x*.7+seed)*Math.cos(y*.85+x*.15);color=color.map((c,k)=>mix(c,[29,77,116][k],smooth(.45,.75,spots)*.9));}
           if(kind==='betta')color=color.map((c,k)=>mix(c,accent[k],u*.6));
           if(kind==='clownfish'&&(u>.8||ay>span-1.5))color=[37,41,35];
+          if(kind==='bluetang'&&(u>.86||ay>span-1.2))color=[29,43,64];
+          if(kind==='swordtail'&&ay>span-1.1)color=[96,50,29];
           const split=pal.tail==='double'?(.45+.55*smooth(.2,2,ay)):1;
           for(let k=0;k<3;k++)fin.data[j+k]=color[k]*(.85+.15*ray);
           fin.data[j+3]=clamp01((edge+.5)*ppu)*255*(.48+.3*ray)*split;
         }
+      }
+      // The sword extends asymmetrically from one lobe, with a dark margin.
+      if(kind==='swordtail'&&x<-34&&x>-58){
+        const u=(-x-34)/24,center=4.4+u*5.5,edge=(1-u)*2.2+.25-Math.abs(y-center);
+        if(edge>0){for(let k=0;k<3;k++)fin.data[j+k]=(edge<.5?[81,48,29]:finC)[k];fin.data[j+3]=clamp01(edge*ppu)*220;}
+      }
+      // Two pairs of short barbels on the panda cory's broad snout.
+      if(kind==='corydoras'&&x>26&&x<34){
+        const d=Math.min(Math.abs(y-(4.2+(x-26)*.65)),Math.abs(y+(4.2+(x-26)*.65)));
+        if(d<.35){for(let k=0;k<3;k++)fin.data[j+k]=finC[k];fin.data[j+3]=190;}
       }
       if((kind==='betta'||kind==='angel')&&x>-19&&x<15&&ay>w&&ay<13){
         const extent=kind==='betta'?12*Math.sin((x+19)/34*Math.PI):5+7*(1-(x+19)/34);
@@ -329,7 +368,7 @@
       }
       const ex = L.kind === 'silvercarp' ? 23.8 : 25.8, ey = s * (halfWidth(ex, L.girth, L.kind) - 1.25);
       const ring = ctx.createRadialGradient(ex, ey, .15, ex, ey, 1.45);
-      ring.addColorStop(0, '#0f1413'); ring.addColorStop(.5, '#1a201e'); ring.addColorStop(.62, L.kind === 'ogon' ? '#d9bf78' : dark ? '#6d7262' : '#b8aa7e'); ring.addColorStop(.85, 'rgba(120,110,90,.35)'); ring.addColorStop(1, 'rgba(120,110,90,0)');
+      ring.addColorStop(0, '#0f1413'); ring.addColorStop(.5, '#1a201e'); ring.addColorStop(.62, L.kind === 'ram' ? '#dc593e' : L.kind === 'ogon' ? '#d9bf78' : dark ? '#6d7262' : '#b8aa7e'); ring.addColorStop(.85, 'rgba(120,110,90,.35)'); ring.addColorStop(1, 'rgba(120,110,90,0)');
       ctx.beginPath(); ctx.arc(ex, ey, 1.45, 0, TAU); ctx.fillStyle = ring; ctx.fill();
       ctx.beginPath(); ctx.arc(ex + .3, ey - .22, .26, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fill();
     }

@@ -28,7 +28,7 @@ test('读取存档时限制异常数据，保留用户命名和记录',()=>{
   assert.equal(sanitizeSave(null),null);assert.equal(sanitizeSave({fish:[]}),null);
   const saved=sanitizeSave({fish:[{name:'小满',palette:999,size:-8,eaten:37,seed:42}]});
   assert.equal(saved.fish[0].name,'小满');assert.equal(saved.fish[0].eaten,37);assert.equal(saved.fish[0].palette,PALETTES.length-1);assert.equal(saved.fish[0].size,.45);
-  assert.equal(sanitizeSave({fish:Array.from({length:100},()=>({name:'鱼'}))}).fish.length,60);
+  assert.equal(sanitizeSave({fish:Array.from({length:100},()=>({name:'鱼'}))}).fish.length,require('../core.js').MAX_FISH);
 });
 test('手绘花纹经过存档清洗后保留，丢弃无效笔触',()=>{
   const data=sanitizeSave({fish:[{name:'小花',marks:[{x:10,y:2,r:3,color:'#bc5036'},{x:NaN,y:2,r:3,color:'#ffffff'},{x:1,y:1,r:3,color:'invalid'}]}]});

@@ -4,7 +4,8 @@
   'use strict';
   const { BODY } = root.PondCore;
   const ATLAS = 2048, FISH_PPU = 3.5, CELL_W = Math.round(BODY.width * FISH_PPU), CELL_H = Math.round(BODY.half * 2 * FISH_PPU);
-  const CELL_COLS = 6, CELL_PITCH_X = 340, CELL_PITCH_Y = CELL_H + 4, MISC_Y = CELL_PITCH_Y * 11 + 8, MAX_FISH = 66, SEG_UNITS = BODY.length / BODY.segments;
+  const MAX_FISH = root.PondCore.MAX_FISH + 4, CELL_PITCH_X = CELL_W + 4, CELL_COLS = Math.floor(ATLAS / CELL_PITCH_X), CELL_PITCH_Y = CELL_H + 4;
+  const MISC_Y = CELL_PITCH_Y * Math.ceil(MAX_FISH / CELL_COLS) + 8, SEG_UNITS = BODY.length / BODY.segments;
   const cellOrigin = i => [(i % CELL_COLS) * CELL_PITCH_X + 2, Math.floor(i / CELL_COLS) * CELL_PITCH_Y + 2];
 
   // Screen uv (y up) → uv in the painted pond. The painting is fitted to the screen and, on a portrait screen,

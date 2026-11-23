@@ -37,6 +37,86 @@
     {
       "id": "starlight",
       "prompt": "Use case: photorealistic-natural. Asset type: landscape 16:9 background texture for an interactive aquarium game, high-resolution. Strict orthographic directly-overhead view looking vertically DOWN onto an underwater bed, never a side view, no horizon, no sky, no aquarium glass walls. A continuous natural scene filling the entire image edge to edge. About the central 70% is attractive open swimming space with fine underwater substrate detail; richer scenery near the perimeter, especially corners. All decorations are fully submerged. Natural sophisticated photography with rich textures and convincing depth, soft restrained illumination; clean substrate with no pre-baked caustic light lines because the game adds moving caustics. Absolutely NO fish, animals, turtles, people, letters, labels, watermark, UI, collage or borders. Starlight fantasy aquarium: elegant realistic underwater magical grotto floor, midnight teal and indigo sandy clearing in center, delicate small bioluminescent cyan aquatic plants and restrained lavender glowing mineral edges along the corners, scattered tiny softly luminous sand grains. Sophisticated tranquil fantasy, not neon overload; purely underwater, no space sky or stars in sky."
+    },
+    {
+      "id": "dutch",
+      "prompt": "Use case: photorealistic-natural. Asset type: polished 16:9 landscape background texture for Aqualume, an interactive aquarium game. STRICTLY ORTHOGRAPHIC TOP-DOWN looking vertically downward at a fully submerged underwater floor, not a side view, no horizon, no sky, no glass walls. One continuous coherent scene, edge-to-edge. Keep the central 65 percent relatively open with fine attractive substrate, reserve the richer arrangements for the perimeter and corners so animated fish remain readable. Realistic, sophisticated aquarium photography, richly detailed natural textures, restrained diffuse light. No baked-in caustic lines (the app adds moving light). NO fish, living animals, turtles, insects, people, text, labels, watermarks, borders, collage, UI. Dutch aquatic garden: carefully arranged curved terraces of red rotala, burgundy ludwigia, lime-green pearlweed and delicate feather-leaved aquatic plants around the outer edges. Central fine warm pale gravel clearing, orderly lush colorful planted-aquarium garden, transparent freshwater. No hardscape rock or wood.",
+      "asset": "assets/backgrounds/dutch.jpg",
+      "thumbnail": "assets/backgrounds/thumbs/dutch.jpg",
+      "generator": "built-in image_gen",
+      "source": "exec-cd0c455f-8d77-4dfd-bc5e-668394ae83bb.png"
+    },
+    {
+      "id": "bonsai",
+      "prompt": "Use case: photorealistic-natural. Asset type: polished 16:9 landscape background texture for Aqualume, an interactive aquarium game. STRICTLY ORTHOGRAPHIC TOP-DOWN looking vertically downward at a fully submerged underwater floor, not a side view, no horizon, no sky, no glass walls. One continuous coherent scene, edge-to-edge. Keep the central 65 percent relatively open with fine attractive substrate, reserve the richer arrangements for the perimeter and corners so animated fish remain readable. Realistic, sophisticated aquarium photography, richly detailed natural textures, restrained diffuse light. No baked-in caustic lines (the app adds moving light). NO fish, living animals, turtles, insects, people, text, labels, watermarks, borders, collage, UI. Submerged bonsai aquascape: two sculptural weathered miniature driftwood trees near the left and upper-right perimeter, round lush emerald moss crowns viewed directly from overhead. A winding ivory sand clearing occupies most of the middle, tiny mossy pebble islands, beautifully refined freshwater garden.",
+      "asset": "assets/backgrounds/bonsai.jpg",
+      "thumbnail": "assets/backgrounds/thumbs/bonsai.jpg",
+      "generator": "built-in image_gen",
+      "source": "exec-c3c03488-fd6f-455a-ba9f-a9576256bdd7.png"
+    },
+    {
+      "id": "dragonstone",
+      "prompt": "Use case: photorealistic-natural. Asset type: polished 16:9 landscape background texture for Aqualume, an interactive aquarium game. STRICTLY ORTHOGRAPHIC TOP-DOWN looking vertically downward at a fully submerged underwater floor, not a side view, no horizon, no sky, no glass walls. One continuous coherent scene, edge-to-edge. Keep the central 65 percent relatively open with fine attractive substrate, reserve the richer arrangements for the perimeter and corners so animated fish remain readable. Realistic, sophisticated aquarium photography, richly detailed natural textures, restrained diffuse light. No baked-in caustic lines (the app adds moving light). NO fish, living animals, turtles, insects, people, text, labels, watermarks, borders, collage, UI. Dragon stone canyon aquascape: highly detailed warm ochre honeycomb dragon stone ridges hugging the outer edges, tiny moss patches in stone crevices, winding broad pale sand channel through the middle, clear pale jade water. Distinctive porous ochre rock and grassy green accents.",
+      "asset": "assets/backgrounds/dragonstone.jpg",
+      "thumbnail": "assets/backgrounds/thumbs/dragonstone.jpg",
+      "generator": "built-in image_gen",
+      "source": "exec-f47a4470-87fe-49ac-aff8-4f9857617d3e.png"
+    },
+    {
+      "id": "mangrove",
+      "prompt": "Use case: photorealistic-natural. Asset type: polished 16:9 landscape background texture for Aqualume, an interactive aquarium game. STRICTLY ORTHOGRAPHIC TOP-DOWN looking vertically downward at a fully submerged underwater floor, not a side view, no horizon, no sky, no glass walls. One continuous coherent scene, edge-to-edge. Keep the central 65 percent relatively open with fine attractive substrate, reserve the richer arrangements for the perimeter and corners so animated fish remain readable. Realistic, sophisticated aquarium photography, richly detailed natural textures, restrained diffuse light. No baked-in caustic lines (the app adds moving light). NO fish, living animals, turtles, insects, people, text, labels, watermarks, borders, collage, UI. Tropical mangrove lagoon underwater floor: elegant branching reddish brown mangrove roots confined to perimeter corners, sparse vivid seagrass and pale cream shell-fragment sand. Transparent pale turquoise water, broad clean sandy center, soft tropical ambience. No trunks above water, no aerial landscape.",
+      "asset": "assets/backgrounds/mangrove.jpg",
+      "thumbnail": "assets/backgrounds/thumbs/mangrove.jpg",
+      "generator": "built-in image_gen",
+      "source": "exec-794412d2-278a-4916-9bb4-02b12114eca8.png"
+    },
+    {
+      "id": "cenote",
+      "prompt": "Use case: photorealistic-natural. Asset type: polished 16:9 landscape background texture for Aqualume, an interactive aquarium game. STRICTLY ORTHOGRAPHIC TOP-DOWN looking vertically downward at a fully submerged underwater floor, not a side view, no horizon, no sky, no glass walls. One continuous coherent scene, edge-to-edge. Keep the central 65 percent relatively open with fine attractive substrate, reserve the richer arrangements for the perimeter and corners so animated fish remain readable. Realistic, sophisticated aquarium photography, richly detailed natural textures, restrained diffuse light. No baked-in caustic lines (the app adds moving light). NO fish, living animals, turtles, insects, people, text, labels, watermarks, borders, collage, UI. Yucatan cenote grotto floor: luminous clear azure and turquoise water over a cream limestone bed, scalloped pale limestone shelves and small dark cave recesses only around the outer margins. Broad soft white sand clearing in center, delicate emerald moss at rock edges, serene crystal-blue freshwater.",
+      "asset": "assets/backgrounds/cenote.jpg",
+      "thumbnail": "assets/backgrounds/thumbs/cenote.jpg",
+      "generator": "built-in image_gen",
+      "source": "exec-849661b7-0a81-43f1-8c34-5f15333cd584.png"
+    },
+    {
+      "id": "tidepool",
+      "prompt": "Use case: photorealistic-natural. Asset type: polished 16:9 landscape background texture for Aqualume, an interactive aquarium game. STRICTLY ORTHOGRAPHIC TOP-DOWN looking vertically downward at a fully submerged underwater floor, not a side view, no horizon, no sky, no glass walls. One continuous coherent scene, edge-to-edge. Keep the central 65 percent relatively open with fine attractive substrate, reserve the richer arrangements for the perimeter and corners so animated fish remain readable. Realistic, sophisticated aquarium photography, richly detailed natural textures, restrained diffuse light. No baked-in caustic lines (the app adds moving light). NO fish, living animals, turtles, insects, people, text, labels, watermarks, borders, collage, UI. Coastal tidal rock pool underwater floor: smooth warm caramel and slate pebbles gathered along the corners, delicate burgundy seaweed and a few bright green sea-lettuce blades at edges, broad open cream sand and tiny shell grit in center. Clear seafoam water and a clean sophisticated natural coastal palette. No animals, anemones or starfish.",
+      "asset": "assets/backgrounds/tidepool.jpg",
+      "thumbnail": "assets/backgrounds/thumbs/tidepool.jpg",
+      "generator": "built-in image_gen",
+      "source": "exec-adae48de-f87c-4260-8ca3-e12d7438d1c0.png"
+    },
+    {
+      "id": "volcanic",
+      "prompt": "Use case: photorealistic-natural. Asset type: polished 16:9 landscape background texture for Aqualume, an interactive aquarium game. STRICTLY ORTHOGRAPHIC TOP-DOWN looking vertically downward at a fully submerged underwater floor, not a side view, no horizon, no sky, no glass walls. One continuous coherent scene, edge-to-edge. Keep the central 65 percent relatively open with fine attractive substrate, reserve the richer arrangements for the perimeter and corners so animated fish remain readable. Realistic, sophisticated aquarium photography, richly detailed natural textures, restrained diffuse light. No baked-in caustic lines (the app adds moving light). NO fish, living animals, turtles, insects, people, text, labels, watermarks, borders, collage, UI. Volcanic black-sand aquarium: highly textured fine charcoal black sand across the open central floor, small porous midnight lava rock islands along the edges with a few vivid chartreuse aquatic plants and tiny warm white mineral pebbles. Crisp elegant dark aquascape, transparent cool water, readable subtle texture rather than solid black.",
+      "asset": "assets/backgrounds/volcanic.jpg",
+      "thumbnail": "assets/backgrounds/thumbs/volcanic.jpg",
+      "generator": "built-in image_gen",
+      "source": "exec-87992f14-73ed-4f26-ae92-6f2e2c133464.png"
+    },
+    {
+      "id": "ruins",
+      "prompt": "Use case: photorealistic-natural. Asset type: polished 16:9 landscape background texture for Aqualume, an interactive aquarium game. STRICTLY ORTHOGRAPHIC TOP-DOWN looking vertically downward at a fully submerged underwater floor, not a side view, no horizon, no sky, no glass walls. One continuous coherent scene, edge-to-edge. Keep the central 65 percent relatively open with fine attractive substrate, reserve the richer arrangements for the perimeter and corners so animated fish remain readable. Realistic, sophisticated aquarium photography, richly detailed natural textures, restrained diffuse light. No baked-in caustic lines (the app adds moving light). NO fish, living animals, turtles, insects, people, text, labels, watermarks, borders, collage, UI. Lost ancient sanctuary aquarium floor: tasteful naturally weathered pale sandstone temple fragments, broken low column bases and geometric stone floor remnants partly buried in ivory sand around the outer edges, small aquatic moss tufts. Spacious sandy central court, crystal teal water. Tranquil sophisticated archaeological aquarium, no text or hieroglyphs, no tall structures or side view.",
+      "asset": "assets/backgrounds/ruins.jpg",
+      "thumbnail": "assets/backgrounds/thumbs/ruins.jpg",
+      "generator": "built-in image_gen",
+      "source": "exec-97b9805b-233d-4441-85bd-b67b528927c6.png"
+    },
+    {
+      "id": "sakura",
+      "prompt": "Use case: photorealistic-natural. Asset type: polished 16:9 landscape background texture for Aqualume, an interactive aquarium game. STRICTLY ORTHOGRAPHIC TOP-DOWN looking vertically downward at a fully submerged underwater floor, not a side view, no horizon, no sky, no glass walls. One continuous coherent scene, edge-to-edge. Keep the central 65 percent relatively open with fine attractive substrate, reserve the richer arrangements for the perimeter and corners so animated fish remain readable. Realistic, sophisticated aquarium photography, richly detailed natural textures, restrained diffuse light. No baked-in caustic lines (the app adds moving light). NO fish, living animals, turtles, insects, people, text, labels, watermarks, borders, collage, UI. Japanese cherry blossom spring pool floor: very clear pale rose-jade water over smooth light cream river stones and fine pearl sand. A scattering of submerged blush pink cherry blossom petals gathered gently around corners with a few dark smooth stones and delicate green moss. Wide uncluttered center with fine sand texture. No branches above water, no floating foreground flowers, no sky.",
+      "asset": "assets/backgrounds/sakura.jpg",
+      "thumbnail": "assets/backgrounds/thumbs/sakura.jpg",
+      "generator": "built-in image_gen",
+      "source": "exec-3229a9e5-b912-404c-b53e-b97ba09d4b04.png"
+    },
+    {
+      "id": "autumn",
+      "prompt": "Use case: photorealistic-natural. Asset type: polished 16:9 landscape background texture for Aqualume, an interactive aquarium game. STRICTLY ORTHOGRAPHIC TOP-DOWN looking vertically downward at a fully submerged underwater floor, not a side view, no horizon, no sky, no glass walls. One continuous coherent scene, edge-to-edge. Keep the central 65 percent relatively open with fine attractive substrate, reserve the richer arrangements for the perimeter and corners so animated fish remain readable. Realistic, sophisticated aquarium photography, richly detailed natural textures, restrained diffuse light. No baked-in caustic lines (the app adds moving light). NO fish, living animals, turtles, insects, people, text, labels, watermarks, borders, collage, UI. Autumn woodland creek bed underwater: transparent golden tea-colored water over warm amber fine sand, a few submerged russet and scarlet maple leaves lying on the floor along the edges, honey-gold pebbles and small weathered submerged roots in corners. Spacious luminous sandy center. Beautiful restrained burnt orange, copper and olive palette, everything seen directly from above.",
+      "asset": "assets/backgrounds/autumn.jpg",
+      "thumbnail": "assets/backgrounds/thumbs/autumn.jpg",
+      "generator": "built-in image_gen",
+      "source": "exec-1b236030-6dd7-410c-a2cb-4967c9039c51.png"
     }
   ]
 }

@@ -13,3 +13,9 @@ Use case: stylized-concept. Asset type: full-screen landscape 16:9 background fo
 ## Aqualume 应用图标
 
 应用图标使用内置 image_gen 全新生成，原图、完整提示词和工具说明见 `branding/`。平台尺寸由 `scripts/prepare-icons.swift` 导出；不再使用荷塘照片作为启动图标。
+
+## 水景背景
+
+`backgrounds/` 提供 19 套独立的水下底图（加原版荷塘共 20 套）及 `thumbs/` 缩略图。本次新增荷兰花园、莫斯树庭、龙石峡谷、红树浅湾、蓝洞秘潭、潮汐岩湾、火山黑沙、失落古城、樱影浅池和秋色溪湾，均使用内置 image_gen 按独立提示词生成，再导出 JPEG 和缩略图；完整提示词保存在 `backgrounds/PROMPTS.json`。构图保持俯视水底、外围布景、中央留白，底图不含静态鱼或动物。
+
+21 种鱼的身体与鳍尾由 `art.js` 在项目内程序化绘制；新增鱼的剑形尾、虎纹、楔斑、熊猫眼斑、珍珠星点、蓝金双色和紫金渐变均为实际贴图细节。

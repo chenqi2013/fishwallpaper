@@ -19,7 +19,7 @@ struct PondWidgetSnapshot {
     var lastFeed: Date?
     var hasPond = false
     var motionRevision = 0
-    var background = "lotus"
+    var background = "coral"
     static var preview: Self {
         .init(fish: (0..<24).map { WidgetFish(id: "preview-\($0)", name: "锦鲤", palette: $0 % 7, seed: Double($0), size: 1) }, hasPond: true)
     }
@@ -91,8 +91,8 @@ struct PondWidgetStore {
     private static func snapshot(_ state: State, date: Date) -> PondWidgetSnapshot {
         let raw = object(state.webSave), day = dayKey(date)
         let rows = raw["fish"] as? [[String: Any]] ?? []
-        let fish = rows.prefix(60).enumerated().map { index, row in
-            let kinds = ["koi", "goldfish", "guppy", "betta", "neon", "zebra", "angel", "discus", "molly", "platy", "clownfish"]
+        let fish = rows.prefix(90).enumerated().map { index, row in
+            let kinds = ["koi", "goldfish", "guppy", "betta", "neon", "zebra", "angel", "discus", "molly", "platy", "clownfish", "swordtail", "tigerbarb", "harlequin", "corydoras", "pearlgourami", "ram", "rainbow", "bluetang", "yellowtang", "royalgramma"]
             let value = row["species"] as? String ?? "koi"
             let species = kinds.contains(value) ? value : "koi"
             let candidate = row["color"] as? String
@@ -108,7 +108,7 @@ struct PondWidgetStore {
         var result = PondWidgetSnapshot(fish: fish, feedCount: base + max(0, (state.widgetFeeds[day] ?? 0) - acknowledged),
             weather: settings["weather"] as? String ?? "sunny", night: settings["night"] as? Bool ?? false,
             lastFeed: state.lastFeed, hasPond: !fish.isEmpty, motionRevision: state.motionRevision)
-        let backgrounds = ["lotus", "coral", "lagoon", "kelp", "stream", "amazon", "aquascape", "zen", "deep", "starlight"]
+        let backgrounds = ["lotus", "coral", "lagoon", "kelp", "stream", "amazon", "aquascape", "zen", "deep", "starlight", "dutch", "bonsai", "dragonstone", "mangrove", "cenote", "tidepool", "volcanic", "ruins", "sakura", "autumn"]
         if let id = settings["background"] as? String, backgrounds.contains(id) { result.background = id }
         return result
     }

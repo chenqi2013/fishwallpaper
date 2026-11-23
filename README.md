@@ -187,7 +187,7 @@ gh auth login              # 首次使用时登录
 ./scripts/build-android.sh
 ```
 
-生成 `android/build/Aqualume.apk`，并复制到 `dist/Aqualume.apk`（约 1.9MB，版本 1.2.1；需 `~/android-build` 下的 JDK 17 与 Android 构建工具，见脚本头部说明）。脚本每次都从当前网页源码重新拷贝资源，并沿用同一把签名密钥，新版本可直接覆盖安装，池塘里的锦鲤和设置都会保留。需要 Android 7.0（API 24）及以上。
+生成 `android/build/Aqualume.apk`，并复制到 `dist/Aqualume.apk`。Android 包名为 `com.anyukang.fishpet`，版本 `1.0.0`（versionCode `1`），统一配置在 `android/AndroidManifest.xml`，Java 源码与壁纸设置入口使用相同包名。构建需要 JDK 17、Android SDK Platform 34 与 Build Tools 34.0.0；优先读取 `ANDROID_SDK_ROOT` / `ANDROID_HOME`，默认使用 `~/Library/Android/sdk`，也兼容原先的 `ANDROID_BUILD` 工具链。脚本每次刷新离线网页资源并沿用同一把本地签名密钥。需要 Android 7.0（API 24）及以上。
 
 这是**手机桌面的动态壁纸**：池塘就在主屏幕（及系统允许时的锁屏）背景里游动，应用图标和小部件浮在水面上。
 
@@ -213,9 +213,9 @@ open native/apple/BichiPond.xcodeproj
 ```
 
 - **BichiPond**：iOS 16+，支持 iPhone 和 iPad。通过 WKWebView 离线加载原有完整池塘，保留投喂、养鱼、手绘花纹、天气、声音与本地存档；进入后台暂停，回到前台恢复。网页存档另有原生备份。
-- **BichiPondWatch**：watchOS 10+，可独立运行。使用 SwiftUI Canvas 绘制 8 尾锦鲤，轻点水面或「投喂」按钮喂鱼，锦鲤会追食；设置可切换月色和游动速度。投喂次数与设置保存在手表上，后台和屏幕暗下时停止动画更新。
+- **BichiPondWatch**：watchOS 10+，使用 SwiftUI Canvas 绘制 8 尾锦鲤。首页仅轻点水面交互：跟随手机投喂开关，开启时投喂，关闭时逗鱼。投喂模式、月色、速度和水景背景由手机同步并在手表缓存；投喂次数保存在手表上，后台和屏幕暗下时停止动画更新。
 
-手表是轻量原生版本，不包含网页端的天气查询、声音合成、鱼只编辑或跨设备存档同步。iOS 版本作为应用运行；不提供系统桌面动态壁纸，手表版本也不是系统表盘。
+手表是轻量原生版本，提供与手机同步的交互和场景设置；鱼群和投喂记录独立保存，暂不包含网页端的天气查询、声音合成或鱼只编辑。iOS 版本作为应用运行；不提供系统桌面动态壁纸，手表版本也不是系统表盘。
 
 命令行编译（无需签名的模拟器版本）：
 
@@ -330,3 +330,32 @@ WebKit 的比例限制配置参考：[官方说明](https://webkit.org/blog/7367
 应用显示名称统一为 **Aqualume**，对应多品种鱼群、可切换的水族景观和水下光影。新图标采用深海蓝底、冰蓝与珍珠白双鱼环游造型；生成原图、提示词及工具记录位于 `assets/branding/`。`scripts/prepare-icons.swift` 用同一原图导出 iOS/watchOS 的 1024px 无透明通道图标、macOS 带留白图标、Android 的各密度及自适应图标、Windows ICO 和 Web favicon。构建脚本会自动同步。
 
 显示名称更新覆盖 iOS、Apple Watch、小组件、macOS、Windows、Android 及网页标题。包标识、App Group、URL scheme 和工程 target 保持既有技术标识，避免影响伴侣 App 安装关系。未发布到商店或 GitHub。
+
+
+### 扩展水声与禅意音乐
+
+水声现在提供 10 种：溪流潺潺、山泉叮咚、叠水瀑声、池水轻漾、竹筒惊鹿、海浪轻涌、水族气泡、庭院喷泉、岩洞滴水、深水回响。音乐提供 8 种：古琴、颂钵、风铃、空灵钢琴、拇指琴、手碟、竹笛、氛围长音。
+
+两个下拉菜单不再提供「关闭」。顶部声音开关统一控制声音，水声和音乐也可分别把音量调至 0。切换音乐会淡出旧音符，再开始新音色，避免旧音符长时间叠加。所有音色由 Web Audio 本地程序化合成，属于乐器氛围音色而非录制的曲目，无需下载音频。
+
+### 鱼种与水景第二批扩展
+
+鱼群现有 21 种（原有 11 种加新增 10 种）。本次新增红剑鱼、虎皮鱼、三角灯鱼、熊猫鼠鱼、珍珠马甲鱼、荷兰凤凰鱼、彩虹鱼、蓝吊鱼、黄吊鱼、皇家草莓鱼。每种有独立的俯视体形、鳍尾、花纹与游动参数，支持数量、45%–150% 大小及颜色调整。新池塘或点击「恢复默认」时每种 3 条，共 63 条；鱼群上限扩至 90 条，存档与 WebGL 贴图槽位同步扩容，另保留 4 条常驻青鲢的位置。
+
+新增 10 套背景：荷兰花园、莫斯树庭、龙石峡谷、红树浅湾、蓝洞秘潭、潮汐岩湾、火山黑沙、失落古城、樱影浅池、秋色溪湾，共 20 套。每套有独立底图和缩略图，接入设置页横向选择、离线素材和 Apple 桌面小组件。新增素材使用内置 image_gen 制作，保存于 `assets/backgrounds/`；完整提示词及来源记录见 `assets/backgrounds/PROMPTS.json`。
+
+选型参考常见水族品种与造景风格，未宣称销量排名：[Aqueon 鱼种资料](https://www.aqueon.com/resources/care-guides)、[LiveAquaria 海水鱼目录](https://www.liveaquaria.com/collections/best-selling-marine-fish)、[UKAPS 水草造景指南](https://www.ukaps.org/documents/A%20Guide%20To%20Aquascaping.pdf)。这是自由搭配的虚拟水景。
+
+### Apple Watch 跟随手机设置
+
+Watch 首页仅显示水景和游鱼，不显示应用名称、投喂次数、投喂按钮、设置按钮及独立设置页，保留轻点水面的交互。手机设置中投喂开启时，手表轻点会散落鱼食并记录一次投喂；关闭时，轻点只产生涟漪并让附近鱼儿转向游开，不增加鱼食和投喂次数。
+
+投喂模式、游动速度、日夜状态及全部 20 套水景背景由手机单向同步到手表。使用 [WatchConnectivity](https://developer.apple.com/documentation/WatchConnectivity/WCSession) 的最新应用上下文传递状态，在可达时附加即时消息；手表启动、回到前台或恢复连接时请求最新状态，离线继续使用本地缓存。版本顺序检查避免延迟上下文覆盖较新的设置，手机周期性保存相同设置不会重复发送。
+
+`bash scripts/test-apple-watch.sh` 检查设置解析、离线恢复、同步乱序、投喂、非投喂逗鱼和游动边界。原有 Watch 鱼群和本地投喂计数继续保留。
+
+### 启动背景与默认场景
+
+新用户默认选中第二套「珊瑚浅海」（`coral`），网页、Watch 和小组件采用相同默认值。已有有效背景选择保持不变。页面在载入样式和游戏脚本前读取背景配置，直接设置首屏底图；CSS 不再固定引用荷塘图片，避免先显示「碧荷清池」再跳到已选背景。加载失败时回退到珊瑚浅海。Android 动态壁纸的静态回退图也使用最近保存的背景。
+
+`tests/startup.test.cjs` 覆盖首次启动、20 套已保存背景、损坏或受限存储和加载失败回退。iOS Debug 可用 `BICHI_STARTUP_CASE=fresh` 或背景 ID 检查无存档、存档启动，使用临时 WebView 存储且不写入正式备份。

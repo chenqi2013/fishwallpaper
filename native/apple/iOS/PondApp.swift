@@ -4,6 +4,7 @@ import WidgetKit
 
 @main
 struct PondApp: App {
+    init() { PondSettingsSync.shared.start() }
     var body: some Scene { WindowGroup { content } }
     @ViewBuilder private var content: some View {
         #if DEBUG
@@ -38,6 +39,7 @@ private final class SaveHandler: NSObject, WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         if let raw = message.body as? String, raw.utf8.count < 2_000_000 {
             UserDefaults.standard.set(raw, forKey: "pondBackup")
+            PondSettingsSync.shared.updateFromPhone(raw)
             do {
                 if try PondWidgetStore().saveWeb(raw) {
                     WidgetCenter.shared.reloadTimelines(ofKind: PondWidgetStore.kind)
@@ -71,17 +73,32 @@ final class PondController: UIViewController, WKNavigationDelegate {
     }
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0.35, green: 0.48, blue: 0.4, alpha: 1)
+        view.backgroundColor = UIColor(red: 0.063, green: 0.125, blue: 0.204, alpha: 1)
         let config = WKWebViewConfiguration()
+        var startupCase: String? = nil
+        #if DEBUG
+        startupCase = ProcessInfo.processInfo.environment["BICHI_STARTUP_CASE"]
+        if startupCase != nil { config.websiteDataStore = .nonPersistent() }
+        #endif
         config.allowsInlineMediaPlayback = true
         config.ignoresViewportScaleLimits = false
-        config.userContentController.add(SaveHandler(), name: "pond")
+        if startupCase == nil { config.userContentController.add(SaveHandler(), name: "pond") }
         config.userContentController.add(PondUIHandler(self), name: "pondUI")
         config.userContentController.addUserScript(WKUserScript(
             source: "document.documentElement.classList.add('ios-app');",
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // Keep a native backup as well as WKWebView's persistent local storage.
-        if let raw = UserDefaults.standard.string(forKey: "pondBackup") ?? (try? PondWidgetStore().backup()),
+        var restoredRaw = UserDefaults.standard.string(forKey: "pondBackup") ?? (try? PondWidgetStore().backup())
+        #if DEBUG
+        if let startupCase {
+            restoredRaw = nil
+            if PondInteractionSettings.backgrounds.contains(startupCase),
+               let data = try? JSONSerialization.data(withJSONObject: ["fish":[["name":"启动检查"]],"settings":["background":startupCase]]) {
+                restoredRaw = String(decoding: data, as: UTF8.self)
+            }
+        }
+        #endif
+        if let raw = restoredRaw,
            let data = try? JSONSerialization.data(withJSONObject: [raw]),
            let array = String(data: data, encoding: .utf8) {
             config.userContentController.addUserScript(WKUserScript(source:
@@ -128,6 +145,7 @@ final class PondController: UIViewController, WKNavigationDelegate {
         #endif
     }
     @objc private func foreground() {
+        PondSettingsSync.shared.start()
         web.evaluateJavaScript("window.pondControl?.pause(false)")
         syncWidgetFeeds()
     }
@@ -154,6 +172,15 @@ final class PondController: UIViewController, WKNavigationDelegate {
         errorLabel.isHidden = true
         syncWidgetFeeds()
         #if DEBUG
+        if let startupCase = ProcessInfo.processInfo.environment["BICHI_STARTUP_CASE"] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.runStartupSmoke(expected: startupCase == "fresh" ? "coral" : startupCase) }
+        }
+        if let mode = ProcessInfo.processInfo.environment["BICHI_WATCH_MODE"], ["on", "off"].contains(mode) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.runWatchSettingsSmoke(feedOn: mode == "on") }
+        }
+        if ProcessInfo.processInfo.environment["BICHI_AUDIO_SELFTEST"] == "1" {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.runAudioSmoke() }
+        }
         if ProcessInfo.processInfo.environment["BICHI_FISH_SELFTEST"] == "1" {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.runFishSmoke() }
         }
@@ -172,6 +199,51 @@ final class PondController: UIViewController, WKNavigationDelegate {
         #endif
     }
     #if DEBUG
+    private func runStartupSmoke(expected: String) {
+        web.callAsyncJavaScript("""
+        for(let i=0;i<60&&!renderer;i++)await new Promise(r=>setTimeout(r,100));
+        openPanel('settings');
+        const theme=PondThemes.get(expected),bootCSS=document.documentElement.style.getPropertyValue('--pond-bed-image');
+        const checks={boot:window.POND_BOOT_BACKGROUND===expected,selected:activeBackground===expected,
+          setting:settings.background===expected,defaultCoral:defaults.background==='coral',
+          bootCSS:bootCSS.includes(theme.image),bedCSS:getComputedStyle(document.querySelector('.pond-bed')).backgroundImage.includes(theme.image),
+          picker:document.querySelector('.background-tile[aria-checked=true]')?.dataset.background===expected,
+          rendered:!!renderer&&bedImage.complete};
+        return JSON.stringify({checks,expected,boot:window.POND_BOOT_BACKGROUND,selected:activeBackground,renderer:renderer?.kind});
+        """, arguments: ["expected":expected], in: nil, in: .page) { result in self.writeDebugReport(result, name: "startup-smoke.json") }
+    }
+    private func runWatchSettingsSmoke(feedOn: Bool) {
+        web.callAsyncJavaScript("""
+        openPanel('settings');
+        const toggle=document.querySelector('#settings-feed');toggle.checked=feedOn;
+        toggle.dispatchEvent(new Event('change',{bubbles:true}));
+        await new Promise(r=>setTimeout(r,300));
+        return JSON.stringify({feedOn:settings.feedOn,speed:settings.speed,night:settings.night,background:settings.background});
+        """, arguments: ["feedOn":feedOn], in: nil, in: .page) { result in self.writeDebugReport(result, name: "phone-watch-settings.json") }
+    }
+    private func runAudioSmoke() {
+        web.callAsyncJavaScript("""
+        openPanel('settings');
+        const checks={},renders=[];
+        const selects=[...document.querySelectorAll('#panel-content select')];
+        checks.waterChoices=selects.some(s=>s.options.length===10&&[...s.options].every(o=>PondAudio.WATERS.includes(o.value)));
+        checks.musicChoices=selects.some(s=>s.options.length===8&&[...s.options].every(o=>PondAudio.MUSIC.includes(o.value)));
+        checks.noOff=selects.every(s=>![...s.options].some(o=>o.value==='off'||o.textContent.trim()==='关闭'));
+        async function render(id,channels,sr){
+          const ctx=new OfflineAudioContext(channels.length,44100,22050);
+          const buffer=ctx.createBuffer(channels.length,channels[0].length,sr);
+          channels.forEach((data,i)=>buffer.copyToChannel(data,i));
+          const src=ctx.createBufferSource();src.buffer=buffer;src.connect(ctx.destination);src.start();
+          const output=await ctx.startRendering();let energy=0,peak=0,finite=true;
+          for(let ch=0;ch<output.numberOfChannels;ch++)for(const v of output.getChannelData(ch)){energy+=v*v;peak=Math.max(peak,Math.abs(v));finite&&=Number.isFinite(v);}
+          const rms=Math.sqrt(energy/(output.length*output.numberOfChannels));
+          renders.push({id,rms,peak});checks[id]=finite&&rms>.0001&&peak<1;
+        }
+        for(const id of PondAudio.WATERS)await render(id,PondAudio.renderWater(id,22050),22050);
+        for(const id of ['piano','kalimba','handpan','flute','pad'])await render(id,[PondAudio.renderMusicNote(id,44100,220)],44100);
+        return JSON.stringify({checks,renders});
+        """, arguments: [:], in: nil, in: .page) { result in self.writeDebugReport(result, name: "audio-smoke.json") }
+    }
     private func runMenuSmoke() {
         web.callAsyncJavaScript("""
         for(let i=0;i<60&&!renderer;i++)await new Promise(r=>setTimeout(r,200));
@@ -248,17 +320,30 @@ final class PondController: UIViewController, WKNavigationDelegate {
         for(let i=0;i<60&&!renderer;i++)await new Promise(r=>setTimeout(r,200));
         const checks={},original=simulation.fish[0],name=original.name,meals=original.eaten;
         openPanel('fish');
-        checks.list=document.querySelectorAll('.species-list>.species-row').length===11;
+        checks.list=document.querySelectorAll('.species-list>.species-row').length===SPECIES.length&&SPECIES.length===21;
         checks.advancedHidden=!document.querySelector('.fish-customizer')&&!document.querySelector('#fish-grid')&&!document.querySelector('#preview');
         const setCount=(id,n)=>{const input=document.querySelector(`[data-species-count="${id}"]`);input.value=n;input.dispatchEvent(new Event('input',{bubbles:true}));};
         for(const s of SPECIES)setCount(s.id,0);
         checks.zeroBlocked=document.querySelector('#school-form button[type=submit]').disabled;
-        setCount('guppy',61);checks.capacityBlocked=document.querySelector('#school-form button[type=submit]').disabled;
+        setCount('guppy',MAX_FISH+1);checks.capacityBlocked=document.querySelector('#school-form button[type=submit]').disabled;
         document.querySelector('#school-defaults').click();
         checks.defaultInputs=[...document.querySelectorAll('[data-species-count]')].every(input=>input.value==='3');
         document.querySelector('#school-form').requestSubmit();
-        checks.defaultCounts=simulation.fish.length===33&&SPECIES.every(s=>simulation.fish.filter(f=>(f.species||'koi')===s.id).length===3);
+        checks.defaultCounts=simulation.fish.length===SPECIES.length*3&&SPECIES.every(s=>simulation.fish.filter(f=>(f.species||'koi')===s.id).length===3);
         checks.retained=simulation.fish.includes(original)&&original.name===name&&original.eaten===meals;
+        setCount('koi',MAX_FISH-(SPECIES.length-1)*3);document.querySelector('#school-form').requestSubmit();
+        const gl=renderer.canvas.getContext('webgl2');
+        checks.fullCapacity=simulation.fish.length===90&&simulation.allFish.length<=PondGL.MAX_FISH&&simulation.allFish.every((f,i)=>f.spriteReady&&f.spriteCell===i)&&(!gl||gl.getError()===gl.NO_ERROR);
+        checks.fullCapacitySaved=sanitizeSave(JSON.parse(localStorage.getItem('bichi-pond-v1'))).fish.length===90;
+        document.querySelector('#school-defaults').click();document.querySelector('#school-form').requestSubmit();
+        for(const s of SPECIES.slice(11)){
+          const size=document.querySelector(`[data-species-size="${s.id}"]`),color=document.querySelector(`[data-species-color="${s.id}"]`);
+          size.value='.72';size.dispatchEvent(new Event('input',{bubbles:true}));
+          color.value='#53b8d0';color.dispatchEvent(new Event('input',{bubbles:true}));
+        }
+        document.querySelector('#school-form').requestSubmit();
+        checks.newSpeciesEditable=SPECIES.slice(11).every(s=>simulation.fish.filter(f=>f.species===s.id).every(f=>f.size===.72&&f.color==='#53b8d0'&&f.spriteReady));
+        document.querySelector('#school-defaults').click();document.querySelector('#school-form').requestSubmit();
         const gold=document.querySelector('[data-species-size="goldfish"]');gold.value='1.25';gold.dispatchEvent(new Event('input',{bubbles:true}));
         let color=document.querySelector('[data-species-color="goldfish"]');color.value='#457bdd';color.dispatchEvent(new Event('input',{bubbles:true}));
         document.querySelector('#school-form').requestSubmit();
@@ -277,8 +362,15 @@ final class PondController: UIViewController, WKNavigationDelegate {
         checks.rendered=simulation.allFish.every(f=>f.spriteReady&&f.spine&&PondCore.fishPose(f,f.size*simulation.scale).every(Number.isFinite));
         const stored=JSON.parse(localStorage.getItem('bichi-pond-v1')),clean=sanitizeSave(stored);
         checks.roundTrip=clean.fish.every((f,i)=>f.species===(simulation.fish[i].species||'koi')&&f.size===simulation.fish[i].size&&f.color===simulation.fish[i].color);
+        const catalog=document.createElement('canvas');catalog.width=960;catalog.height=704;
+        const artContext=catalog.getContext('2d');artContext.fillStyle='#101e30';artContext.fillRect(0,0,catalog.width,catalog.height);
+        for(const [i,s] of SPECIES.entries()){
+          const x=i%3*320,y=Math.floor(i/3)*100;
+          artContext.drawImage(thumbnail({...createSpeciesFish(s.id,0,randomSeed(42)),size:1},260,64),x+12,y+2,260,64);
+          artContext.fillStyle='#c5dce9';artContext.font='17px system-ui';artContext.fillText(s.name,x+26,y+85);
+        }
         openPanel('fish');
-        return JSON.stringify({checks,fish:stored.fish,renderer:renderer.kind,background:settings.background});
+        return JSON.stringify({checks,fish:stored.fish,renderer:renderer.kind,background:settings.background,catalog:catalog.toDataURL('image/png')});
         """, arguments: [:], in: nil, in: .page) { result in self.writeDebugReport(result, name: "fish-smoke.json") }
     }
     private func runFishReopen() {

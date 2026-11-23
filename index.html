@@ -7,9 +7,22 @@
   <meta name="description" content="Aqualume，随身水族馆。多种观赏鱼、十套水景，轻点投喂，静赏游鱼。" />
   <title>Aqualume · Your Living Aquarium</title>
   <link rel="icon" href="assets/favicon.png" type="image/svg+xml" />
+  <script src="themes.js"></script>
+  <script id="pond-startup">
+    // Choose the saved bed before styles or deferred game scripts can paint a different scene.
+    (()=>{
+      let id=PondThemes.DEFAULT_ID;
+      try{
+        const save=JSON.parse(localStorage.getItem('bichi-pond-v1')??localStorage.getItem('xitan-pond-v1')??localStorage.getItem('bitan-pond-v1'));
+        if(PondThemes.valid(save?.settings?.background))id=save.settings.background;
+      }catch{}
+      const theme=PondThemes.get(id),root=document.documentElement;
+      root.style.setProperty('--pond-bed-image',`url("${theme.image}")`);
+      root.dataset.pondBackground=theme.id;window.POND_BOOT_BACKGROUND=theme.id;
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
   <script src="core.js" defer></script>
-  <script src="themes.js" defer></script>
   <script src="art.js" defer></script>
   <script src="gl.js" defer></script>
   <script src="scene.js" defer></script>
