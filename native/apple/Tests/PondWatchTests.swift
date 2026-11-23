@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 @main
 struct PondWatchTests {
@@ -29,7 +30,7 @@ struct PondWatchTests {
         expect(!reopened.accept(.init(revision: 400, settings: invalid)), "Invalid preferences do not replace cached settings")
 
         let pond = WatchPond(), point = CGPoint(x: pond.fish[0].x, y: pond.fish[0].y)
-        expect(pond.tap(at: point, feedOn: true) && pond.food.count == 6, "Feed-enabled tap scatters food")
+        expect(pond.tap(at: point, feedOn: true) && pond.food.count == WatchPond.pelletsPerMeal, "Feed-enabled tap scatters food")
         let count = pond.food.count, eaten = pond.eaten
         expect(!pond.tap(at: point, feedOn: false), "Teasing is not a meal")
         expect(pond.food.count == count && pond.eaten == eaten && pond.fish[0].flee > 0, "Teasing preserves food and meal counts, startles nearby fish")
@@ -40,7 +41,7 @@ struct PondWatchTests {
         expect(hypot(after.x - before.x, after.y - before.y) > 0.05 && after.angle != before.angle, "Nearby fish turns and swims away")
         expect(!pond.tap(at: CGPoint(x: Double.nan, y: 0), feedOn: true), "Ignore nonfinite tap coordinates")
         for _ in 0..<30 { pond.tap(at: point, feedOn: true) }
-        expect(pond.food.count <= 42, "Repeated taps keep a bounded number of pellets")
+        expect(pond.food.count <= WatchPond.foodLimit, "Repeated taps keep a bounded number of pellets")
         for i in 21...2000 { pond.step(date.addingTimeInterval(Double(i) * 0.025), speed: 2, reduceMotion: false) }
         expect(pond.fish.allSatisfy { $0.x.isFinite && $0.y.isFinite && (0.04...0.96).contains($0.x) && (0.04...0.96).contains($0.y) }, "Feeding and teasing preserve bounded swimming")
         // A straight fish must map exactly to the original texture, including its mouth anchor.
@@ -74,10 +75,34 @@ struct PondWatchTests {
         expect(single.eaten == 1 && single.food.isEmpty, "Pellet is consumed at the fish mouth exactly once")
         let meal = WatchPond(); meal.tap(at: CGPoint(x: 0.5, y: 0.5), feedOn: true)
         for i in 0...450 { meal.step(date.addingTimeInterval(Double(i) / 30), speed: 1, reduceMotion: false) }
-        expect(meal.eaten == 6, "Fish pursue and consume the whole meal before it expires")
+        expect(meal.eaten == WatchPond.pelletsPerMeal, "Fish pursue and consume the whole meal before it expires")
         let positions = meal.fish.map { SIMD2($0.x, $0.y) }; meal.resetClock(); meal.step(date.addingTimeInterval(3600), speed: 1, reduceMotion: false)
         expect(meal.fish.map { SIMD2($0.x, $0.y) } == positions, "Resume does not teleport the fish")
         meal.setViewport(CGSize(width: 184, height: 224)); expect(meal.fish.allSatisfy { $0.spine.count == 17 }, "Smaller watch rebuilds the spine")
-        print("PASS: phone sync, offline cache, feeding, teasing, mouth targeting, 16-section mesh, rigid head, flexible tail, bounded swimming, complete meal, pause/resume, small watch")
+        let feedback = WatchPond(); _ = feedback.drainWaterEvents()
+        feedback.tap(at: CGPoint(x: 0.5, y: 0.5), feedOn: true)
+        expect(feedback.food.count == 9 && feedback.drainWaterEvents().filter { $0.kind == .feed }.count == 1, "One meal matches App's nine grains and emits one feed impact")
+        expect(feedback.drainWaterEvents().isEmpty, "Water events are consumed once")
+        let ids = feedback.food.map(\.id), initialFood = feedback.food.map(\.point)
+        for i in 0...12 { feedback.step(date.addingTimeInterval(Double(i) / 30), speed: 1, reduceMotion: false) }
+        let impacts = feedback.drainWaterEvents().filter { $0.kind == .landing }
+        expect(impacts.count == 9 && feedback.food.allSatisfy(\.landed), "Every grain has one landing ripple")
+        expect(feedback.food.contains { grain in if let i = ids.firstIndex(of: grain.id) { return grain.point != initialFood[i] }; return false }, "Landed food gently drifts")
+        let unchangedFood = feedback.food.count
+        feedback.tap(at: CGPoint(x: 0.5, y: 0.5), feedOn: false)
+        let touch = feedback.drainWaterEvents()
+        expect(feedback.food.count == unchangedFood && touch.contains { $0.kind == .touch } && !touch.contains { $0.kind == .feed }, "Teasing gives water feedback without a meal")
+        let fx = WatchSurfaceEffects(); fx.ingest([.init(kind: .touch, point: CGPoint(x: 0.5,y: 0.5))], reduceMotion: false)
+        expect(fx.pulses.count == 3 && fx.particles.count == 6, "Tap creates delayed concentric waves and spray")
+        let beforeRadius = fx.pulses[0].radius; fx.advance(0.1)
+        expect(fx.pulses[0].radius > beforeRadius && fx.particles.allSatisfy { $0.offset().x.isFinite && $0.offset().y.isFinite }, "Waves expand and droplets have finite trajectories")
+        fx.ingest(Array(repeating: .init(kind: .feed, point: CGPoint(x: 0.5,y: 0.5)), count: 200), reduceMotion: false)
+        expect(fx.pulses.count <= 24 && fx.particles.count <= 72 && fx.shaderPulses.count <= 8, "Rapid taps have bounded effects and shader load")
+        for _ in 0..<50 { fx.advance(0.1) }; expect(fx.pulses.isEmpty && fx.particles.isEmpty, "Transient effects expire completely")
+        let calm = WatchSurfaceEffects(); calm.ingest([.init(kind: .touch, point: .zero),.init(kind: .wake, point: .zero)], reduceMotion: true)
+        expect(calm.pulses.count == 1 && calm.particles.isEmpty, "Reduce Motion keeps feedback without continuous spray or wakes")
+        let gulp = WatchSurfaceEffects(); gulp.ingest([.init(kind: .gulp, point: CGPoint(x: 0.5,y: 0.5))], reduceMotion: false)
+        expect(gulp.particles.contains { $0.kind == .crumb } && gulp.particles.contains { $0.kind == .bubble }, "Swallowing gives small crumbs and bubble feedback")
+        print("PASS: phone sync, realistic fish, mouth feeding, 9-grain scatter and drift, one-shot landing events, concentric waves, spray, bubbles, bounded effects, Reduce Motion")
     }
 }

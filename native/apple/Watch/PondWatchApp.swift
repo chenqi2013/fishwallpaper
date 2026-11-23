@@ -34,6 +34,9 @@ struct WatchPondView: View {
             if ProcessInfo.processInfo.environment["BICHI_RENDER_SELFTEST"] == "1" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 8) { renderSmoke() }
             }
+            if ProcessInfo.processInfo.environment["BICHI_EFFECTS_SELFTEST"] == "1" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { effectsSmoke() }
+            }
             #endif
         }
         .onChange(of: scenePhase) { _, phase in
@@ -51,6 +54,33 @@ struct WatchPondView: View {
         }
     }
     #if DEBUG
+    private func saveDebugReport(_ report: [String: Any], name: String) {
+        let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        if let data = try? JSONSerialization.data(withJSONObject: report, options: [.sortedKeys]) { try? data.write(to: folder.appendingPathComponent(name)) }
+    }
+    private func effectsSmoke() {
+        let original = companion.settings, before = feedCount, startingFood = pond.food.count
+        var feeding = original; feeding.feedOn = true; scene.configure(feeding)
+        tapWater(at: CGPoint(x: 0.46, y: 0.52))
+        let fed = feedCount == before + 1 && pond.food.count == startingFood + WatchPond.pelletsPerMeal
+        let initial = Dictionary(uniqueKeysWithValues: pond.food.map { ($0.id, $0.point) })
+        let initialWaves = scene.activeWaves
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            let drift = pond.food.contains { f in initial[f.id].map { $0 != f.point } ?? false }
+            let mealEffects = scene.effectNodeCount
+            var teasing = original; teasing.feedOn = false; scene.configure(teasing)
+            let count = feedCount, grains = pond.food.count
+            tapWater(at: CGPoint(x: pond.fish[0].x, y: pond.fish[0].y))
+            let noFood = feedCount == count && pond.food.count == grains && pond.fish[0].flee > 0
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+                saveDebugReport(["feeding":fed,"driftingFood":drift,"teaseWithoutFeeding":noFood,"initialWaves":initialWaves,
+                                 "mealEffects":mealEffects,"boundedEffects":scene.effectNodeCount <= 96,"assetsReady":scene.assetsReady,
+                                 "renderedFrames":scene.renderedFrames,"measuredFPS":scene.measuredFPS,"eaten":pond.eaten], name:"watch-effects-smoke.json")
+                feedCount = before; scene.configure(original)
+            }
+        }
+    }
     private func renderSmoke() {
         let valid = pond.fish.allSatisfy { f in
             let mesh = WatchFishGeometry.grid(f, scale: pond.scale(for: f), center: SIMD2(f.x * pond.width, f.y * pond.height))
@@ -61,13 +91,14 @@ struct WatchPondView: View {
             "sceneWidth":scene.size.width,"sceneHeight":scene.size.height]
         if let data = try? JSONSerialization.data(withJSONObject: report, options: [.sortedKeys]) {
             let path = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("watch-render-smoke.json")
+            try? FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? data.write(to: path)
         }
     }
     private func interactionSmoke() {
         let before = feedCount, foodBefore = pond.food.count, settings = companion.settings
         tapWater(at: CGPoint(x: pond.fish[0].x, y: pond.fish[0].y))
-        let matches = settings.feedOn ? (feedCount == before + 1 && pond.food.count == foodBefore + 6) :
+        let matches = settings.feedOn ? (feedCount == before + 1 && pond.food.count == foodBefore + WatchPond.pelletsPerMeal) :
             (feedCount == before && pond.food.count == foodBefore && pond.fish[0].flee > 0)
         let report: [String: Any] = ["tapMatchesPhoneMode": matches, "feedOn":settings.feedOn,
             "speed":settings.speed, "night":settings.night, "background":settings.background,

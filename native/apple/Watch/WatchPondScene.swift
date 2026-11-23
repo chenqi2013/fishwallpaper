@@ -5,6 +5,8 @@ import ImageIO
 private struct WatchFishArt: Decodable {
     struct Profile: Decodable { let id: Int; let texture: String; let finColor: String; let widths: [Double] }
     let profiles: [Profile]
+    struct Water: Decodable { let tint: [Double]; let caustic: Double }
+    let water: [String: Water]
 }
 
 private final class SwimmingFishNode: SKNode {
@@ -29,9 +31,9 @@ private final class SwimmingFishNode: SKNode {
         addChild(body)
     }
     required init?(coder: NSCoder) { fatalError("Programmatic fish node") }
-    func apply(_ f: Koi, pond: WatchPond, reduceMotion: Bool) {
+    func apply(_ f: Koi, pond: WatchPond, reduceMotion: Bool, refraction: SIMD2<Double> = .zero) {
         let scale = pond.scale(for: f), center = SIMD2(f.x * pond.width, f.y * pond.height)
-        position = CGPoint(x: center.x, y: pond.height - center.y); zRotation = -f.angle; zPosition = 20 + (1 - f.depth)
+        position = CGPoint(x: center.x + refraction.x, y: pond.height - center.y - refraction.y); zRotation = -f.angle; zPosition = 20 + (1 - f.depth)
         setScale(1 - f.depth * 0.09)
         let vertices = WatchFishGeometry.grid(f, scale: scale, center: center, reduceMotion: reduceMotion)
         let grid = SKWarpGeometryGrid(columns: 16, rows: 1, sourcePositions: Self.sourceGrid, destinationPositions: vertices)
@@ -64,20 +66,26 @@ final class WatchPondScene: SKScene, ObservableObject {
     private var settings = PondInteractionSettings()
     private let bed = SKSpriteNode()
     private let shade = SKSpriteNode(color: SKColor(red: 0.02, green: 0.08, blue: 0.2, alpha: 1), size: .zero)
-    private let ring = SKShapeNode()
+    private let waterShader = WatchWaterShader()
+    private var surface: WatchSurfaceLayer?
+    private var waterPresets: [String: WatchFishArt.Water] = [:]
+    private var pelletTexture: SKTexture?
     private var fishNodes: [SwimmingFishNode] = []
     private var pellets: [UUID: SKSpriteNode] = [:]
+    private var pelletShadows: [UUID: SKSpriteNode] = [:]
     private var backgroundID = ""
     private(set) var assetsReady = false
     private(set) var renderedFrames = 0
     private var firstFrame = 0.0, lastFrame = 0.0
     var measuredFPS: Double { lastFrame > firstFrame ? Double(max(0, renderedFrames - 1)) / (lastFrame - firstFrame) : 0 }
+    var effectNodeCount: Int { surface?.activeNodeCount ?? 0 }
+    var activeWaves: Int { surface?.effects.pulses.count ?? 0 }
 
     override init(size: CGSize) {
         super.init(size: size)
         scaleMode = .resizeFill; backgroundColor = SKColor(red: 0.06, green: 0.125, blue: 0.2, alpha: 1)
         bed.zPosition = -100; addChild(bed); shade.zPosition = 1000; addChild(shade)
-        ring.strokeColor = .white; ring.lineWidth = 0.7; ring.fillColor = .clear; ring.zPosition = 501; addChild(ring)
+        bed.shader = waterShader.shader
         loadFishArt(); configure(PondSettingsSync.shared.settings); layoutScene(); synchronizeNodes()
     }
     required init?(coder: NSCoder) { fatalError("Programmatic pond scene") }
@@ -90,6 +98,9 @@ final class WatchPondScene: SKScene, ObservableObject {
         guard let url = Bundle.main.url(forResource: "manifest", withExtension: "json", subdirectory: "watch-fish"),
               let data = try? Data(contentsOf: url), let art = try? JSONDecoder().decode(WatchFishArt.self, from: data),
               art.profiles.count == 8, let fin = texture("fin.png") else { NSLog("Missing Watch fish art"); return }
+        guard let pellet = texture("pellet.png"), let glow = texture("glow.png"), let ring = texture("ring.png") else { return }
+        pelletTexture = pellet; waterPresets = art.water
+        let layer = WatchSurfaceLayer(glow: glow, bubble: ring, crumb: pellet); surface = layer; addChild(layer)
         for profile in art.profiles.sorted(by: { $0.id < $1.id }) {
             guard profile.widths.count == 17, let body = texture(profile.texture) else { return }
             let node = SwimmingFishNode(texture: body, fin: fin, profile: profile); fishNodes.append(node); addChild(node)
@@ -119,30 +130,47 @@ final class WatchPondScene: SKScene, ObservableObject {
         let fed = pond.tap(at: point, feedOn: settings.feedOn); synchronizeNodes(); return fed
     }
     override func update(_ currentTime: TimeInterval) {
+        let delta = renderedFrames == 0 ? 0 : min(0.05, max(0, currentTime - lastFrame))
         if renderedFrames == 0 { firstFrame = currentTime }
         lastFrame = currentTime; renderedFrames += 1
         pond.step(Date(timeIntervalSinceReferenceDate: currentTime), speed: settings.speed, reduceMotion: reduceMotion)
+        surface?.effects.advance(delta)
         synchronizeNodes()
     }
     func synchronizeNodes() {
-        for (i, node) in fishNodes.enumerated() { node.apply(pond.fish[i], pond: pond, reduceMotion: reduceMotion) }
+        surface?.effects.ingest(pond.drainWaterEvents(), reduceMotion: reduceMotion)
+        for (i, node) in fishNodes.enumerated() {
+            let f = pond.fish[i], point = CGPoint(x: f.x, y: f.y)
+            let offset = reduceMotion ? SIMD2<Double>.zero : surface?.effects.displacement(at: point, size: size) ?? .zero
+            node.apply(f, pond: pond, reduceMotion: reduceMotion, refraction: offset)
+        }
         let visible = Set(pond.food.map(\.id))
-        for id in Array(pellets.keys) where !visible.contains(id) { pellets.removeValue(forKey: id)?.removeFromParent() }
+        for id in Array(pellets.keys) where !visible.contains(id) {
+            pellets.removeValue(forKey: id)?.removeFromParent(); pelletShadows.removeValue(forKey: id)?.removeFromParent()
+        }
         for food in pond.food {
             let node: SKSpriteNode
             if let previous = pellets[food.id] { node = previous }
             else {
-                node = SKSpriteNode(color: SKColor(red: 0.87, green: 0.62, blue: 0.25, alpha: 1), size: CGSize(width: 2, height: 2))
+                node = SKSpriteNode(texture: pelletTexture)
                 node.zPosition = 500; pellets[food.id] = node; addChild(node)
+                let shadow = SKSpriteNode(texture: pelletTexture); shadow.color = .black; shadow.colorBlendFactor = 1; shadow.alpha = 0.17; shadow.zPosition = 490
+                pelletShadows[food.id] = shadow; addChild(shadow)
             }
-            node.position = CGPoint(x: Double(food.point.x) * pond.width, y: (1 - Double(food.point.y)) * pond.height)
-            node.alpha = min(1, max(0, (16 - food.age) / 2))
+            let origin = food.origin ?? food.point, flight = reduceMotion ? 1 : min(1, food.age / food.landingTime)
+            let arc = sin(flight * .pi) * 7
+            let x = origin.x + (food.point.x - origin.x) * flight, y = origin.y + (food.point.y - origin.y) * flight
+            let bob = food.landed ? sin(pond.time * 2.2 + food.drift) * 0.3 : 0
+            node.position = CGPoint(x: Double(x) * pond.width, y: (1 - Double(y)) * pond.height + arc + bob)
+            node.size = CGSize(width: 4.2 * (1 + (1 - flight) * 0.35), height: 4.2 * (1 + (1 - flight) * 0.35))
+            node.zRotation = food.drift + pond.time * 0.08; node.alpha = min(1, max(0, (16 - food.age) / 2))
+            if let shadow = pelletShadows[food.id] {
+                shadow.position = CGPoint(x: Double(x) * pond.width + 1.5, y: (1 - Double(y)) * pond.height - 1.5)
+                shadow.size = CGSize(width: 4, height: 4); shadow.alpha = 0.16 * node.alpha
+            }
         }
-        if let p = pond.ripple, pond.rippleAge < 1.8 {
-            let radius = 4 + pond.rippleAge * 28
-            ring.path = CGPath(ellipseIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2), transform: nil)
-            ring.position = CGPoint(x: Double(p.x) * pond.width, y: (1 - Double(p.y)) * pond.height)
-            ring.alpha = (1 - pond.rippleAge / 1.8) * 0.6; ring.isHidden = false
-        } else { ring.isHidden = true }
+        surface?.render(size: size, night: settings.night)
+        waterShader.update(size: size, bed: bed.size, time: pond.time, caustic: waterPresets[settings.background]?.caustic ?? 0.4,
+                           night: settings.night, reduced: reduceMotion, pulses: surface?.effects.shaderPulses ?? [])
     }
 }

@@ -21,11 +21,17 @@ struct Koi {
     var goal = SIMD2<Double>(0.5, 0.5)
     var goalTime = 0.0
     var spine: [SIMD2<Double>] = []
+    var wakeTimer = 0.0
 }
 struct Food: Identifiable {
     let id = UUID()
     var point: CGPoint
     var age = 0.0
+    var origin: CGPoint? = nil
+    var velocity = SIMD2<Double>.zero
+    var drift = 0.0
+    var landingTime = 0.18
+    var landed = false
 }
 
 /// The app's head-led spine and travelling wave, in top-down scene coordinates.
@@ -74,6 +80,8 @@ enum WatchFishGeometry {
 
 /// Native port of the app's steering, beat-and-glide propulsion, mouth targeting and spine following.
 final class WatchPond {
+    static let pelletsPerMeal = 9
+    static let foodLimit = 54
     var fish: [Koi] = []
     var food: [Food] = []
     var ripple: CGPoint?
@@ -84,6 +92,12 @@ final class WatchPond {
     private(set) var height = 252.0
     private var last: Date?
     private var randomState: UInt64
+    private var waterEvents: [WatchWaterEvent] = []
+    private func emit(_ event: WatchWaterEvent) {
+        if waterEvents.count >= 128 { waterEvents.removeFirst() }
+        waterEvents.append(event)
+    }
+    func drainWaterEvents() -> [WatchWaterEvent] { let pending = waterEvents; waterEvents.removeAll(keepingCapacity: true); return pending }
     private var random: Double {
         randomState = (randomState &* 1664525 &+ 1013904223) & 0xffffffff
         return Double(randomState) / 4294967296
@@ -111,6 +125,7 @@ final class WatchPond {
         let p = CGPoint(x: min(1, max(0, point.x)), y: min(1, max(0, point.y)))
         ripple = p; rippleAge = 0
         if !feedOn {
+            emit(.init(kind: .touch, point: p))
             for i in fish.indices {
                 let dx = fish[i].x - Double(p.x), dy = fish[i].y - Double(p.y), distance = hypot(dx, dy)
                 if distance < 0.4 {
@@ -121,11 +136,15 @@ final class WatchPond {
             }
             return false
         }
-        guard food.count <= 36 else { return false }
-        for _ in 0..<6 {
+        guard food.count + Self.pelletsPerMeal <= Self.foodLimit else { emit(.init(kind: .touch, point: p, strength: 0.3)); return false }
+        emit(.init(kind: .feed, point: p, strength: 0.8))
+        for _ in 0..<Self.pelletsPerMeal {
             let angle = random * .pi * 2, radius = sqrt(random) * 0.055
-            food.append(Food(point: CGPoint(x: min(0.95, max(0.05, Double(p.x) + cos(angle) * radius)),
-                                           y: min(0.95, max(0.05, Double(p.y) + sin(angle) * radius)))))
+            var pellet = Food(point: CGPoint(x: min(0.95, max(0.05, Double(p.x) + cos(angle) * radius)),
+                                            y: min(0.95, max(0.05, Double(p.y) + sin(angle) * radius))))
+            pellet.origin = p; pellet.velocity = SIMD2(cos(angle), sin(angle)) * radius * 0.8
+            pellet.drift = random * .pi * 2; pellet.landingTime = 0.12 + random * 0.16
+            food.append(pellet)
         }
         return true
     }
@@ -134,7 +153,15 @@ final class WatchPond {
         last = date
         let dt = WatchFishGeometry.clamp(date.timeIntervalSince(previous), 0, 0.05)
         time += dt; rippleAge += dt
-        for i in food.indices { food[i].age += dt }
+        for i in food.indices {
+            food[i].age += dt
+            if food[i].age >= food[i].landingTime {
+                if !food[i].landed { food[i].landed = true; emit(.init(kind: .landing, point: food[i].point, strength: 0.22)) }
+                food[i].velocity *= exp(-dt * 1.8)
+                food[i].point.x = min(0.96, max(0.04, food[i].point.x + (food[i].velocity.x + sin(time * 0.35 + food[i].drift) * 0.0015) * dt))
+                food[i].point.y = min(0.96, max(0.04, food[i].point.y + (food[i].velocity.y + cos(time * 0.29 + food[i].drift) * 0.0015) * dt))
+            }
+        }
         food.removeAll { $0.age > 16 }
         let sdt = dt * WatchFishGeometry.clamp(speed.isFinite ? speed : 1, 0.3, 2) * (reduceMotion ? 0.4 : 1)
         let neighbours = fish
@@ -148,7 +175,7 @@ final class WatchPond {
         var nearest: Int?, distance = Double.infinity
         for i in food.indices {
             let d = hypot(Double(food[i].point.x) * width - mouth.x, Double(food[i].point.y) * height - mouth.y)
-            if d < distance && food[i].age > f.reaction + d / 650 { nearest = i; distance = d }
+            if d < distance && food[i].age > food[i].landingTime + f.reaction + d / 650 { nearest = i; distance = d }
         }
         var gx = c, gy = s, want = f.cruise * length, turnGain = 2.0, maxTurn = 1.3, separation = 2.4, bounds = 3.0
         f.flee = max(0, f.flee - dt)
@@ -161,7 +188,10 @@ final class WatchPond {
             want = clamp(distance / length * 1.3, 0.25, 2.2) * length * max(0.12, pow(cos(min(error, .pi / 2)), 2))
             if d < 34 * scale * 1.15 && error > 0.6 { gx = c; gy = s; want = 0.7 * length }
             turnGain = 4.5; maxTurn = 3.4; separation = 1.1; bounds = 0.8; f.depthGoal = 0.04
-            if distance < max(2.6, 7 * scale) { food.remove(at: index); eaten += 1 }
+            if distance < max(2.6, 7 * scale) {
+                emit(.init(kind: .gulp, point: CGPoint(x: mouth.x / width, y: mouth.y / height), strength: 0.5))
+                food.remove(at: index); eaten += 1
+            }
         } else {
             f.goalTime -= dt
             if f.goalTime <= 0 || hypot(f.goal.x * width - x, f.goal.y * height - y) < length * 1.3 {
@@ -202,6 +232,12 @@ final class WatchPond {
         f.x = clamp(x / width, 0.04, 0.96); f.y = clamp(y / height, 0.04, 0.96)
         f.depth += (f.depthGoal - f.depth) * min(1, dt * (nearest != nil ? 1.2 : 0.35))
         updateSpine(&f)
+        f.wakeTimer -= dt
+        if f.depth < 0.3 && f.v / length > 0.25 && f.wakeTimer <= 0 {
+            let tail = f.spine[15]
+            emit(.init(kind: .wake, point: CGPoint(x: tail.x / width, y: tail.y / height), strength: 0.12 * (1 - f.depth / 0.35), direction: f.angle))
+            f.wakeTimer = 0.2 + random * 0.12
+        }
     }
     private func updateSpine(_ f: inout Koi) {
         let scale = scale(for: f), segment = 92 / 16 * scale, direction = SIMD2(cos(f.angle), sin(f.angle))

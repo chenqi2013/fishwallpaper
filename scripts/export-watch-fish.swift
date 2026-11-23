@@ -7,12 +7,13 @@ let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 let destination = root.appendingPathComponent("assets/watch-fish", isDirectory: true)
 let core = try String(contentsOf: root.appendingPathComponent("core.js"), encoding: .utf8)
 let art = try String(contentsOf: root.appendingPathComponent("art.js"), encoding: .utf8)
-let digest = SHA256.hash(data: Data((core + art + "watch-export-v1").utf8)).map { String(format: "%02x", $0) }.joined()
+let themes = try String(contentsOf: root.appendingPathComponent("themes.js"), encoding: .utf8)
+let digest = SHA256.hash(data: Data((core + art + themes + "watch-export-v2").utf8)).map { String(format: "%02x", $0) }.joined()
 let manifest = destination.appendingPathComponent("manifest.json")
 if let data = try? Data(contentsOf: manifest),
    let previous = try? JSONSerialization.jsonObject(with: data) as? [String: Any], previous["sourceHash"] as? String == digest,
    (0..<8).allSatisfy({ FileManager.default.fileExists(atPath: destination.appendingPathComponent("koi-\($0).png").path) }),
-   FileManager.default.fileExists(atPath: destination.appendingPathComponent("fin.png").path) {
+   ["fin.png", "pellet.png", "glow.png", "ring.png"].allSatisfy({ FileManager.default.fileExists(atPath: destination.appendingPathComponent($0).path) }) {
     print("Watch fish textures match app art."); exit(0)
 }
 final class Exporter: NSObject, WKNavigationDelegate {
@@ -21,7 +22,7 @@ final class Exporter: NSObject, WKNavigationDelegate {
     let web = WKWebView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
     func run() {
         web.navigationDelegate = self
-        web.loadHTMLString("<html><head><script>\(core)</script><script>\(art)</script></head><body></body></html>", baseURL: root)
+        web.loadHTMLString("<html><head><script>\(core)</script><script>\(art)</script><script>\(themes)</script></head><body></body></html>", baseURL: root)
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         web.evaluateJavaScript("""
@@ -32,7 +33,10 @@ final class Exporter: NSObject, WKNavigationDelegate {
             return {id:i,texture:`koi-${i}.png`,palette:f.palette,seed:f.seed,finColor:pal.fin,
               widths:Array.from({length:17},(_,j)=>PondArt.halfWidth(34-j*92/16,PondArt.girthOf(f.seed),pal.kind)),png:sprite.toDataURL('image/png')};
           });
-          return JSON.stringify({profiles,fin:PondArt.miscSprites().fin.canvas.toDataURL('image/png'),body:{width:96,height:28,nose:34,length:92,segments:16}});
+          const props=PondArt.miscSprites();
+          return JSON.stringify({profiles,fin:props.fin.canvas.toDataURL('image/png'),
+            props:{pellet:props.pellet.canvas.toDataURL('image/png'),glow:props.dot.canvas.toDataURL('image/png'),ring:props.ring.canvas.toDataURL('image/png')},
+            water:Object.fromEntries(PondThemes.THEMES.map(t=>[t.id,{tint:t.water,caustic:t.caustic}])),body:{width:96,height:28,nose:34,length:92,segments:16}});
         })()
         """) { [self] result, error in
             defer { completed = true }
@@ -49,7 +53,8 @@ final class Exporter: NSObject, WKNavigationDelegate {
                     try savePNG(profiles[i].removeValue(forKey: "png") as! String, name: profiles[i]["texture"] as! String)
                 }
                 try savePNG(object.removeValue(forKey: "fin") as! String, name: "fin.png")
-                object["profiles"] = profiles; object["sourceHash"] = digest; object["source"] = ["core.js", "art.js"]
+                for (name, png) in object.removeValue(forKey: "props") as! [String: String] { try savePNG(png, name: name + ".png") }
+                object["profiles"] = profiles; object["sourceHash"] = digest; object["source"] = ["core.js", "art.js", "themes.js"]
                 try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys]).write(to: manifest, options: .atomic)
                 print("Exported 8 Watch fish textures and fins directly from app art.")
             } catch { failure = error.localizedDescription }
