@@ -160,7 +160,7 @@
     }
     const distance=speed*integral,ratio=distance/j.distance;
     return {x:(j.fromX+(j.toX-j.fromX)*ratio)*w,y:(j.fromY+(j.toY-j.fromY)*ratio)*h,
-      elevation:z,pitch,angle:j.startAngle+wrap(j.angle-j.startAngle)*smooth(t/j.gather),progress:clamp(t/j.duration,0,1),
+      elevation:z,pitch,angle:j.angle,progress:clamp(t/j.duration,0,1),
       phase,phaseProgress:q,bend,fin,scale:1,roll:1,headHeight:z+Math.sin(pitch)*BODY.nose*f.size*j.scale};
   }
   // Integrate a constant-length 3D spine, then project above/below-water parts independently.
@@ -189,16 +189,20 @@
       const f=this.allFish.filter(f=>!f.jump&&!(f.jumpCooldown>0)).sort((a,b)=>Math.hypot(a.x*this.width-x,a.y*this.height-y)-Math.hypot(b.x*this.width-x,b.y*this.height-y))[0];
       if(!f)return false;
       wake(f,this.random);
-      const w=this.width,h=this.height,dx=x-f.x*w,dy=y-f.y*h;
-      const wanted=Math.hypot(dx,dy)>24?Math.atan2(dy,dx):f.angle;
-      const angle=f.angle+clamp(wrap(wanted-f.angle),-.55,.55),L=BODY.length*f.size*this.scale;
-      const marginX=Math.min(.23,L*.7/w),marginY=Math.min(.23,L*.7/h),distance=L*1.35*(reducedMotion?.65:1);
-      const toX=clamp(f.x+Math.cos(angle)*distance/w,marginX,1-marginX),toY=clamp(f.y+Math.sin(angle)*distance/h,marginY,1-marginY);
+      // The tap only picks a fish. Its current swimming heading determines the entire leap.
+      const w=this.width,h=this.height,angle=f.angle,L=BODY.length*f.size*this.scale,c=Math.cos(angle),si=Math.sin(angle);
+      const marginX=Math.min(.23,L*.7/w),marginY=Math.min(.23,L*.7/h);
+      const aheadX=Math.abs(c)<1e-8?Infinity:((c>0?1-marginX:marginX)-f.x)*w/c;
+      const aheadY=Math.abs(si)<1e-8?Infinity:((si>0?1-marginY:marginY)-f.y)*h/si;
+      // Shorten the same ray near a wall; clamping X and Y separately would turn the trajectory.
+      const distance=Math.max(0,Math.min(L*1.35*(reducedMotion?.65:1),aheadX,aheadY));
+      if(distance<4*this.scale)return false;
+      const toX=f.x+c*distance/w,toY=f.y+si*distance/h;
       const height=Math.max(8*this.scale,Math.min(L*.85*(reducedMotion?.35:1),Math.min(f.y,toY)*h-45*this.scale));
       const flight=clamp(Math.sqrt(8*height/(1100*this.scale)),.45,1.15),gather=.22,entry=.28,recover=.26;
       updateSpine(f,f.size*this.scale,w,h);
       f.jump={age:0,duration:gather+flight+entry+recover,gather,flight,entry,recover,fromX:f.x,fromY:f.y,toX,toY,
-        distance:Math.max(1,Math.hypot((toX-f.x)*w,(toY-f.y)*h)),height:height/h,angle,startAngle:f.angle,depth:f.depth,scale:this.scale,
+        distance,height:height/h,angle,depth:f.depth,scale:this.scale,
         incoming:Float32Array.from(f.spine),tailPhase:f.phase,launched:false,landed:false};
       return true;
     }

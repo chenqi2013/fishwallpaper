@@ -4,6 +4,30 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const core=require('../core.js');
 function pond(n=1){const random=core.randomSeed(12),fish=Array.from({length:n},(_,i)=>({...core.createSpeciesFish('koi',i,random),x:.35+i*.1,y:.65}));return new core.PondSimulation(fish,1200,700,random);}
+test('点击位置不改变鱼跃方向，所有朝向都沿原游动方向前进，落水后保持朝向',()=>{
+  for(const angle of [0,.7,Math.PI/2,2.4,Math.PI,-2,-Math.PI/2,-.6]){
+    const sim=pond(),f=sim.fish[0];f.x=.5;f.y=.6;f.angle=angle;
+    const x=f.x*1200,y=f.y*700,c=Math.cos(angle),s=Math.sin(angle);
+    assert.ok(sim.jumpAt(x-c*250,y-s*250),'在鱼身后点击也只触发向前鱼跃');
+    for(let frame=0;frame<160&&f.jump;frame++){
+      sim.step(1/60);
+      if(f.jump){const p=core.leapPose(f,1200,700);assert.equal(p.angle,angle);}
+      const dx=f.x*1200-x,dy=f.y*700-y;
+      assert.ok(Math.abs(dx*s-dy*c)<1e-6,'水平投影不偏离原航向');
+      assert.ok(dx*c+dy*s>=-1e-6,'只向前移动');
+    }
+    assert.equal(f.jump,null);assert.equal(f.angle,angle);
+  }
+});
+test('贴近边缘时只缩短前进距离，不朝侧面拐弯或把鱼拉回边界',()=>{
+  const sim=pond(),f=sim.fish[0];f.x=.92;f.y=.78;f.angle=.7;
+  const x=f.x*1200,y=f.y*700;assert.ok(sim.jumpAt(100,100));
+  const dx=(f.jump.toX-f.x)*1200,dy=(f.jump.toY-f.y)*700;
+  assert.ok(Math.abs(dx*Math.sin(f.angle)-dy*Math.cos(f.angle))<1e-6);
+  assert.ok(Math.hypot(dx,dy)<core.BODY.length*f.size*1.35);
+  const edge=pond(),out=edge.fish[0];out.x=.99;out.angle=0;
+  assert.equal(edge.jumpAt(100,100),false);assert.equal(out.x,.99);assert.equal(out.jump,undefined);
+});
 test('鱼跃选择附近的鱼，弧线离水、单次落水，随后恢复游动且不增加投喂',()=>{
   const sim=pond(2),fish=sim.fish[1],id=fish.id;
   assert.ok(sim.jumpAt(fish.x*1200,fish.y*700));assert.ok(fish.jump);assert.equal(sim.fish[0].jump,undefined);
