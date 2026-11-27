@@ -5,8 +5,25 @@ const vm=require('node:vm');
 const core=require('../core.js');
 const {SPECIES,MAX_FISH,speciesInfo,createSpeciesFish,createFish,configureSchool,randomSeed,sanitizeSave,PondSimulation,fishPose}=core;
 const plans=(counts={},sizes={})=>SPECIES.map(s=>({species:s.id,count:counts[s.id]||0,size:sizes[s.id]||s.size}));
-test('保留锦鲤并提供二十种不同观赏鱼，批量创建的身份唯一',()=>{
-  assert.equal(SPECIES.length,21);assert.equal(new Set(SPECIES.map(s=>s.id)).size,21);
+test('新增20种拥有独立轮廓，透明玻璃猫与实色鳞片鱼可区分，均支持顺航向鱼跃',()=>{
+  const added=SPECIES.slice(21);assert.equal(added.length,20);
+  const ctx={window:{PondCore:core},ImageData:class{constructor(w,h){this.width=w;this.height=h;this.data=new Uint8ClampedArray(w*h*4);}}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../art.js'),'utf8'),ctx);const art=ctx.window.PondArt;
+  const outlines=new Set();
+  for(const info of added){
+    outlines.add(JSON.stringify(Array.from({length:84},(_,i)=>Math.round(art.halfWidth(34-i,1,info.id)*100))));
+    const f=createSpeciesFish(info.id,0,randomSeed(9));f.angle=.5;f.x=f.y=.5;
+    const sim=new PondSimulation([f],1200,700,randomSeed(9));assert.ok(sim.jumpAt(100,100));
+    for(let n=0;n<150;n++){sim.step(1/60);if(f.jump)assert.equal(core.leapPose(f,1200,700).angle,.5);}
+    assert.equal(f.jump,null);assert.equal(f.species,info.id);
+  }
+  assert.equal(outlines.size,20);
+  const glass=art.fishLayers(0,42,3,'glasscat').albedo.data;
+  const partial=Array.from(glass).filter((a,i)=>i%4===3&&a>20&&a<100).length;
+  assert.ok(partial>300,'玻璃猫要有可见的半透明鱼体');
+});
+test('保留锦鲤并提供四十种不同观赏鱼，批量创建的身份唯一',()=>{
+  assert.equal(SPECIES.length,41);assert.equal(new Set(SPECIES.map(s=>s.id)).size,41);
   const fish=Array.from({length:60},(_,i)=>createSpeciesFish(SPECIES[i%SPECIES.length].id,i%3,()=>.5));
   assert.equal(new Set(fish.map(f=>f.id)).size,60);
   for(const f of fish){assert.equal(core.fishPalette(f).name,f.species==='koi'?core.PALETTES[f.palette].name:speciesInfo(f.species).name);}
@@ -61,7 +78,7 @@ test('所有品种、大小、名称和记录往返存档；旧锦鲤及未知�
   assert.equal(sanitizeSave({fish:[{name:'旧鱼'},{name:'未知鱼',species:'bad'}]}).fish[0].species,'koi');
   assert.equal(sanitizeSave({fish:[{name:'未知鱼',species:'bad'}]}).fish[0].species,'koi');
 });
-test('21种鱼同时游动、追食、受惊及实时缩放时保持稳定',()=>{
+test('41种鱼同时游动、追食、受惊及实时缩放时保持稳定',()=>{
   const random=randomSeed(47),fish=SPECIES.flatMap(s=>Array.from({length:3},(_,i)=>createSpeciesFish(s.id,i,random)));
   const sim=new PondSimulation(fish,1200,700,random);
   for(let i=0;i<1800;i++){
@@ -80,18 +97,18 @@ test('新增鱼具有独立轮廓、身体配色与尾鳍贴图，均在图集�
   for(const s of SPECIES.slice(1)){
     const layers=art.fishLayers(0,42,3,s.id);assert.equal(layers.kind,s.id);let body=0,tail=0;
     for(let i=3;i<layers.albedo.data.length;i+=4){if(layers.albedo.data[i]>100)body++;if(layers.fin.data[i]>60)tail++;}
-    assert.ok(body>300&&tail>150,`${s.name}身尾应可见`);
+    assert.ok(body>(s.id==='glasscat'?60:300)&&tail>150,`${s.name}身尾应可见`);
     const widths=Array.from({length:94},(_,i)=>art.halfWidth(34-i,1,s.id));assert.ok(widths.every(Number.isFinite));assert.ok(Math.max(...widths)<=core.BODY.half);
     signatures.add(require('node:crypto').createHash('sha256').update(layers.albedo.data).update(layers.fin.data).digest('hex'));
   }
-  assert.equal(signatures.size,20);
+  assert.equal(signatures.size,40);
 });
-test('新池塘每个品种默认三条，多个宿主首次创建得到相同身份与外观',()=>{
+test('新池塘所有品种默认一条，多个宿主首次创建得到相同身份与外观',()=>{
   const first=core.createDefaultSchool(),second=core.createDefaultSchool();
-  assert.equal(first.length,63);assert.deepEqual(first,second);
-  for(const s of SPECIES)assert.equal(first.filter(f=>f.species===s.id).length,3);
+  assert.equal(first.length,41);assert.deepEqual(first,second);
+  for(const s of SPECIES){assert.equal(s.defaultCount,1);assert.equal(first.filter(f=>f.species===s.id).length,1);}
   const saved=sanitizeSave(JSON.parse(JSON.stringify({fish:first})));
-  assert.equal(saved.fish.length,63);assert.equal(configureSchool(saved.fish,plans(Object.fromEntries(SPECIES.map(s=>[s.id,3])))).fish.length,63);
+  assert.equal(saved.fish.length,41);assert.equal(configureSchool(saved.fish,plans(Object.fromEntries(SPECIES.map(s=>[s.id,s.defaultCount]))  )).fish.length,41);
 });
 test('扩容至90条后全部品种和最后一条鱼都能往返存档，渲染槽位覆盖常驻鱼',()=>{
   const fish=Array.from({length:MAX_FISH+4},(_,i)=>createSpeciesFish(SPECIES[i%SPECIES.length].id,i));
@@ -100,7 +117,7 @@ test('扩容至90条后全部品种和最后一条鱼都能往返存档，渲染
   const context={window:{PondCore:core}};vm.runInNewContext(fs.readFileSync(require.resolve('../gl.js'),'utf8'),context);
   assert.ok(context.window.PondGL.MAX_FISH>=MAX_FISH+core.createSilverCarpShoal().length);
 });
-test('Apple小组件识别所有21种鱼和60套背景，不把新增品种回退成锦鲤',()=>{
+test('Apple小组件识别所有41种鱼和60套背景，不把新增品种回退成锦鲤',()=>{
   const swift=fs.readFileSync(require.resolve('../native/apple/Shared/PondWidgetStore.swift'),'utf8');
   const list=key=>JSON.parse(swift.match(new RegExp('let '+key+' = (\\[[^\\n]+\\])'))[1]);
   assert.deepEqual(list('kinds'),SPECIES.map(s=>s.id));
@@ -109,7 +126,7 @@ test('Apple小组件识别所有21种鱼和60套背景，不把新增品种回�
 });
 test('颜色可按品种应用、恢复原色并往返存档，不改动未触碰的品种颜色',()=>{
   const fish=core.createDefaultSchool();fish[0].color='#112233';
-  const p=plans(Object.fromEntries(SPECIES.map(s=>[s.id,3])));const gold=p.find(p=>p.species==='goldfish');gold.color='#457BDD';gold.recolor=true;
+  const p=plans(Object.fromEntries(SPECIES.map(s=>[s.id,s.defaultCount])));const gold=p.find(p=>p.species==='goldfish');gold.color='#457BDD';gold.recolor=true;
   const result=configureSchool(fish,p).fish;assert.equal(result[0].color,'#112233');
   assert.ok(result.filter(f=>f.species==='goldfish').every(f=>f.color==='#457bdd'));
   const saved=sanitizeSave(JSON.parse(JSON.stringify({fish:result})));assert.deepEqual(saved.fish.map(f=>f.color),result.map(f=>f.color));

@@ -32,8 +32,28 @@
     {id:'rainbow',name:'彩虹鱼',note:'蓝金双色 · 银亮流线',size:.68,width:8.5,length:63,peak:.4,tail:'fork',finScale:.85,cruise:1.35,beat:1.4,school:true,base:'#408daa',spot:'#eda139',fin:'#e7b75f'},
     {id:'bluetang',name:'蓝吊鱼',note:'宝蓝鱼身 · 墨纹黄尾',size:.8,width:9.8,length:52,peak:.43,tail:'fork',finScale:1.05,cruise:1.1,beat:1.2,base:'#2865d4',spot:'#172f56',fin:'#f6cb39'},
     {id:'yellowtang',name:'黄吊鱼',note:'柠檬黄身 · 尖吻月尾',size:.75,width:8.8,length:49,peak:.5,tail:'lyre',finScale:1.15,cruise:1.05,beat:1.1,base:'#efd52c',spot:'#fff29b',fin:'#e9c928'},
-    {id:'royalgramma',name:'皇家草莓鱼',note:'紫罗兰头 · 金黄尾身',size:.58,width:6.9,length:60,peak:.38,tail:'round',finScale:.8,cruise:.85,beat:1.05,base:'#874cc3',spot:'#f1c039',fin:'#e9b936'}
-  ].map(s=>Object.freeze(s));
+    {id:'royalgramma',name:'皇家草莓鱼',note:'紫罗兰头 · 金黄尾身',size:.58,width:6.9,length:60,peak:.38,tail:'round',finScale:.8,cruise:.85,beat:1.05,base:'#874cc3',spot:'#f1c039',fin:'#e9b936'},
+    {"id":"cardinal","name":"宝莲灯","note":"贯体红腹 · 电蓝光带","size":0.48,"width":5.5,"length":67,"peak":0.36,"tail":"fork","finScale":0.55,"cruise":1.3,"beat":1.5,"base":"#586c77","spot":"#1cd6e8","fin":"#cbd4cb","school":true,"defaultCount":1,"realistic":true},
+    {"id":"rummynose","name":"红鼻剪刀","note":"红色头罩 · 黑白剪尾","size":0.49,"width":5.6,"length":68,"peak":0.35,"tail":"fork","finScale":0.55,"cruise":1.3,"beat":1.5,"base":"#b8c8be","spot":"#c73632","fin":"#ebefdf","school":true,"defaultCount":1,"realistic":true},
+    {"id":"blackskirt","name":"黑裙鱼","note":"银灰深身 · 墨色裙鳍","size":0.62,"width":9.5,"length":49,"peak":0.46,"tail":"fork","finScale":0.95,"cruise":1,"beat":1.2,"base":"#abb8b5","spot":"#263537","fin":"#566567","school":true,"defaultCount":1,"realistic":true},
+    {"id":"ember","name":"火焰灯","note":"琥珀透体 · 橙红虹膜","size":0.45,"width":5.6,"length":59,"peak":0.4,"tail":"fork","finScale":0.5,"cruise":1.2,"beat":1.45,"base":"#e98633","spot":"#ffc76c","fin":"#e8a05c","school":true,"defaultCount":1,"realistic":true},
+    {"id":"whitecloud","name":"白云金丝","note":"银金侧线 · 红缘鳍尾","size":0.48,"width":5.4,"length":69,"peak":0.34,"tail":"fork","finScale":0.6,"cruise":1.35,"beat":1.5,"base":"#72877e","spot":"#e5dcad","fin":"#c84438","school":true,"defaultCount":1,"realistic":true},
+    {"id":"cherrybarb","name":"樱桃灯","note":"樱桃红身 · 深色侧线","size":0.52,"width":6.5,"length":61,"peak":0.38,"tail":"fork","finScale":0.65,"cruise":1.15,"beat":1.3,"base":"#bd3a36","spot":"#661e2c","fin":"#cf6050","school":true,"defaultCount":1,"realistic":true},
+    {"id":"denison","name":"一眉道人","note":"红眉黑线 · 黄黑尾斑","size":0.76,"width":6.3,"length":77,"peak":0.34,"tail":"fork","finScale":0.8,"cruise":1.4,"beat":1.5,"base":"#bdc5ae","spot":"#ce3531","fin":"#dfcf65","school":true,"defaultCount":1,"realistic":true},
+    {"id":"dwarfgourami","name":"丽丽鱼","note":"红蓝交错 · 丝状腹鳍","size":0.7,"width":9.2,"length":52,"peak":0.44,"tail":"round","finScale":1.2,"cruise":0.7,"beat":0.9,"base":"#d1593b","spot":"#40b8d0","fin":"#b79e83","school":false,"defaultCount":1,"realistic":true},
+    {"id":"honeygourami","name":"蜜蜂丽丽","note":"蜜金鱼身 · 墨色喉腹","size":0.57,"width":8.2,"length":53,"peak":0.42,"tail":"round","finScale":1.05,"cruise":0.7,"beat":0.9,"base":"#dfb149","spot":"#384841","fin":"#e0b964","school":false,"defaultCount":1,"realistic":true},
+    {"id":"oscar","name":"地图鱼","note":"绒黑鳞底 · 橙红地图纹","size":1.05,"width":11.5,"length":57,"peak":0.42,"tail":"round","finScale":1.2,"cruise":0.65,"beat":0.9,"base":"#303b37","spot":"#d76a35","fin":"#555b48","school":false,"defaultCount":1,"realistic":true},
+    {"id":"arowana","name":"银龙鱼","note":"大鳞银甲 · 上翘双须","size":1.15,"width":6.7,"length":81,"peak":0.24,"tail":"round","finScale":1.15,"cruise":0.75,"beat":0.85,"base":"#aebfb7","spot":"#e2dfc1","fin":"#acb8aa","school":false,"defaultCount":1,"realistic":true},
+    {"id":"bristlenose","name":"胡子异型","note":"骨甲斑点 · 吸盘触须","size":0.7,"width":11.4,"length":62,"peak":0.23,"tail":"fork","finScale":1.3,"cruise":0.55,"beat":0.9,"base":"#575343","spot":"#c4b88b","fin":"#8f8a6b","school":false,"defaultCount":1,"realistic":true},
+    {"id":"clownloach","name":"三间鼠","note":"橙黄圆背 · 三道黑带","size":0.7,"width":8.1,"length":64,"peak":0.34,"tail":"fork","finScale":1.05,"cruise":0.95,"beat":1.3,"base":"#e9a342","spot":"#263b3d","fin":"#cf5633","school":true,"defaultCount":1,"realistic":true},
+    {"id":"glasscat","name":"玻璃猫","note":"半透明鱼体 · 银骨长须","size":0.7,"width":5.6,"length":74,"peak":0.24,"tail":"fork","finScale":0.65,"cruise":0.85,"beat":1.1,"base":"#bacdc6","spot":"#edf3dc","fin":"#c3d7cc","school":true,"defaultCount":1,"realistic":true},
+    {"id":"emperor","name":"皇帝神仙","note":"蓝黄细纹 · 墨色眼罩","size":0.92,"width":10.3,"length":53,"peak":0.45,"tail":"round","finScale":1.15,"cruise":0.85,"beat":1,"base":"#2754a4","spot":"#e9cc44","fin":"#e8c94c","school":false,"defaultCount":1,"realistic":true},
+    {"id":"copperband","name":"铜带蝶","note":"细长尖吻 · 铜橙竖带","size":0.82,"width":8.7,"length":50,"peak":0.55,"tail":"round","finScale":1.15,"cruise":0.8,"beat":1,"base":"#dedfd0","spot":"#d69b45","fin":"#d6c78b","school":false,"defaultCount":1,"realistic":true},
+    {"id":"banggai","name":"泗水玫瑰","note":"银身黑带 · 星点长鳍","size":0.68,"width":8.4,"length":50,"peak":0.4,"tail":"lyre","finScale":1.45,"cruise":0.7,"beat":0.85,"base":"#cacfc0","spot":"#233437","fin":"#c6c9b4","school":true,"defaultCount":1,"realistic":true},
+    {"id":"mandarin","name":"青蛙鱼","note":"蓝橙迷宫纹 · 扇形胸鳍","size":0.66,"width":8.5,"length":57,"peak":0.3,"tail":"round","finScale":1.6,"cruise":0.55,"beat":0.9,"base":"#21879b","spot":"#de8935","fin":"#3e9c9f","school":false,"defaultCount":1,"realistic":true},
+    {"id":"chromis","name":"蓝绿雀鲷","note":"青蓝珠光 · 细鳞燕尾","size":0.58,"width":7.4,"length":58,"peak":0.42,"tail":"fork","finScale":0.8,"cruise":1.2,"beat":1.4,"base":"#6bb8b0","spot":"#85d4da","fin":"#90bfc2","school":true,"defaultCount":1,"realistic":true},
+    {"id":"firefish","name":"雷达鱼","note":"珍珠白头 · 朱红尾身","size":0.6,"width":5.9,"length":68,"peak":0.35,"tail":"lyre","finScale":0.8,"cruise":0.9,"beat":1.2,"base":"#eee5ce","spot":"#c94a42","fin":"#c9564b","school":false,"defaultCount":1,"realistic":true}
+  ].map(s=>Object.freeze({...s,defaultCount:1}));
   const MAX_FISH = 90;
   const speciesByID=new Map(SPECIES.map(s=>[s.id,s]));
   const speciesInfo = id => speciesByID.get(id) || SPECIES[0];
@@ -62,7 +82,7 @@
       name:info.id==='koi'?f.name:`${info.name}${index+1}`,size:info.size,marks:[]};
   }
   function createDefaultSchool(){
-    return SPECIES.flatMap((info,j)=>Array.from({length:3},(_,i)=>({
+    return SPECIES.flatMap((info,j)=>Array.from({length:info.defaultCount},(_,i)=>({
       ...createSpeciesFish(info.id,i,randomSeed(j*101+i*7+3)),id:`${info.id}-${i+1}`
     })));
   }

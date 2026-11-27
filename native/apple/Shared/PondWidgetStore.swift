@@ -92,7 +92,7 @@ struct PondWidgetStore {
         let raw = object(state.webSave), day = dayKey(date)
         let rows = raw["fish"] as? [[String: Any]] ?? []
         let fish = rows.prefix(90).enumerated().map { index, row in
-            let kinds = ["koi", "goldfish", "guppy", "betta", "neon", "zebra", "angel", "discus", "molly", "platy", "clownfish", "swordtail", "tigerbarb", "harlequin", "corydoras", "pearlgourami", "ram", "rainbow", "bluetang", "yellowtang", "royalgramma"]
+            let kinds = ["koi", "goldfish", "guppy", "betta", "neon", "zebra", "angel", "discus", "molly", "platy", "clownfish", "swordtail", "tigerbarb", "harlequin", "corydoras", "pearlgourami", "ram", "rainbow", "bluetang", "yellowtang", "royalgramma", "cardinal", "rummynose", "blackskirt", "ember", "whitecloud", "cherrybarb", "denison", "dwarfgourami", "honeygourami", "oscar", "arowana", "bristlenose", "clownloach", "glasscat", "emperor", "copperband", "banggai", "mandarin", "chromis", "firefish"]
             let value = row["species"] as? String ?? "koi"
             let species = kinds.contains(value) ? value : "koi"
             let candidate = row["color"] as? String

@@ -209,7 +209,7 @@ private struct WidgetAquariumSprite: View {
     let motionStep: Int
     let animates: Bool
     private var broadTail: Bool { ["guppy", "betta", "goldfish"].contains(species) }
-    private var width: Double { ["goldfish", "discus", "tigerbarb", "corydoras", "ram"].contains(species) ? 6 : ["neon", "zebra", "guppy", "harlequin"].contains(species) ? 2.6 : 4.1 }
+    private var width: Double { ["goldfish", "discus", "tigerbarb", "corydoras", "ram", "oscar", "bristlenose", "blackskirt", "emperor"].contains(species) ? 6 : ["neon", "zebra", "guppy", "harlequin", "cardinal", "rummynose", "whitecloud", "ember", "glasscat", "denison", "arowana", "firefish"].contains(species) ? 2.6 : 4.1 }
     private var color: Color {
         if let custom = widgetFishColor(colorHex) { return custom }
         switch species {
@@ -226,6 +226,26 @@ private struct WidgetAquariumSprite: View {
         case "bluetang": return .init(red: 0.16, green: 0.4, blue: 0.83)
         case "yellowtang": return .init(red: 0.94, green: 0.84, blue: 0.17)
         case "royalgramma": return .init(red: 0.53, green: 0.3, blue: 0.76)
+        case "cardinal": return .init(red: 0.3451, green: 0.4235, blue: 0.4667)
+        case "rummynose": return .init(red: 0.7216, green: 0.7843, blue: 0.7451)
+        case "blackskirt": return .init(red: 0.6706, green: 0.7216, blue: 0.7098)
+        case "ember": return .init(red: 0.9137, green: 0.5255, blue: 0.2)
+        case "whitecloud": return .init(red: 0.4471, green: 0.5294, blue: 0.4941)
+        case "cherrybarb": return .init(red: 0.7412, green: 0.2275, blue: 0.2118)
+        case "denison": return .init(red: 0.7412, green: 0.7725, blue: 0.6824)
+        case "dwarfgourami": return .init(red: 0.8196, green: 0.349, blue: 0.2314)
+        case "honeygourami": return .init(red: 0.8745, green: 0.6941, blue: 0.2863)
+        case "oscar": return .init(red: 0.1882, green: 0.2314, blue: 0.2157)
+        case "arowana": return .init(red: 0.6824, green: 0.749, blue: 0.7176)
+        case "bristlenose": return .init(red: 0.3412, green: 0.3255, blue: 0.2627)
+        case "clownloach": return .init(red: 0.9137, green: 0.6392, blue: 0.2588)
+        case "glasscat": return .init(red: 0.7294, green: 0.8039, blue: 0.7765)
+        case "emperor": return .init(red: 0.1529, green: 0.3294, blue: 0.6431)
+        case "copperband": return .init(red: 0.8706, green: 0.8745, blue: 0.8157)
+        case "banggai": return .init(red: 0.7922, green: 0.8118, blue: 0.7529)
+        case "mandarin": return .init(red: 0.1294, green: 0.5294, blue: 0.6078)
+        case "chromis": return .init(red: 0.4196, green: 0.7216, blue: 0.6902)
+        case "firefish": return .init(red: 0.9333, green: 0.898, blue: 0.8078)
         default: return .init(red: 0.93, green: 0.48, blue: 0.12)
         }
     }
@@ -254,40 +274,46 @@ private struct WidgetAquariumSprite: View {
             Canvas { context, _ in
                 context.fill(fishBody, with: .color(color))
                 var detail = context; detail.clip(to: fishBody)
-                if ["clownfish", "angel"].contains(species) {
+                if ["clownfish", "angel", "copperband", "banggai", "blackskirt", "clownloach"].contains(species) {
                     for x in [21.0, 29.0, 36.0] {
                         detail.fill(Path(CGRect(x: x - 2.5, y: 5, width: 5, height: 22)), with: .color(.black.opacity(0.8)))
                         if species == "clownfish" { detail.fill(Path(CGRect(x: x - 1.6, y: 5, width: 3.2, height: 22)), with: .color(.white)) }
                     }
                 }
-                if ["neon", "zebra", "discus"].contains(species) {
+                if ["neon", "zebra", "discus", "cardinal", "whitecloud", "denison", "emperor", "dwarfgourami"].contains(species) {
                     for y in [-1.6, 0, 1.6] {
                         var stripe = Path(); stripe.move(to: CGPoint(x: 18, y: 16 + y)); stripe.addLine(to: CGPoint(x: 38, y: 16 + y))
                         detail.stroke(stripe, with: .color(species == "zebra" ? .blue.opacity(0.7) : .cyan), lineWidth: 0.8)
                     }
-                    if species == "neon" { detail.fill(Path(CGRect(x: 17, y: 17, width: 10, height: 4)), with: .color(.red)) }
+                    if ["neon", "cardinal"].contains(species) { detail.fill(Path(CGRect(x: 17, y: 17, width: 10, height: 4)), with: .color(.red)) }
                 }
                 if ["tigerbarb", "corydoras"].contains(species) {
                     for x in (species == "tigerbarb" ? [20.0, 25, 30, 36] : [20.0, 36]) {
                         detail.fill(Path(CGRect(x: x - 1.1, y: 6, width: 2.2, height: 20)), with: .color(.black.opacity(0.85)))
                     }
                 }
+                if species == "rummynose" { detail.fill(Path(ellipseIn: CGRect(x: 32, y: 10, width: 8, height: 12)), with: .color(.red)) }
                 if species == "harlequin" {
                     var wedge = Path(); wedge.move(to: CGPoint(x: 18, y: 16)); wedge.addLine(to: CGPoint(x: 29, y: 12)); wedge.addLine(to: CGPoint(x: 29, y: 20)); wedge.closeSubpath()
                     detail.fill(wedge, with: .color(.init(white: 0.12)))
                 }
-                if ["rainbow", "royalgramma"].contains(species) {
+                if ["rainbow", "royalgramma", "firefish"].contains(species) {
                     detail.fill(Path(CGRect(x: 16, y: 5, width: 12, height: 22)), with: .color((colorHex == nil ? Color.yellow : color).opacity(0.85)))
                 }
                 if species == "bluetang" {
                     detail.stroke(Path(ellipseIn: CGRect(x: 22, y: 12.5, width: 12, height: 7)), with: .color(.init(white: 0.12)), lineWidth: 1.6)
                 }
-                if species == "pearlgourami" {
+                if ["pearlgourami", "bristlenose", "banggai"].contains(species) {
                     detail.fill(Path(CGRect(x: 18, y: 15.5, width: 22, height: 1)), with: .color(.black.opacity(0.8)))
                     for i in 0..<15 {
                         detail.fill(Path(ellipseIn: CGRect(x: 20 + Double(i % 5) * 3.4, y: 12 + Double(i / 5) * 3.5, width: 0.9, height: 0.9)), with: .color(.white.opacity(0.85)))
                     }
                 }
+                if species == "mandarin" {
+                    for i in 0..<6 { var curve=Path();curve.move(to:CGPoint(x:19+Double(i)*3,y:11));curve.addQuadCurve(to:CGPoint(x:21+Double(i)*3,y:21),control:CGPoint(x:27+Double(i)*2,y:16));detail.stroke(curve,with:.color(.orange),lineWidth:1.3) }
+                }
+                if species == "oscar" { detail.stroke(Path(ellipseIn:CGRect(x:23,y:12,width:7,height:8)),with:.color(.orange),lineWidth:1.6) }
+                if species == "glasscat" { detail.fill(Path(CGRect(x:17,y:15.7,width:22,height:0.6)),with:.color(.white)) }
                 if species == "ram" {
                     detail.fill(Path(ellipseIn: CGRect(x: 27, y: 12.5, width: 4, height: 7)), with: .color(.black.opacity(0.85)))
                     for i in 0..<6 {
