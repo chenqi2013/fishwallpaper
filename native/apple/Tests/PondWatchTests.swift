@@ -12,7 +12,11 @@ struct PondWatchTests {
         let limits = PondInteractionSettings(webSave: #"{"settings":{"speed":99,"background":"invalid"}}"#)!
         expect(limits.speed == 2 && limits.background == "coral" && limits.feedOn, "Validate incoming preferences")
         expect(PondInteractionSettings(webSave: "invalid") == nil && PondInteractionSettings(webSave: "{}") == nil, "Reject malformed phone saves")
-        expect(PondInteractionSettings.backgrounds.count == 20, "All selected backgrounds supported")
+        expect(PondInteractionSettings.backgrounds.count == 60, "All selected backgrounds supported")
+        for id in PondInteractionSettings.backgrounds {
+            let selected = PondInteractionSettings(webSave: "{\"settings\":{\"background\":\"\(id)\"}}")!
+            expect(selected.background == id && selected.isValid, "Every series background survives phone-to-watch parsing")
+        }
 
         let suite = "aqualume-watch-tests-\(UUID().uuidString)", defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }

@@ -1,0 +1,246 @@
+{
+  "tool": "Codex built-in image_gen",
+  "date": "2026-11-27",
+  "images": [
+    {
+      "id": "bamboo",
+      "name": "竹影幽池",
+      "note": "竹影青石 · 翠水清幽",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: bamboo leaves casting soft shadows onto pale jade pond water, mossy rounded stones at edges. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "iris",
+      "name": "鸢尾花池",
+      "note": "鸢尾临水 · 紫韵清波",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: purple iris flowers and slender reeds at pond margins, pale green clear water and fine sand. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "waterlily",
+      "name": "睡莲静湾",
+      "note": "白莲浮叶 · 静水微澜",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: ivory waterlilies and small round floating lily leaves at edges, clear muted turquoise pond. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "willow",
+      "name": "柳岸春池",
+      "note": "柳丝拂水 · 春日澄波",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: delicate willow branches near the edges above fresh green clear pond, smooth natural stones. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "maplepond",
+      "name": "青枫石潭",
+      "note": "青枫映水 · 山石清潭",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: Japanese green maple leaves along border, blue gray flat stones, clear emerald pool. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "pebblepond",
+      "name": "五彩石池",
+      "note": "彩石铺底 · 清水见石",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: pastel multicolored rounded river pebbles at edges, fine beige gravel center, shallow clear garden pond. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "fernpond",
+      "name": "蕨影苔池",
+      "note": "蕨叶青苔 · 林间浅池",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: delicate fern fronds and rich moss on rocks around woodland pool, pale green clear water. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "lotusbud",
+      "name": "粉荷初绽",
+      "note": "新荷粉蕊 · 夏日清池",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: small pink lotus buds and young lotus pads at edges of refined Chinese garden pond. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "goldenpond",
+      "name": "金叶暖池",
+      "note": "金叶暖石 · 秋水柔光",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: golden ginkgo leaves scattered along edges, honey colored stones, clear warm jade water. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "moonpond",
+      "name": "月色澄池",
+      "note": "蓝月银砂 · 夜池静谧",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: moonlit garden pond, silvery blue clear water, dark blue rocks and sparse white waterflowers at margins, subdued enough for bright fish. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "springpond",
+      "name": "泉眼清池",
+      "note": "细砂泉石 · 澄碧见底",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: natural shallow spring pool, pale sand, round spring stones and small clusters of watercress around edges. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "reedpond",
+      "name": "芦苇浅塘",
+      "note": "细苇轻摇 · 碧水浅塘",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: delicate reed stems and small sedges at edges, clear green water, fine silt and pale riverbed sand. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "plumpond",
+      "name": "梅影寒池",
+      "note": "白梅映水 · 冬日清波",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: white plum blossoms on small branches at edges, smooth gray river rocks, cool clear pale turquoise garden pond, no snow. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "copperpond",
+      "name": "红岩暖潭",
+      "note": "赭岩细砂 · 暖色山潭",
+      "category": "pond",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: copper red smooth sandstone around a natural pool, warm beige sand, clear light jade water. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "anemone",
+      "name": "海葵花园",
+      "note": "柔彩海葵 · 浅海花境",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: small pastel pink and peach anemone colonies on rocks at margins, turquoise seawater, open fine white sand center. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "seagrass",
+      "name": "海草原野",
+      "note": "海草成丛 · 碧海细砂",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: ribbons of eelgrass meadows at borders of shallow sea floor, clear teal water and pale sand center. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "bluecoral",
+      "name": "蓝珊瑚湾",
+      "note": "蓝枝珊瑚 · 银砂浅湾",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: powder blue branching corals around margins, creamy sand, bright crystal cyan seawater. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "pinkreef",
+      "name": "玫瑰珊瑚礁",
+      "note": "玫瑰软珊瑚 · 柔粉海境",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: rose pink soft coral gardens around perimeter, pale warm sand center, clear marine water. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "seacave",
+      "name": "海蚀岩洞",
+      "note": "岩洞蓝光 · 幽蓝秘境",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: underwater sea cave perimeter of sculpted limestone, luminous azure central sandy floor. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "atoll",
+      "name": "环礁白沙",
+      "note": "白沙环礁 · 青碧海水",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: tropical atoll floor, pale crushed coral sand, low coral rubble and turquoise sea, spacious center. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "lavareef",
+      "name": "熔岩海床",
+      "note": "黑岩蓝海 · 火山礁床",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: black volcanic rock reef at edges, deep cyan water, dark gray fine sand center with subtle light. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "sponge",
+      "name": "海绵秘园",
+      "note": "金色海绵 · 斑斓海床",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: small yellow tube sponges at edges, purple encrusting corals, fine light marine sand. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "fanreef",
+      "name": "海扇幽谷",
+      "note": "紫扇轻展 · 深海幽谷",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: purple sea fan corals along edge of blue marine valley, blue gray fine sediment center. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "ambersea",
+      "name": "琥珀浅海",
+      "note": "金砂碧浪 · 暖阳浅海",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: golden fine sand with soft flowing dune patterns, small ochre stones and sparse seaweed at edges, aqua clear water. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "arcticsea",
+      "name": "冰蓝海域",
+      "note": "冰蓝清水 · 冷色岩床",
+      "category": "ocean",
+      "fullTank": false,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: pristine polar sea floor, pale icy blue clear water, smooth silver stones and low dark seaweed around perimeter. Camera perfectly vertically overhead, orthographic top-down view, edge-to-edge water and submerged floor; no horizon, no side or front view, no tank frame. Decorations concentrated at outer margins, central 65 percent uncluttered for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "paludarium",
+      "name": "雨林瀑景缸",
+      "note": "正面全景 · 蕨林湿景",
+      "category": "aquarium",
+      "fullTank": true,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: lush fern and moss rainforest aquarium, small rocky waterfall at back corner, natural driftwood, clear open central water. Camera straight in front of a complete rectangular glass aquarium; show entire tank, top rim and waterline, both side glass walls, bottom substrate; tank fills almost whole frame, subtle dark neutral room outside. Central 60 percent is clear water for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "pagodatank",
+      "name": "禅塔庭院缸",
+      "note": "正面全景 · 禅意庭院",
+      "category": "aquarium",
+      "fullTank": true,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: refined miniature Japanese garden aquarium, small stone pagoda at side, curved pale sand path, moss and smooth rocks. Camera straight in front of a complete rectangular glass aquarium; show entire tank, top rim and waterline, both side glass walls, bottom substrate; tank fills almost whole frame, subtle dark neutral room outside. Central 60 percent is clear water for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "redplanttank",
+      "name": "红草花境缸",
+      "note": "正面全景 · 红草花境",
+      "category": "aquarium",
+      "fullTank": true,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: red rotala and orange ludwigia aquascape planted densely at back and sides, fine light sand central swimming area. Camera straight in front of a complete rectangular glass aquarium; show entire tank, top rim and waterline, both side glass walls, bottom substrate; tank fills almost whole frame, subtle dark neutral room outside. Central 60 percent is clear water for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "rivertank",
+      "name": "溪流卵石缸",
+      "note": "正面全景 · 溪流石景",
+      "category": "aquarium",
+      "fullTank": true,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: natural river biotope aquarium with rounded gray and amber pebbles, fine gravel floor, sparse green ribbon plants. Camera straight in front of a complete rectangular glass aquarium; show entire tank, top rim and waterline, both side glass walls, bottom substrate; tank fills almost whole frame, subtle dark neutral room outside. Central 60 percent is clear water for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    },
+    {
+      "id": "terracetank",
+      "name": "梯田山水缸",
+      "note": "正面全景 · 层叠山水",
+      "category": "aquarium",
+      "fullTank": true,
+      "prompt": "Use case: photorealistic-natural. Asset type: finished landscape 16:9 background for an interactive aquarium app. Scene: layered miniature terraced green mountain aquascape, slate ledges with moss, pale sandy winding valley, open central water. Camera straight in front of a complete rectangular glass aquarium; show entire tank, top rim and waterline, both side glass walls, bottom substrate; tank fills almost whole frame, subtle dark neutral room outside. Central 60 percent is clear water for animated fish. Refined realistic detailed natural game art, soft calm lighting, restrained colors, minimal baked caustics as app adds moving water effects. NO fish, animals, people, letters, text, labels, watermarks or UI. One finished image, landscape 16:9, 1792x1024."
+    }
+  ]
+}

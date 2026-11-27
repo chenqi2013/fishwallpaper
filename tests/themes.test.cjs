@@ -6,8 +6,33 @@ const vm=require('node:vm');
 const themes=require('../themes.js');
 const core=require('../core.js');
 const root=path.join(__dirname,'..');
-test('20 套背景有独立素材与缩略图，未知或无背景配置时默认珊瑚浅海',()=>{
-  assert.equal(themes.THEMES.length,20);assert.equal(new Set(themes.THEMES.map(t=>t.id)).size,20);
+test('三个水景系列各有20种背景，已有背景ID保持可用',()=>{
+  assert.deepEqual(themes.CATEGORIES.map(c=>c.name),['池塘','海底','鱼缸']);
+  for(const category of themes.CATEGORIES){
+    assert.equal(themes.THEMES.filter(t=>t.category===category.id).length,20);
+  }
+  assert.ok(themes.THEMES.every(t=>themes.CATEGORIES.some(c=>c.id===t.category)));
+  assert.equal(themes.get('lotus').category,'pond');
+  assert.equal(themes.get('coral').category,'ocean');
+  assert.equal(themes.get('glassgarden').category,'aquarium');
+  assert.ok(themes.THEMES.filter(t=>t.fullTank).every(t=>t.category==='aquarium'));
+  assert.ok(themes.THEMES.filter(t=>t.category==='aquarium').every(t=>t.fullTank),'鱼缸系列全部使用完整缸体显示，保留水线、缸壁与底沿');
+});
+test('背景选择器显示分组数量，按当前背景展开系列',()=>{
+  const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const fn=source.slice(source.indexOf('function renderBackgroundPicker()'),source.indexOf('function bindBackgroundPicker()'));
+  for(const id of ['lotus','coral','rocktank']){
+    const html=vm.runInNewContext(fn+';renderBackgroundPicker()',{PondThemes:themes,activeBackground:id,icon:()=>''});
+    assert.equal((html.match(/role="tab" /g)||[]).length,3);
+    assert.equal((html.match(/<small>20<\/small>/g)||[]).length,3);
+    assert.equal((html.match(/class="background-tile"/g)||[]).length,60);
+    assert.ok(html.includes(`aria-controls="background-panel-${themes.get(id).category}" aria-selected="true"`));
+    assert.equal((html.match(/aria-checked="true"/g)||[]).length,1);
+    assert.equal((html.match(/ hidden>/g)||[]).length,2);
+  }
+});
+test('60 套背景有独立素材与缩略图，未知或无背景配置时默认珊瑚浅海',()=>{
+  assert.equal(themes.THEMES.length,60);assert.equal(new Set(themes.THEMES.map(t=>t.id)).size,60);
   assert.equal(themes.get(undefined).id,'coral');assert.equal(themes.get('../invalid').id,'coral');
   assert.equal(themes.valid('../invalid'),false);
   for(const t of themes.THEMES){
@@ -57,7 +82,7 @@ test('新安装仅默认显示鱼，关闭乌龟、螃蟹、蝴蝶、蜻蜓与�
   const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const defaults=vm.runInNewContext(source.slice(source.indexOf('const defaults='),source.indexOf('if(saved)readSettings(saved.settings);'))+';({...settings})',{PondThemes:themes});
   assert.equal(defaults.turtles,false);assert.equal(defaults.crabs,false);assert.equal(defaults.butterflies,false);
-  assert.equal(defaults.silverCarp,true);
+  assert.equal(defaults.silverCarp,false);
   const pond=scene();let turtleUpdates=0,crabVisible=false,butterflyUpdates=0,dragonflyUpdates=0;
   pond.turtles.forEach(t=>t.update=()=>turtleUpdates++);
   pond.butterflies.forEach(b=>b.update=()=>butterflyUpdates++);

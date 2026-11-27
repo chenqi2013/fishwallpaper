@@ -28,3 +28,13 @@ test('竖屏手机能看到两侧的荷花丛（横屏裁切只剩中间一条�
   assert.equal(visible(fitBed(W, H, w, h, false)), 0);
   assert.ok(visible(fitBed(W, H, w, h)) >= 3);
 });
+
+// Full glass tanks must retain their rims and waterline on wide phones and tall watches.
+test("正面鱼缸在不同屏幕比例下保留完整四角且不会旋转",()=>{
+  for(const [w,h] of [[1206,554],[1672,941],[208,252]]){
+    const bed=fitBed(W,H,w,h,true,true);assert.equal(bed.turn,0);
+    for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){
+      const [x,y]=bedToScreen(bed,u,v,w,h);assert.equal(x,u*w);assert.equal(y,v*h);
+    }
+  }
+});

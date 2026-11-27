@@ -24,7 +24,7 @@ test('新用户在样式首次显示前选中第二套珊瑚浅海，页面与�
   const bed=css.match(/\.pond-bed\{background:([^}]+)\}/)[1];
   assert.ok(bed.includes('var(--pond-bed-image,none)'));assert.ok(!bed.includes('pond.jpg'));
 });
-test('全部20种已保存的背景都作为启动底图，保留用户明确选中的原版荷塘',()=>{
+test('全部60种已保存的背景都作为启动底图，保留用户明确选中的原版荷塘',()=>{
   for(const theme of themes.THEMES){
     const page=bootPage({'bichi-pond-v1':JSON.stringify({settings:{background:theme.id}})});
     assert.equal(page.id,theme.id);assert.equal(page.image,`url("${theme.image}")`);

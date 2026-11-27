@@ -401,7 +401,9 @@ final class PondController: UIViewController, WKNavigationDelegate {
         const originalRenderer=renderer,fishIDs=simulation.fish.map(f=>f.id).join(','),meals=daily.count,results=[];
         for(const theme of PondThemes.THEMES){
           const loaded=await selectBackground(theme.id,{notify:false});
-          results.push({id:theme.id,loaded,selected:settings.background===theme.id,
+          const a=renderer.imageToScreen(0,0),b=renderer.imageToScreen(bedImage.naturalWidth,bedImage.naturalHeight);
+          const fullTankFramed=!theme.fullTank||(Math.hypot(a[0],a[1])<1&&Math.hypot(b[0]-innerWidth,b[1]-innerHeight)<1);
+          results.push({id:theme.id,loaded,fullTankFramed,selected:settings.background===theme.id,
             sameRenderer:renderer===originalRenderer,sameFish:simulation.fish.map(f=>f.id).join(',')===fishIDs,
             sameMeals:daily.count===meals,saved:JSON.parse(localStorage.getItem('bichi-pond-v1')).settings.background===theme.id,
             floaters:scene.floaters.length,obstacles:simulation.obstacles.length});
@@ -412,10 +414,10 @@ final class PondController: UIViewController, WKNavigationDelegate {
         loadBackdrop=async id=>{if(id==='lagoon')await new Promise(r=>setTimeout(r,80));return originalLoader(id);};
         await Promise.all([selectBackground('lagoon',{notify:false}),selectBackground('coral',{notify:false})]);
         const latestWins=activeBackground==='coral';loadBackdrop=originalLoader;
-        openPanel('settings');
+        if(preview&&PondThemes.valid(preview))await selectBackground(preview,{notify:false});else openPanel('settings');
         return JSON.stringify({results,failedLoadKeepsPrevious:failed,latestWins,
           selected:activeBackground,pickerCount:document.querySelectorAll('[data-background]').length,renderer:renderer.kind});
-        """, arguments: [:], in: nil, in: .page) { result in
+        """, arguments: ["preview":ProcessInfo.processInfo.environment["BICHI_BACKGROUND_PREVIEW"] ?? ""], in: nil, in: .page) { result in
             let report: String
             switch result { case .success(let value): report = value as? String ?? "Missing report"
             case .failure(let error): report = String(describing: error) }

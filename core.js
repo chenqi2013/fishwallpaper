@@ -76,7 +76,7 @@
       bySpecies.set(p.species,p);
     }
     const total=plans.reduce((n,p)=>n+p.count,0);
-    if(total<1||total>MAX_FISH)throw Error(total<1?'水景里至少保留一尾鱼':`自选鱼群最多容纳 ${MAX_FISH} 尾，请减少数量`);
+    if(total>MAX_FISH)throw Error(`自选鱼群最多容纳 ${MAX_FISH} 尾，请减少数量`);
     const counts=new Map(),next=[],removed=[];
     for(const f of fish){const id=speciesInfo(f.species).id,p=bySpecies.get(id),n=counts.get(id)||0;
       if(n<p.count){next.push(f);counts.set(id,n+1);}else removed.push(f);
@@ -228,12 +228,12 @@
     }
   }
   function sanitizeSave(data) {
-    if(!data||!Array.isArray(data.fish)||!data.fish.length) return null;
+    if(!data||!Array.isArray(data.fish)) return null;
     const fish=data.fish.slice(0,MAX_FISH).filter(f=>f&&typeof f.name==='string').map((f,i)=>{
       const defaults=createFish(i,randomSeed(i+8));
       return {...defaults,...(validFishColor(f.color)?{color:f.color.toLowerCase()}:{}),species:speciesInfo(f.species).id,id:typeof f.id==='string'?f.id.slice(0,80):defaults.id,name:f.name.trim().slice(0,12)||defaults.name,palette:Number.isInteger(f.palette)?clamp(f.palette,0,PALETTES.length-1):0,size:clamp(Number(f.size)||.8,.45,1.5),seed:Number.isFinite(f.seed)?f.seed:defaults.seed,eaten:clamp(Math.floor(Number(f.eaten)||0),0,9999999),marks:Array.isArray(f.marks)?f.marks.slice(0,400).filter(m=>m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.r)&&/^#[0-9a-f]{6}$/i.test(m.color)).map(m=>({x:clamp(m.x,-32,32),y:clamp(m.y,-16,16),r:clamp(m.r,1,8),color:m.color})):[]};
     });
-    return fish.length?{fish,settings:data.settings&&typeof data.settings==='object'?data.settings:{},daily:data.daily}:null;
+    return (fish.length||data.fish.length===0)?{fish,settings:data.settings&&typeof data.settings==='object'?data.settings:{},daily:data.daily}:null;
   }
   const api={PALETTES,SILVER_CARP,SPECIES,MAX_FISH,speciesInfo,validFishColor,createSpeciesFish,createDefaultSchool,configureSchool,fishPalette,createSilverCarpShoal,BODY,randomSeed,weatherFromCode,clamp,wrap,createFish,updateSpine,fishPose,PondSimulation,sanitizeSave};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

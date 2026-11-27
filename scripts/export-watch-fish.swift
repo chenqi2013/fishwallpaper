@@ -36,7 +36,7 @@ final class Exporter: NSObject, WKNavigationDelegate {
           const props=PondArt.miscSprites();
           return JSON.stringify({profiles,fin:props.fin.canvas.toDataURL('image/png'),
             props:{pellet:props.pellet.canvas.toDataURL('image/png'),glow:props.dot.canvas.toDataURL('image/png'),ring:props.ring.canvas.toDataURL('image/png')},
-            water:Object.fromEntries(PondThemes.THEMES.map(t=>[t.id,{tint:t.water,caustic:t.caustic}])),body:{width:96,height:28,nose:34,length:92,segments:16}});
+            water:Object.fromEntries(PondThemes.THEMES.map(t=>[t.id,{tint:t.water,caustic:t.caustic,fullTank:!!t.fullTank}])),body:{width:96,height:28,nose:34,length:92,segments:16}});
         })()
         """) { [self] result, error in
             defer { completed = true }

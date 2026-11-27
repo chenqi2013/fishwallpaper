@@ -108,7 +108,7 @@ struct PondWidgetStore {
         var result = PondWidgetSnapshot(fish: fish, feedCount: base + max(0, (state.widgetFeeds[day] ?? 0) - acknowledged),
             weather: settings["weather"] as? String ?? "sunny", night: settings["night"] as? Bool ?? false,
             lastFeed: state.lastFeed, hasPond: !fish.isEmpty, motionRevision: state.motionRevision)
-        let backgrounds = ["lotus", "coral", "lagoon", "kelp", "stream", "amazon", "aquascape", "zen", "deep", "starlight", "dutch", "bonsai", "dragonstone", "mangrove", "cenote", "tidepool", "volcanic", "ruins", "sakura", "autumn"]
+        let backgrounds = ["lotus", "coral", "lagoon", "kelp", "stream", "amazon", "aquascape", "zen", "deep", "starlight", "dutch", "bonsai", "dragonstone", "mangrove", "cenote", "tidepool", "volcanic", "ruins", "sakura", "autumn", "pearl", "shipwreck", "crystal", "pottery", "seashell", "glassgarden", "reefroom", "foresttank", "neontank", "rocktank", "bamboo", "iris", "waterlily", "willow", "maplepond", "pebblepond", "fernpond", "lotusbud", "goldenpond", "moonpond", "springpond", "reedpond", "plumpond", "copperpond", "anemone", "seagrass", "bluecoral", "pinkreef", "seacave", "atoll", "lavareef", "sponge", "fanreef", "ambersea", "arcticsea", "paludarium", "pagodatank", "redplanttank", "rivertank", "terracetank"]
         if let id = settings["background"] as? String, backgrounds.contains(id) { result.background = id }
         return result
     }

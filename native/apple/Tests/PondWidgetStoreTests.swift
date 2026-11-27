@@ -34,7 +34,7 @@ struct PondWidgetStoreTests {
         let mixedSnapshot = try store.snapshot(date: today)
         expect(mixedSnapshot.fish[0].species == "clownfish" && mixedSnapshot.fish[0].size == 0.45 && mixedSnapshot.fish[0].color == "#457bdd")
         let newKinds = ["swordtail", "tigerbarb", "harlequin", "corydoras", "pearlgourami", "ram", "rainbow", "bluetang", "yellowtang", "royalgramma"]
-        let newBackgrounds = ["dutch", "bonsai", "dragonstone", "mangrove", "cenote", "tidepool", "volcanic", "ruins", "sakura", "autumn"]
+        let newBackgrounds = ["dutch", "bonsai", "dragonstone", "mangrove", "cenote", "tidepool", "volcanic", "ruins", "sakura", "autumn", "pearl", "shipwreck", "crystal", "pottery", "seashell", "glassgarden", "reefroom", "foresttank", "neontank", "rocktank", "bamboo", "iris", "waterlily", "willow", "maplepond", "pebblepond", "fernpond", "lotusbud", "goldenpond", "moonpond", "springpond", "reedpond", "plumpond", "copperpond", "anemone", "seagrass", "bluecoral", "pinkreef", "seacave", "atoll", "lavareef", "sponge", "fanreef", "ambersea", "arcticsea", "paludarium", "pagodatank", "redplanttank", "rivertank", "terracetank"]
         mixed["fish"] = (0..<90).map { ["id":"new-\($0)", "name":"新伙伴", "species":newKinds[$0 % 10], "size":1.25, "color":"#457bdd"] as [String: Any] }
         for background in newBackgrounds {
             mixed["settings"] = ["background":background]

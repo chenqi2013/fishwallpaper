@@ -1,0 +1,36 @@
+{
+  "tool": "Codex built-in image_gen",
+  "date": "2026-11-27",
+  "images": [
+    {
+      "id": "pearl",
+      "name": "珍珠白沙缸",
+      "image": "assets/backgrounds/pearl.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 16:9 background texture for a top-down interactive fish aquarium app. Primary request: A refined minimalist freshwater aquarium bed, fine pearl-white sand, a few smooth ivory and pale grey river stones and low delicate emerald aquatic plants around the perimeter. Bright soft natural light, very subtle shallow clear turquoise water. Spacious calm white-sand central swimming area. Composition: camera points perfectly straight down, true overhead plan view, edge-to-edge underwater tank floor, no horizon, no side/front view, no exterior room or visible tank frame. High quality realistic fine material details; decorations low and concentrated at margins, central 60 percent is uncluttered for animated fish. Calm clear lighting, minimal static caustics because moving caustics are added by the app. NO fish or other animals, NO text, NO labels, NO watermark, NO UI. Create one finished landscape image, approximately 1792x1024."
+    },
+    {
+      "id": "shipwreck",
+      "name": "沉船探秘缸",
+      "image": "assets/backgrounds/shipwreck.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 16:9 background texture for a top-down interactive fish aquarium app. Primary request: A tasteful aquarium aquascape with a small weathered wooden model shipwreck embedded in fine warm sand near one edge, rounded slate pebbles and tufts of lush green aquatic plants. The little ship is aquarium decoration seen from directly above, no full size ship or ocean horizon. Spacious open sandy central area. Composition: camera points perfectly straight down, true overhead plan view, edge-to-edge underwater tank floor, no horizon, no side/front view, no exterior room or visible tank frame. High quality realistic fine material details; decorations low and concentrated at margins, central 60 percent is uncluttered for animated fish. Calm clear lighting, minimal static caustics because moving caustics are added by the app. NO fish or other animals, NO text, NO labels, NO watermark, NO UI. Create one finished landscape image, approximately 1792x1024."
+    },
+    {
+      "id": "crystal",
+      "name": "琉璃蓝晶缸",
+      "image": "assets/backgrounds/crystal.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 16:9 background texture for a top-down interactive fish aquarium app. Primary request: A premium blue aquarium aquascape, small translucent blue glass pebbles and pale aqua tumbled stones arranged in flowing ribbons along the perimeter, a few delicate fern-like aquatic plants, a spacious central pale blue fine gravel bed. Natural realistic glass pebbles, gentle turquoise light, sophisticated and calming, no fantasy crystals. Composition: camera points perfectly straight down, true overhead plan view, edge-to-edge underwater tank floor, no horizon, no side/front view, no exterior room or visible tank frame. High quality realistic fine material details; decorations low and concentrated at margins, central 60 percent is uncluttered for animated fish. Calm clear lighting, minimal static caustics because moving caustics are added by the app. NO fish or other animals, NO text, NO labels, NO watermark, NO UI. Create one finished landscape image, approximately 1792x1024."
+    },
+    {
+      "id": "pottery",
+      "name": "陶罐古韵缸",
+      "image": "assets/backgrounds/pottery.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 16:9 background texture for a top-down interactive fish aquarium app. Primary request: A warm natural freshwater aquarium bed, a small reddish terracotta amphora aquarium ornament lying on its side near the upper edge, smooth dark brown river stones, rich anubias and fine aquatic plants at the perimeter. Fine beige sand and small gravel with spacious clear central swimming area, soft warm daylight. Composition: camera points perfectly straight down, true overhead plan view, edge-to-edge underwater tank floor, no horizon, no side/front view, no exterior room or visible tank frame. High quality realistic fine material details; decorations low and concentrated at margins, central 60 percent is uncluttered for animated fish. Calm clear lighting, minimal static caustics because moving caustics are added by the app. NO fish or other animals, NO text, NO labels, NO watermark, NO UI. Create one finished landscape image, approximately 1792x1024."
+    },
+    {
+      "id": "seashell",
+      "name": "贝壳海景缸",
+      "image": "assets/backgrounds/seashell.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 16:9 background texture for a top-down interactive fish aquarium app. Primary request: A charming realistic marine aquarium floor, fine creamy sand, small empty ivory spiral shells and scallop shells arranged naturally mostly around the margins, a few small rose-tinted coral rubble pieces and short sea grass tufts, subtle aqua-blue clear water. Spacious bright open sandy center. No live shellfish, no starfish. Composition: camera points perfectly straight down, true overhead plan view, edge-to-edge underwater tank floor, no horizon, no side/front view, no exterior room or visible tank frame. High quality realistic fine material details; decorations low and concentrated at margins, central 60 percent is uncluttered for animated fish. Calm clear lighting, minimal static caustics because moving caustics are added by the app. NO fish or other animals, NO text, NO labels, NO watermark, NO UI. Create one finished landscape image, approximately 1792x1024."
+    }
+  ]
+}

@@ -25,7 +25,7 @@ test('天气代码正确区分晴、阴、雨、雪',()=>{
   for(const c of [71,73,75,77,85,86])assert.equal(weatherFromCode(c),'snow');
 });
 test('读取存档时限制异常数据，保留用户命名和记录',()=>{
-  assert.equal(sanitizeSave(null),null);assert.equal(sanitizeSave({fish:[]}),null);
+  assert.equal(sanitizeSave(null),null);assert.deepEqual(sanitizeSave({fish:[]}).fish,[]);assert.equal(sanitizeSave({fish:[null,{}]}),null);
   const saved=sanitizeSave({fish:[{name:'小满',palette:999,size:-8,eaten:37,seed:42}]});
   assert.equal(saved.fish[0].name,'小满');assert.equal(saved.fish[0].eaten,37);assert.equal(saved.fish[0].palette,PALETTES.length-1);assert.equal(saved.fish[0].size,.45);
   assert.equal(sanitizeSave({fish:Array.from({length:100},()=>({name:'鱼'}))}).fish.length,require('../core.js').MAX_FISH);

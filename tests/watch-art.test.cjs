@@ -21,5 +21,5 @@ test('Watch真实鱼纹理与App绘制代码一致，8套透明贴图与16段鱼
     p.widths.forEach((w,j)=>assert.ok(Math.abs(w-context.window.PondArt.halfWidth(34-j*92/16,context.window.PondArt.girthOf(p.seed),core.PALETTES[p.palette].kind))<1e-8));
   }
   png('fin.png',84,56);png('pellet.png',28,28);png('glow.png',48,48);png('ring.png',64,64);
-  for(const t of require('../themes.js').THEMES){assert.deepEqual(manifest.water[t.id].tint,t.water);assert.equal(manifest.water[t.id].caustic,t.caustic);}
+  for(const t of require('../themes.js').THEMES){assert.deepEqual(manifest.water[t.id].tint,t.water);assert.equal(manifest.water[t.id].caustic,t.caustic);assert.equal(manifest.water[t.id].fullTank,!!t.fullTank);}
 });

@@ -77,7 +77,8 @@ struct PondWidgetContent: View {
     }
     private func waterScene(size: CGSize) -> some View {
             ZStack {
-                Image(pond.background == "lotus" ? "PondBackground" : "Backdrop-\(pond.background)").resizable().scaledToFill()
+                Image(pond.background == "lotus" ? "PondBackground" : "Backdrop-\(pond.background)").resizable()
+                    .aspectRatio(["glassgarden", "reefroom", "foresttank", "neontank", "rocktank", "paludarium", "pagodatank", "redplanttank", "rivertank", "terracetank", "amazon", "aquascape", "dutch", "bonsai", "dragonstone", "pearl", "shipwreck", "crystal", "pottery", "seashell"].contains(pond.background) ? size.width / size.height : nil, contentMode: .fill)
                     .frame(width: size.width, height: size.height).clipped()
                 if pond.night { Color(red: 0.01, green: 0.06, blue: 0.18).opacity(0.65) }
                 ForEach(Array(pond.fish.prefix(compact ? 6 : 9).enumerated()), id: \.element.id) { index, fish in

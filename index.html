@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#102034" />
-  <meta name="description" content="Aqualume，随身水族馆。多种观赏鱼、十套水景，轻点投喂，静赏游鱼。" />
+  <meta name="description" content="Aqualume，随身水族馆。多种观赏鱼、三大系列六十套水景，轻点投喂，静赏游鱼。" />
   <title>Aqualume · Your Living Aquarium</title>
   <link rel="icon" href="assets/favicon.png" type="image/svg+xml" />
   <script src="themes.js"></script>
@@ -18,6 +18,7 @@
       }catch{}
       const theme=PondThemes.get(id),root=document.documentElement;
       root.style.setProperty('--pond-bed-image',`url("${theme.image}")`);
+      root.style.setProperty('--pond-bed-size',theme.fullTank?'100% 100%':'cover');
       root.dataset.pondBackground=theme.id;window.POND_BOOT_BACKGROUND=theme.id;
     })();
   </script>

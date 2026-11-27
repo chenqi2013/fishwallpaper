@@ -425,7 +425,8 @@ void main(){
   // Fit the W×H painting to a w×h screen, cropping like CSS 'cover'. On a portrait screen the painting (a pond seen
   // from straight above) is turned a quarter clockwise, so the whole pond, lotus corners and all, fills a phone.
   // Returns image uv = (u·s, v·s) with s = (screen x / w, screen y / h, 1), and turn = quarter turns applied.
-  function fitBed(W, H, w, h, allowTurn = true) {
+  function fitBed(W, H, w, h, allowTurn = true, fullTank = false) {
+    if(fullTank)return {u:[1,0,0],v:[0,1,0],turn:0};
     const turn = allowTurn && h > w * 1.15 ? 1 : 0, ia = turn ? H / W : W / H, sa = w / h;
     const r = sa > ia ? [0, (1 - ia / sa) / 2, 1, ia / sa] : [(1 - sa / ia) / 2, 0, sa / ia, 1];
     // In the turned picture (ru, rv) = (r0 + su·r2, r1 + sv·r3); turning back: image u = rv, image v = 1 − ru.
@@ -524,7 +525,7 @@ void main(){
       if (!state.sim[0] || !state.sim[1]) state.sim = [null, null];
       for (const t of state.sim) if (t) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      state.bed = fitBed(bedImage.width, bedImage.height, w, h);
+      state.bed = fitBed(bedImage.width, bedImage.height, w, h, true, bedImage.pondFullTank);
     }
     // Map a point of the painted pond image to screen CSS pixels.
     function imageToScreen(x, y) { return bedToScreen(state.bed, x / bedImage.width, y / bedImage.height, state.w, state.h); }
@@ -666,7 +667,7 @@ void main(){
         if(mask)gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, mask);
         else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
         gl.generateMipmap(gl.TEXTURE_2D);
-        bedImage=image;state.bed=fitBed(image.width,image.height,state.w,state.h);
+        bedImage=image;state.bed=fitBed(image.width,image.height,state.w,state.h,true,image.pondFullTank);
       },
       drop(x, y, r, s) { if (drops.length < 96) drops.push([x, y, r, s]); },
       // One leaf, flower or rock from the painting (image px ellipse), turned by angle and moved by (dx, dy) screen px.
@@ -734,12 +735,12 @@ void main(){
     for (const l of LAYERS) queue[l] = [];
     return {
       kind: '2d', ripples: false, sprites,
-      setBedImage(image) {bedImage=image;state.bed=fitBed(image.width,image.height,state.w,state.h,false);},
+      setBedImage(image) {bedImage=image;state.bed=fitBed(image.width,image.height,state.w,state.h,false,image.pondFullTank);},
       resize(w, h, dpr) {
         Object.assign(state, { w, h, dpr: Math.min(dpr, 1.5) });
         canvas.width = Math.round(w * state.dpr); canvas.height = Math.round(h * state.dpr);
         // The CSS backdrop behind this canvas is a plain centred cover crop, so the painting is never turned here.
-        state.bed = fitBed(bedImage.width, bedImage.height, w, h, false);
+        state.bed = fitBed(bedImage.width, bedImage.height, w, h, false, bedImage.pondFullTank);
       },
       imageToScreen(x, y) { return bedToScreen(state.bed, x / bedImage.width, y / bedImage.height, state.w, state.h); },
       setFish(i, sprite) { const c = fishCanvases[i] || (fishCanvases[i] = document.createElement('canvas')); c.width = sprite.width; c.height = sprite.height; c.getContext('2d').drawImage(sprite, 0, 0); },

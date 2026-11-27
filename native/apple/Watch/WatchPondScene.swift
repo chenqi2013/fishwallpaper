@@ -5,7 +5,7 @@ import ImageIO
 private struct WatchFishArt: Decodable {
     struct Profile: Decodable { let id: Int; let texture: String; let finColor: String; let widths: [Double] }
     let profiles: [Profile]
-    struct Water: Decodable { let tint: [Double]; let caustic: Double }
+    struct Water: Decodable { let tint: [Double]; let caustic: Double; let fullTank: Bool? }
     let water: [String: Water]
 }
 
@@ -121,7 +121,7 @@ final class WatchPondScene: SKScene, ObservableObject {
         pond.setViewport(size)
         if let dimensions = bed.texture?.size(), dimensions.width > 0, dimensions.height > 0 {
             let scale = max(size.width / dimensions.width, size.height / dimensions.height)
-            bed.size = CGSize(width: dimensions.width * scale, height: dimensions.height * scale)
+            bed.size = waterPresets[backgroundID]?.fullTank == true ? size : CGSize(width: dimensions.width * scale, height: dimensions.height * scale)
         }
         bed.position = CGPoint(x: size.width / 2, y: size.height / 2)
         shade.size = size; shade.position = bed.position
