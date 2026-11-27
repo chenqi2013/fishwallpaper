@@ -140,9 +140,68 @@
     }
     return out;
   }
+  const smooth = t => { t=clamp(t,0,1); return t*t*(3-2*t); };
+  // A short tail-powered launch, ballistic flight, head-first entry and a submerged recovery.
+  function leapPose(f,w,h) {
+    const j=f.jump,t=j.age,L=BODY.length*f.size*j.scale;
+    let phase,q,z,pitch,bend,fin,integral;
+    const speed=j.distance/(j.gather*.5+j.flight+j.entry*.625+j.recover*.425);
+    const launchPitch=Math.atan2(4*j.height*h/j.flight,speed);
+    if(t<j.gather){
+      phase='gather';q=t/j.gather;z=-L*.16*(1-smooth(q));pitch=launchPitch*smooth(q);bend=.55;fin=1-.65*smooth(q);integral=.5*j.gather*q*q;
+    }else if(t<j.gather+j.flight){
+      phase='flight';q=(t-j.gather)/j.flight;z=4*j.height*h*q*(1-q);
+      pitch=Math.atan2(4*j.height*h*(1-2*q)/j.flight,speed);
+      bend=.13+.18*Math.sin(Math.PI*q);fin=.35+.18*Math.sin(Math.PI*q);integral=.5*j.gather+q*j.flight;
+    }else if(t<j.gather+j.flight+j.entry){
+      phase='entry';q=(t-j.gather-j.flight)/j.entry;z=-(4*j.height*h/j.flight)*j.entry*(q-.5*q*q);pitch=-launchPitch*(1-.25*smooth(q));bend=.2;fin=.25;integral=.5*j.gather+j.flight+j.entry*(q-.375*q*q);
+    }else{
+      phase='recover';q=clamp((t-j.gather-j.flight-j.entry)/j.recover,0,1);const dive=2*j.height*h*j.entry/j.flight;z=-dive+(dive-L*.16)*smooth(q);pitch=-launchPitch*.75*(1-smooth(q));bend=.2;fin=.25+.75*smooth(q);integral=.5*j.gather+j.flight+j.entry*.625+j.recover*(.25*q+.175*q*q);
+    }
+    const distance=speed*integral,ratio=distance/j.distance;
+    return {x:(j.fromX+(j.toX-j.fromX)*ratio)*w,y:(j.fromY+(j.toY-j.fromY)*ratio)*h,
+      elevation:z,pitch,angle:j.startAngle+wrap(j.angle-j.startAngle)*smooth(t/j.gather),progress:clamp(t/j.duration,0,1),
+      phase,phaseProgress:q,bend,fin,scale:1,roll:1,headHeight:z+Math.sin(pitch)*BODY.nose*f.size*j.scale};
+  }
+  // Integrate a constant-length 3D spine, then project above/below-water parts independently.
+  function leapSpine(f,w,h) {
+    const j=f.jump,p=leapPose(f,w,h),s=f.size*j.scale,n=BODY.segments,seg=BODY.length*s/n;
+    const mesh=j.mesh||(j.mesh={xyz:new Float32Array((n+1)*3),projected:new Float32Array((n+1)*2),ground:new Float32Array((n+1)*2),air:new Float32Array(n+1),under:new Float32Array(n+1)});
+    const yaw=p.angle,cp=Math.cos(p.pitch),sp=Math.sin(p.pitch);
+    let x=p.x+Math.cos(yaw)*cp*BODY.nose*s,y=p.y+Math.sin(yaw)*cp*BODY.nose*s,z=p.elevation+sp*BODY.nose*s;
+    for(let i=0;i<=n;i++){
+      if(i){const u=(i-.5)/n,whip=p.bend*Math.pow(u,1.7)*Math.sin(j.tailPhase-u*4.8),lag=p.phase==='flight'?(2*p.phaseProgress-1)*.45*Math.pow(u,1.4):0;
+        const a=yaw+whip,b=p.pitch+lag;x-=Math.cos(a)*Math.cos(b)*seg;y-=Math.sin(a)*Math.cos(b)*seg;z-=Math.sin(b)*seg;}
+      mesh.xyz.set([x,y,z],i*3);mesh.ground.set([x,y],i*2);
+      mesh.projected.set([x,y-(z>0?z:z*.12)],i*2);
+      const air=smooth((z+3*s)/(6*s));mesh.air[i]=air;mesh.under[i]=1-air;
+    }
+    // Blend the launch into the actual incoming swim spine; never snap to a straight sticker.
+    if(p.phase==='gather'&&j.incoming){const blend=smooth(p.phaseProgress),dx=p.x-j.fromX*w,dy=p.y-j.fromY*h;
+      for(let i=0;i<=n;i++){mesh.projected[i*2]=(j.incoming[i*2]+dx)*(1-blend)+mesh.projected[i*2]*blend;mesh.projected[i*2+1]=(j.incoming[i*2+1]+dy)*(1-blend)+mesh.projected[i*2+1]*blend;}}
+    return mesh;
+  }
   class PondSimulation {
     constructor(fish,width,height,random=Math.random,residents=[],residentsOn=true) { this.fish=fish; this.residents=residents; this.residentsOn=residentsOn; this.width=width; this.height=height; this.random=random; this.food=[]; this.totalEaten=0; this.scale=1; this.time=0; this.obstacles=[]; this.events=[]; }
     get allFish() { return this.residentsOn?this.fish.concat(this.residents):this.fish; }
+    jumpAt(x,y,reducedMotion=false) {
+      if(!Number.isFinite(x)||!Number.isFinite(y)||this.allFish.filter(f=>f.jump).length>=3)return false;
+      const f=this.allFish.filter(f=>!f.jump&&!(f.jumpCooldown>0)).sort((a,b)=>Math.hypot(a.x*this.width-x,a.y*this.height-y)-Math.hypot(b.x*this.width-x,b.y*this.height-y))[0];
+      if(!f)return false;
+      wake(f,this.random);
+      const w=this.width,h=this.height,dx=x-f.x*w,dy=y-f.y*h;
+      const wanted=Math.hypot(dx,dy)>24?Math.atan2(dy,dx):f.angle;
+      const angle=f.angle+clamp(wrap(wanted-f.angle),-.55,.55),L=BODY.length*f.size*this.scale;
+      const marginX=Math.min(.23,L*.7/w),marginY=Math.min(.23,L*.7/h),distance=L*1.35*(reducedMotion?.65:1);
+      const toX=clamp(f.x+Math.cos(angle)*distance/w,marginX,1-marginX),toY=clamp(f.y+Math.sin(angle)*distance/h,marginY,1-marginY);
+      const height=Math.max(8*this.scale,Math.min(L*.85*(reducedMotion?.35:1),Math.min(f.y,toY)*h-45*this.scale));
+      const flight=clamp(Math.sqrt(8*height/(1100*this.scale)),.45,1.15),gather=.22,entry=.28,recover=.26;
+      updateSpine(f,f.size*this.scale,w,h);
+      f.jump={age:0,duration:gather+flight+entry+recover,gather,flight,entry,recover,fromX:f.x,fromY:f.y,toX,toY,
+        distance:Math.max(1,Math.hypot((toX-f.x)*w,(toY-f.y)*h)),height:height/h,angle,startAngle:f.angle,depth:f.depth,scale:this.scale,
+        incoming:Float32Array.from(f.spine),tailPhase:f.phase,launched:false,landed:false};
+      return true;
+    }
     feed(x,y,count=9) {
       if(this.food.length >= 180) return false;
       for(let i=0;i<count && this.food.length<180;i++){const a=this.random()*TAU,r=Math.sqrt(this.random())*24;this.food.push({x:clamp(x+Math.cos(a)*r,15,this.width-15),y:clamp(y+Math.sin(a)*r,15,this.height-15),life:25,age:0,drift:this.random()*6,vx:Math.cos(a)*r*.8,vy:Math.sin(a)*r*.8,eaten:false});}
@@ -164,7 +223,20 @@
       const sdt=dt*clamp(speedFactor,.1,3);
       const neighbours=this.allFish;
       for(const f of neighbours)wake(f,this.random);
-      for(const f of neighbours)this.swim(f,sdt,neighbours);
+      for(const f of neighbours){
+        f.jumpCooldown=Math.max(0,(f.jumpCooldown||0)-dt);
+        if(f.jump){
+          const j=f.jump;j.age=Math.min(j.duration,j.age+dt);const p=leapPose(f,w,h);
+          f.x=p.x/w;f.y=p.y/h;
+          j.tailPhase+=dt*(p.phase==='gather'?24:p.phase==='flight'?5:9);f.phase=j.tailPhase;
+          f.depth=p.phase==='gather'?j.depth*(1-smooth(p.phaseProgress)):p.phase==='flight'?.03:p.phase==='entry'?.03+.65*smooth(p.phaseProgress):.68+(j.depth-.68)*smooth(p.phaseProgress);
+          if(!j.launched&&j.age>=j.gather){j.launched=true;this.events.push({type:'jumpLaunch',x:f.x*w,y:f.y*h,strength:f.size});}
+          if(j.launched&&!j.landed&&p.headHeight<=0&&j.age>j.gather+j.flight*.5){j.landed=true;this.events.push({type:'jumpLand',x:p.x+Math.cos(p.angle)*Math.cos(p.pitch)*BODY.nose*f.size*j.scale,y:p.y+Math.sin(p.angle)*Math.cos(p.pitch)*BODY.nose*f.size*j.scale,strength:f.size});}
+          if(j.landed&&!j.tailSettled){const mesh=leapSpine(f,w,h),i=BODY.segments*3;if(mesh.xyz[i+2]<=0){j.tailSettled=true;this.events.push({type:'jumpTail',x:mesh.xyz[i],y:mesh.xyz[i+1],strength:f.size});}}
+          if(j.age>=j.duration){const spine=Float32Array.from(leapSpine(f,w,h).projected);f.angle=j.angle;f.depth=j.depth;f.goal=null;f.jump=null;f.jumpCooldown=1.5;f.v=BODY.length*f.size*this.scale*.6;f.amp=.22;f.spine=spine;f.spineSeg=BODY.length*f.size*j.scale/BODY.segments;}
+
+        }else this.swim(f,sdt,neighbours);
+      }
       if(this.food.some(p=>p.eaten))this.food=this.food.filter(p=>!p.eaten);
     }
     swim(f,dt,neighbours=this.allFish) {
@@ -235,7 +307,7 @@
     });
     return (fish.length||data.fish.length===0)?{fish,settings:data.settings&&typeof data.settings==='object'?data.settings:{},daily:data.daily}:null;
   }
-  const api={PALETTES,SILVER_CARP,SPECIES,MAX_FISH,speciesInfo,validFishColor,createSpeciesFish,createDefaultSchool,configureSchool,fishPalette,createSilverCarpShoal,BODY,randomSeed,weatherFromCode,clamp,wrap,createFish,updateSpine,fishPose,PondSimulation,sanitizeSave};
+  const api={PALETTES,SILVER_CARP,SPECIES,MAX_FISH,speciesInfo,validFishColor,createSpeciesFish,createDefaultSchool,configureSchool,fishPalette,createSilverCarpShoal,BODY,randomSeed,weatherFromCode,clamp,wrap,createFish,updateSpine,fishPose,leapPose,leapSpine,PondSimulation,sanitizeSave};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.PondCore=api;
 })(typeof window!=='undefined'?window:globalThis);

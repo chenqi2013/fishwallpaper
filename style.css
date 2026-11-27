@@ -200,3 +200,7 @@ dialog.fish-panel,dialog.settings-panel{touch-action:pan-x pan-y}
 @media(max-width:680px){#panel .species-size:before,#panel .species-color:before{color:#8ea7c2}}
 @media(orientation:landscape) and (max-height:600px){#panel.aquarium-panel .setting-row{padding:11px 0}#panel.aquarium-panel .settings-toggles .setting-row{padding:10px 12px}#panel.aquarium-panel .settings-section-title{margin:16px 0 10px}#panel.aquarium-panel .species-row{padding:6px 0}}
 @media(prefers-reduced-motion:reduce){.app-menu *,#panel.aquarium-panel *{transition:none!important}}
+
+/* Keep water double taps available to the fish interaction on touch screens. */
+#world{touch-action:none}
+@media (orientation:landscape) and (min-width:700px){.ios-app .settings-panel .settings-toggles{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}

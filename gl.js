@@ -706,7 +706,8 @@ void main(){
           const lx = j === -1 ? 36 : j === n + 1 ? -60 : BODY.nose - i * SEG_UNITS, u = u0 + (lx - BODY.left) / BODY.width * du;
           const X = cx + (px - cx) * k + dx, Y = cy + (py - cy) * k + dy;
           const wn = light && j >= 0 && j <= n ? light.widths[i] : 0, m = light ? light.metal : 0, gs = light ? light.gloss : 0;
-          b.vert(X - nx * hh, Y - ny * hh, u, v0, color, fog, -1, wn, m, gs); b.vert(X + nx * hh, Y + ny * hh, u, v1, color, fog, 1, wn, m, gs);
+          const opacity=light?.alpha?light.alpha[i]:1,vertexColor=opacity===1?color:[color[0],color[1],color[2],color[3]*opacity];
+          b.vert(X - nx * hh, Y - ny * hh, u, v0, vertexColor, fog, -1, wn, m, gs); b.vert(X + nx * hh, Y + ny * hh, u, v1, vertexColor, fog, 1, wn, m, gs);
         }
         for (let j = 0; j < n + 2; j++) { const a = first + j * 2; b.ix.set([a, a + 1, a + 2, a + 1, a + 3, a + 2], b.ni); b.ni += 6; }
       }
@@ -715,12 +716,12 @@ void main(){
   }
 
   // Draw a koi sprite along a posed spine with Canvas 2D, one slice per segment.
-  function drawStrip2D(ctx, img, pose, s, cx, cy, k) {
+  function drawStrip2D(ctx, img, pose, s, cx, cy, k, alpha) {
     const n = BODY.segments, hh = BODY.half * s * k, ppu = img.width / BODY.width;
     for (let i = 0; i < n; i++) {
       const ax = cx + (pose[i * 4] - cx) * k, ay = cy + (pose[i * 4 + 1] - cy) * k, bx = cx + (pose[i * 4 + 4] - cx) * k, by = cy + (pose[i * 4 + 5] - cy) * k;
       const len = Math.hypot(bx - ax, by - ay), sx = (BODY.nose - (i + 1) * SEG_UNITS - BODY.left) * ppu, head = i === 0 ? 2 : 0;
-      ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.atan2(ay - by, ax - bx));
+      ctx.save(); if(alpha)ctx.globalAlpha*= (alpha[i]+alpha[i+1])*.5; ctx.translate(bx, by); ctx.rotate(Math.atan2(ay - by, ax - bx));
       ctx.drawImage(img, sx, 0, (SEG_UNITS + head) * ppu, img.height, 0, -hh, len + head * s * k + .6, hh * 2);
       if (i === n - 1) ctx.drawImage(img, 0, 0, 2 * ppu, img.height, -2 * s * k, -hh, 2 * s * k + .4, hh * 2);
       ctx.restore();
@@ -747,7 +748,7 @@ void main(){
       drop(x, y, r, s) { if (s > .05 && rings.length < 60) rings.push({ x, y, age: 0, max: 1 + Math.min(2, s * 3) }); },
       floater() {},
       sprite(layer, def, x, y, angle, sx, sy, color = WHITE) { if (layer !== 'shadow' && layer !== 'airShadow') queue[layer].push(['s', def, x, y, angle, sx, sy, color[3]]); },
-      fish(layer, cell, pose, s, cx, cy, k, color = WHITE) { if (layer === 'under' && fishCanvases[cell]) queue[layer].push(['f', fishCanvases[cell], Float32Array.from(pose), s, cx, cy, k, color[3]]); },
+      fish(layer, cell, pose, s, cx, cy, k, color = WHITE, fog, dx=0, dy=0, light) { if ((layer === 'under' || layer === 'air') && fishCanvases[cell]) queue[layer].push(['f', fishCanvases[cell], Float32Array.from(pose), s, cx, cy, k, light?.alpha?Float32Array.from(light.alpha):null, color[3]]); },
       render(time, dt) {
         ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0); ctx.clearRect(0, 0, state.w, state.h);
         for (const l of LAYERS) {
@@ -758,7 +759,7 @@ void main(){
               const [, def, x, y, angle, sx, sy] = q;
               ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(sx / def.ppu, sy / def.ppu);
               ctx.drawImage(def.canvas, -def.px * def.canvas.width, -def.py * def.canvas.height); ctx.restore();
-            } else drawStrip2D(ctx, q[1], q[2], q[3], q[4], q[5], q[6]);
+            } else drawStrip2D(ctx, q[1], q[2], q[3], q[4], q[5], q[6], q[7]);
           }
           queue[l].length = 0;
         }

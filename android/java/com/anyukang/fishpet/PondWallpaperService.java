@@ -73,7 +73,7 @@ public class PondWallpaperService extends WallpaperService {
         private final Paint copyPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
         // Tap detection from raw touches, for launchers that do not report taps on empty space themselves.
         private float downX, downY;
-        private long downAt, lastTap;
+        private long downAt, lastTap, lastRawTouch;
 
         @Override
         public void onCreate(SurfaceHolder holder) {
@@ -243,22 +243,26 @@ public class PondWallpaperService extends WallpaperService {
         // A tap on empty home-screen space: the launcher reports it, and the koi come for food.
         @Override
         public Bundle onCommand(String action, int x, int y, int z, Bundle extras, boolean resultRequested) {
-            if (WallpaperManager.COMMAND_TAP.equals(action)) tap(x, y);
+            if (WallpaperManager.COMMAND_TAP.equals(action)) {
+                // Prefer raw touches when available; a launcher's duplicate command must not become a double tap.
+                main.postDelayed(() -> { if (SystemClock.uptimeMillis() - lastRawTouch > 700) tap(x, y); }, 60);
+            }
             return null;
         }
 
         @Override
         public void onTouchEvent(MotionEvent e) {
+            lastRawTouch = SystemClock.uptimeMillis();
             float slop = 12 * getResources().getDisplayMetrics().density;
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { downX = e.getX(); downY = e.getY(); downAt = e.getEventTime(); }
             else if (e.getActionMasked() == MotionEvent.ACTION_UP && e.getEventTime() - downAt < 300
                     && Math.abs(e.getX() - downX) < slop && Math.abs(e.getY() - downY) < slop) tap(e.getX(), e.getY());
         }
 
-        // Launchers that report taps also deliver the raw touch; whichever arrives first wins.
+        // Suppress the launcher/raw-touch echo, while allowing deliberate double taps.
         private void tap(float x, float y) {
             long now = SystemClock.uptimeMillis();
-            if (web == null || now - lastTap < 350) return;
+            if (web == null || now - lastTap < 80) return;
             lastTap = now;
             float d = getResources().getDisplayMetrics().density;
             web.evaluateJavascript("window.pondTap&&pondTap(" + x / d + "," + y / d + ")", null);

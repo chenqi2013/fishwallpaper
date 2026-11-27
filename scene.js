@@ -1,7 +1,7 @@
 // Everything alive in the pond besides the simulation: koi drawing, turtles, butterflies, petals, weather.
 (function (root) {
   'use strict';
-  const { PALETTES, fishPalette, speciesInfo, BODY, clamp, wrap, fishPose } = root.PondCore;
+  const { PALETTES, fishPalette, speciesInfo, BODY, clamp, wrap, fishPose, leapPose, leapSpine } = root.PondCore;
   const { halfWidth, girthOf } = root.PondArt;
   const TAU = Math.PI * 2;
   const rgb = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
@@ -332,6 +332,16 @@
       this.splashes.push({ x, y, s: k, age: 0, life: leaf ? .3 : .38, ring: true, leaf });
       for (let i = 2 + Math.floor(rnd() * (leaf ? 4 : 3)); i > 0; i--) { const a = rnd() * TAU, v = (28 + rnd() * 52) * k; this.splashes.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: k * (.6 + rnd() * .5), age: 0, life: .16 + rnd() * .16, ring: false }); }
     }
+    fishSplash(x,y,strength,landing=false) {
+      const k=Math.min(1.6,strength)*this.scale;
+      this.drop(x,y,(landing?18:10)*k,landing?1.15:.65);
+      this.splash(x,y,(landing?2.2:1.3)*strength,false);
+      if(landing)this.drop(x,y,30*k,.45);
+      for(let i=0;i<(this.calm?5:landing?18:10)&&this.splashes.length<260;i++){
+        const a=this.rnd()*TAU,v=(30+this.rnd()*65)*k;
+        this.splashes.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.45,z:0,vz:(65+this.rnd()*110)*k,g:430*k,s:k*(.6+this.rnd()*.6),age:0,life:.65,ring:false});
+      }
+    }
     // A raindrop landing on a leaf, flower or rock: splash where it struck, and knock the thing (lighter things jump more).
     hit(fl, rainK) {
       const rnd = this.rnd, [x, y, rx, kind, ry = rx, rot = 0] = fl.f, a = rnd() * TAU, r = Math.sqrt(rnd()) * .85, ex = Math.cos(a) * rx * r, ey = Math.sin(a) * ry * r;
@@ -430,7 +440,7 @@
         fl.vx += (-45 * fl.ox - 5 * fl.vx) * e; fl.vy += (-45 * fl.oy - 5 * fl.vy) * e; fl.ox += fl.vx * e; fl.oy += fl.vy * e;
         if (Math.abs(fl.ja) + Math.abs(fl.jv) + Math.abs(fl.ox) + Math.abs(fl.oy) + Math.abs(fl.vx) + Math.abs(fl.vy) < 1e-3) fl.ja = fl.jv = fl.ox = fl.oy = fl.vx = fl.vy = 0;
       }
-      for (const p of this.splashes) { p.age += dt; if (!p.ring) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * 7); p.vy *= Math.exp(-dt * 7); } }
+      for (const p of this.splashes) { p.age += dt; if (!p.ring) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * (p.g?1:7)); p.vy *= Math.exp(-dt * (p.g?1:7)); if(p.g){p.z=Math.max(0,p.z+p.vz*dt);p.vz-=p.g*dt;} } }
       this.splashes = this.splashes.filter(p => p.age < p.life);
       // Now and then in a heavy downpour the sky flickers white, and thunder rolls in a moment later.
       if (weather === 'rain' && rainK > .6 && !this.calm) {
@@ -481,11 +491,14 @@
       return f.light;
     }
     koi(f, cell) {
-      const R = this.R, look = this.look, s = f.size * this.sim.scale, pose = fishPose(f, s, this.pose), cx = f.x * this.w, cy = f.y * this.h;
-      const k = 1 - f.depth * .09, fogA = .03 + f.depth * .28, fog = [look.water[0], look.water[1], look.water[2], fogA];
+      const R=this.R,look=this.look,air=f.jump?leapPose(f,this.w,this.h):null,s=f.size*this.sim.scale;
+      const mesh=air?leapSpine(f,this.w,this.h):null;
+      const source=mesh?{...f,spine:mesh.projected,amp:0}:f;
+      const pose=fishPose(source,s,this.pose),cx=f.x*this.w,cy=f.y*this.h,k=air?1:1-f.depth*.09;
+      const fog=[look.water[0],look.water[1],look.water[2],.03+f.depth*.28];
       // The shadow lies on the bed: a fish near the bottom casts a dark, sharp one right beside it;
       // one cruising at the surface casts it further off, larger in blur and a little paler.
-      const off = (6 + (1 - f.depth) * 30) * this.scale, dx = look.shadowDir[0] * off, dy = look.shadowDir[1] * off, sh = [0, 0, 0, .92 - (1 - f.depth) * .22], blur = [(1 - f.depth) * 1.1, 0, 0, 0];
+      const height=air?Math.max(0,air.elevation):0,off=(6+(1-f.depth)*30+height*.18)*this.scale,dx=look.shadowDir[0]*off,dy=look.shadowDir[1]*off,sh=[0,0,0,air? .55-height*.0018 : .92-(1-f.depth)*.22],blur=[air? .6+height*.012 : (1-f.depth)*1.1,0,0,0];
       // Pectoral fins spread when gliding or braking, fold back at speed, the inner one flares in a turn.
       const L = BODY.length * s, bl = f.v / L, pal = fishPalette(f), slender = pal.kind === 'silvercarp', finDef = R.sprites[pal.kind === 'utsuri' ? 'finMoto' : 'fin'];
       const tint = f.color ? [...rgb(pal.fin), .85] : pal.kind === 'utsuri' ? [1, 1, 1, .92] : f.species && f.species !== 'koi' ? [...rgb(pal.fin), .85] : this.finTint[f.palette];
@@ -494,14 +507,25 @@
       for (const [i, spreadK, size] of fins) {
         const px = pose[i * 4], py = pose[i * 4 + 1], nx = pose[i * 4 + 2], ny = pose[i * 4 + 3], heading = Math.atan2(-nx, ny), hw = halfWidth(BODY.nose - i * BODY.length / BODY.segments, girthOf(f.seed), pal.kind) * s * .8;
         for (const side of [1, -1]) {
-          const spread = (base + clamp(side * f.turn * .35, -.3, .5)) * spreadK, ang = heading + side * (Math.PI - spread);
+          const spread = (base + clamp(side * f.turn * .35, -.3, .5)) * spreadK*(air?air.fin:1), ang = heading + side * (Math.PI - spread);
           const X = cx + (px + nx * hw * side - cx) * k, Y = cy + (py + ny * hw * side - cy) * k, fs = s * k * .85 * size * (speciesInfo(f.species).finScale || 1);
-          R.sprite('under', finDef, X, Y, ang, fs * (slender ? .88 : 1), side * fs * (slender ? .5 : 1), tint, fog);
-          if (size === 1) R.sprite('shadow', finDef, X + dx, Y + dy, ang, fs * (slender ? .88 : 1), side * fs * (slender ? .5 : 1), [0, 0, 0, sh[3] * .6], blur);
+          if(mesh){
+            R.sprite('under',finDef,X,Y,ang,fs,side*fs,[tint[0],tint[1],tint[2],tint[3]*mesh.under[i]],fog);
+            R.sprite('air',finDef,X,Y,ang,fs,side*fs,[tint[0],tint[1],tint[2],tint[3]*mesh.air[i]]);
+          }else R.sprite('under',finDef,X,Y,ang,fs*(slender?.88:1),side*fs*(slender?.5:1),tint,fog);
+          if (size === 1&&!mesh) R.sprite('shadow', finDef, X + dx, Y + dy, ang, fs * (slender ? .88 : 1), side * fs * (slender ? .5 : 1), [0, 0, 0, sh[3] * .6], blur);
         }
       }
-      R.fish('shadow', cell, pose, s, cx, cy, k, sh, blur, dx, dy);
-      R.fish('under', cell, pose, s, cx, cy, k, undefined, fog, 0, 0, this.bodyLight(f));
+      if(mesh){
+        this.jumpShadowPose=this.jumpShadowPose||new Float32Array((BODY.segments+1)*4);
+        const ground=fishPose({...f,spine:mesh.ground,amp:0},s,this.jumpShadowPose),light=this.bodyLight(f);
+        R.fish('shadow',cell,ground,s,cx,cy,1,sh,blur,dx,dy);
+        R.fish('under',cell,pose,s,cx,cy,1,undefined,fog,0,0,{...light,alpha:mesh.under});
+        R.fish('air',cell,pose,s,cx,cy,1,undefined,undefined,0,0,{...light,alpha:mesh.air});
+      }else{
+        R.fish('shadow',cell,pose,s,cx,cy,k,sh,blur,dx,dy);
+        R.fish('under',cell,pose,s,cx,cy,k,undefined,fog,0,0,this.bodyLight(f));
+      }
     }
     draw(settings) {
       const R = this.R, look = this.look, { w, h, scale } = this, sim = this.sim;
@@ -545,7 +569,7 @@
       for (const p of this.splashes) {
         const t = p.age / p.life;
         if (p.ring) { const r = p.s * (.25 + .75 * Math.sqrt(t)), a = Math.pow(1 - t, 1.6) * (p.leaf ? .75 : .45); R.sprite('surface', R.sprites.ring, p.x, p.y, 0, r, r * .9, [lit[0] * a, lit[1] * a, lit[2] * a, a]); }
-        else { const a = (1 - t) * .8, r = p.s * .16 * (1 - t * .4); R.sprite('air', R.sprites.dot, p.x, p.y, 0, r, r, [a, a, a, a]); }
+        else { const a = (1 - t) * .8, r = p.s * .16 * (1 - t * .4); R.sprite('air', R.sprites.dot, p.x, p.y-(p.z||0), 0, r, r, [a, a, a, a]); }
       }
       for (const f of this.snow) {
         const m = f.melt > 0 ? f.melt / .6 : 1, s = (.28 + f.z * 1.25) * scale * (f.melt > 0 ? .4 + .6 * m : 1), a = Math.min(1, f.age * 2) * m * (.55 + .4 * f.z), near = f.z > .82;
