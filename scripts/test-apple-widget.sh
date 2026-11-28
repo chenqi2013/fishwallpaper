@@ -9,3 +9,10 @@ swiftc -module-cache-path "$WORK/module-cache" \
   "$ROOT/native/apple/Shared/PondWidgetMotion.swift" \
   "$ROOT/native/apple/Tests/PondWidgetStoreTests.swift" -o "$WORK/store-tests"
 "$WORK/store-tests"
+cd "$ROOT"
+swiftc -O -module-cache-path "$WORK/module-cache" \
+  native/apple/Shared/PondWidgetStore.swift \
+  native/apple/Shared/PondWidgetMotion.swift \
+  native/apple/Shared/PondWidgetAnimation.swift \
+  native/apple/Tests/PondWidgetAnimationTests.swift -o "$WORK/animation-tests"
+"$WORK/animation-tests"

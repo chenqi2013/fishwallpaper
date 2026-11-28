@@ -28,6 +28,9 @@ targets:
         type: folder
         buildPhase: resources
       - path: iOSAssets.xcassets
+      - path: WidgetAnimation
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(POND_BUNDLE_ID)
@@ -51,6 +54,9 @@ targets:
       - path: Widget
       - path: Shared
       - path: WidgetAssets.xcassets
+      - path: WidgetAnimation
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(POND_BUNDLE_ID).widget

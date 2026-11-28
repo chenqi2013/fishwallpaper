@@ -78,20 +78,6 @@ struct PondWidgetStoreTests {
         let afterFeed = try upgraded.feed(date: today)
         expect(afterFeed.feedCount == 7 && afterFeed.motionRevision == 2)
         expect(try upgraded.snapshot(date: today).motionRevision == 2)
-        // Motion stays inside the pond, changes on every interaction, and turns without 360-degree jumps.
-        expect(PondWidgetMotion.duration > 0 && PondWidgetMotion.duration <= 2)
-        let frequency = sqrt(PondWidgetMotion.swimStiffness - pow(PondWidgetMotion.swimDamping / 2, 2))
-        expect(frequency * PondWidgetMotion.duration / (2 * .pi) >= 3)
-        for index in 0..<9 {
-            for step in 0..<500 {
-                let a = PondWidgetMotion(index: index, seed: 42, step: step)
-                let b = PondWidgetMotion(index: index, seed: 42, step: step + 1)
-                expect((0.15...0.85).contains(a.x) && (0.14...0.66).contains(a.y))
-                expect(hypot(b.x - a.x, b.y - a.y) > 0.01)
-                expect(hypot(b.x - a.x, b.y - a.y) < 0.15)
-                expect(abs(b.angle - a.angle) < .pi / 2 && b.tailAngle != a.tailAngle)
-            }
-        }
-        print("PASS: shared data, concurrent feeds, midnight, legacy migration, non-feeding stir, persistent motion, bounded swim poses")
+        print("PASS: shared data, concurrent feeds, midnight, legacy migration, non-feeding stir, persistent motion")
     }
 }

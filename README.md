@@ -244,27 +244,20 @@ Apple 包名统一配置在 `native/apple/project.yml` 的 `POND_BUNDLE_ID`（�
 
 ### iPhone / iPad 桌面小组件
 
-`BichiPondWidget` 扩展提供小、中两种尺寸：小尺寸显示池塘、锦鲤数量和今日投喂次数；中尺寸增加天气摘要和「投喂」按钮（iOS 17+）。iOS 16 可查看并点击打开应用。组件使用原生静态绘图，按现有锦鲤的花色、大小和种子绘制代表鱼只，不运行网页动画，不显示全部鱼只或手绘笔触。
+`BichiPondWidget` 扩展提供小、中两种尺寸，均铺满当前水景，只显示背景和游鱼，不再显示标题、鱼数、天气、投喂或逗鱼按钮。轻点整个组件仍可打开完整池塘。小尺寸最多展示前 6 条，中尺寸最多展示前 9 条；品种、花色和大小跟随应用存档，使用与手表相同的鱼体贴图、鳍尾和花纹，并保留适合组件的安全尺寸上限。
 
-安装新版本后先打开一次应用，再长按桌面空白处 → 编辑 → 添加小组件，搜索「Aqualume」并选择尺寸。点击组件可打开完整池塘；点击投喂按钮会保存一次记录，回到应用后合并到今日投喂，并在池塘中央显示一批鱼食。小组件的数据刷新由 WidgetKit 调度，投喂后请求刷新；不保证持续动画或固定刷新频率。
+游动参考 [Bryce Bostwick 的 WidgetAnimation](https://github.com/brycebostwick/WidgetAnimation)，由系统的 `Text(date, style: .timer)` 和字体字形播放 30 秒循环，每秒 8 帧。16 路错开的计时文字按示例的两组完整画面依次覆盖显示，底帧始终可见，避免动画遮罩把全部鱼隐藏。字体使用 required ligatures 编码帧，普通数字连字被系统关闭时仍可绘制；字体预先打包在扩展中，采用与示例一致的 16 路字体帧，覆盖 41 个品种、7 种锦鲤花色及两种组件比例；使用手表的 16 段鱼身波动、胸鳍收放与平滑转向预制动作，改色采用与手表相同的 65% 叠色强度。组件不运行自建计时器、后台仿真或频繁时间线刷新。减弱动态效果、降低亮度时显示静态姿态；播放仍受系统可见性和资源调度影响。
 
-手机应用与扩展通过 `group.$(POND_BUNDLE_ID)` 的 App Group 共享存储。当前标识为 `group.com.anyukang.fishpet`，扩展包名为 `com.anyukang.fishpet.widget`。真机签名时，`BichiPond` 与 `BichiPondWidget` 两个 target 需要相同开发团队和同一个 App Groups 权限；配置已保存在工程、entitlements 与 `project.yml`，重新生成工程会保留。模拟器构建采用本地 ad-hoc 签名以携带模拟权限，不需要真机开发证书。
-
-桌面投喂使用独立的每日计数器和进程间文件锁，网页存档保留已合并的计数，防止旧存档覆盖、连续点击和重复读取导致计数丢失或重复；到本地午夜重置今日显示。已有网页存档仍兼容。
+手机与扩展通过 `group.$(POND_BUNDLE_ID)` 的 App Group 共享存储，当前为 `group.com.anyukang.fishpet`。两个 target 使用相同团队和 App Groups 权限；手机保存鱼群、水景后请求刷新组件。旧版桌面投喂的独立计数、收据与进程间文件锁继续保留，已有存档和投喂记录兼容。
 
 ```sh
-./scripts/test-apple-widget.sh  # 网页同步与原生共享存储测试
-./scripts/build-apple.sh ios   # 同时编译、嵌入桌面小组件
+./scripts/test-apple-widget.sh  # 存储、字体资源、960 组帧选择、贴图绘制及循环验证
+./scripts/build-apple.sh ios   # 编译并嵌入小组件
 ```
 
-Debug 验证：`SIMCTL_CHILD_BICHI_WIDGET_SELFTEST=1 xcrun simctl launch --terminate-running-process <iPhone模拟器UUID> com.anyukang.fishpet` 会调用两次与按钮相同的 App Intent，并验证主应用读取两次也不会重复计数；结果写入 Documents/widget-smoke.json。`BICHI_WIDGET_PREVIEW=1` 可在 Debug 应用中显示两种组件的实际共用视图，供布局核对（不会改变正式应用入口）。
+`BICHI_WIDGET_PREVIEW=1` 可在 Debug 应用中查看两种实际共用视图，不使用应用计时器驱动动画。字体资源已入库，普通构建无需 Python 依赖；修改造型后用安装了 `fonttools` 和 `Pillow` 的 Python 运行 `scripts/make-widget-fonts.py`，同时更新字体、清单与组件 target 的 `UIAppFonts`。示例的 MIT 声明随字体打包在 `WidgetAnimation/WidgetAnimation-LICENSE.txt`。
 
-本次验证：31 项 JavaScript 测试通过；原生测试覆盖快照、旧存档、投喂确认、80 次并发写入、重启和跨天；模拟器中扩展注册、App Intent 和网页数据同步验证通过；手机真机架构编译通过，尚未在真机桌面验证。组件预览与自检结果位于 `output/apple/widgets.png`、`output/apple/widget-smoke.json`。
-
-
-桌面锦鲤短游动（iOS 17+）：池面可点击「逗鱼」，不增加投喂次数；中尺寸的投喂也会触发动作。鱼使用独立的头、后半身和尾鳍矢量层，尾鳍与后半身用低阻尼弹性动画产生多次往返，并与约 1.8 秒的前进、转向同时进行；不采用网页计时器或无限循环。系统开启减弱动态效果或降低亮度时使用静止姿态。小尺寸底部标题可打开完整池塘。动画的桌面播放仍由 WidgetKit 决定，iOS 16 不播放此效果。
-
-Debug 的 `BICHI_WIDGET_SWIM_TEST=1` 在应用退入后台后延迟 20 秒调用同一个逗鱼 Intent，便于在模拟器桌面录屏核对。此路径不进入 Release 构建。
+Debug 日志会输出组件读取的鱼数、品种和字体加载结果。`BICHI_WIDGET_STATIC=1` 可检查静态绘制；`BICHI_WIDGET_FONT_PROBE=1` 可对比实际 WidgetKit 中的字体布局，必须与预览开关一起使用。正常预览启动会关闭这两个诊断开关。计时文字使用示例的弹性布局，不能添加 `fixedSize`，否则应用内预览正常而实际桌面可能裁掉整条鱼。
 
 ### iOS 横屏与极简主页面
 
@@ -308,7 +301,7 @@ Debug 环境 `BICHI_BACKDROP_SELFTEST=1` 会逐套加载并检查同一渲染器
 鱼群页改为列表，每行只显示品种预览、数量、大小和颜色。新池塘默认前 6 个品种各 1 条，共 6 条；已有存档的数量不覆盖。「恢复默认」设置为前 6 个品种各 1 条、其余 0 条、标准大小及原色，再点「保存」应用。数量设为 0 可移出该品种，自选鱼总量现为 0–90 条；不再附加独立的青鲢住客。
 
 每个品种可统一调整 45%–150% 的大小，颜色选择器可调整鱼身主色，旁边的还原按钮恢复原色。颜色保留花纹、鳞片与明暗，随存档和桌面小组件保存。未触碰的大小、颜色不改动，保留下来的鱼继续保留原有名字、手绘花纹和吃食记录。「我的小伙伴」「单独添加与命名」及手绘工具暂时不显示，相关数据和高级工具代码保留。
-品种、数量、大小和颜色随原有存档保存，旧存档自动按锦鲤读取；未知品种安全回退锦鲤。iOS 桌面小组件同步读取品种与尺寸，并使用对应的原生简化造型。Apple Watch 仍为原有独立锦鲤池，尚未加入手机鱼群同步。
+品种、数量、大小和颜色随原有存档保存，旧存档自动按锦鲤读取；未知品种安全回退锦鲤。iOS 桌面小组件同步读取品种与尺寸，使用手表鱼体贴图生成的动画帧。Apple Watch 的鱼群同步与设置见下文手表部分。
 
 `npm test` 覆盖数量上限、输入校验、原有鱼保留、品种尺寸存档、多品种追食与游动稳定性、轮廓及纹理。Debug 的 `BICHI_FISH_SELFTEST=1` 会通过真实页面控件验证列表展示、隐藏高级工具、默认每种 3 条、数量限制、尺寸和颜色调整、恢复原色与跨页面保存同步，输出 Documents/fish-smoke.json；随后使用 `BICHI_FISH_REOPEN=1` 验证重启读取，输出 Documents/fish-reopen.json。自检会修改模拟器测试鱼群，仅在显式启用的 Debug 环境运行。
 
