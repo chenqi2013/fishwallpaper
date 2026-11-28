@@ -34,6 +34,7 @@ final class PondDesign {
                 case "close": line(canvas,7,7,17,17);line(canvas,17,7,7,17);break;
                 case "plus": line(canvas,6,12,18,12);line(canvas,12,6,12,18);break;
                 case "minus": line(canvas,6,12,18,12);break;
+                case "down": line(canvas,6,9,12,15);line(canvas,12,15,18,9);break;
                 case "chevron": line(canvas,9,6,15,12);line(canvas,15,12,9,18);break;
                 case "check": line(canvas,5,12,10,17);line(canvas,10,17,19,7);break;
                 case "reset":

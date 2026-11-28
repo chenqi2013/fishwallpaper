@@ -117,7 +117,7 @@ final class PondNativeUI {
     }
     private Button iconButton(String icon,String label,Runnable action){
         Button b=button("",action);b.setPadding(dp(10),dp(10),dp(10),dp(10));b.setContentDescription(label);
-        b.setCompoundDrawables(PondDesign.icon(icon,INK,dp(20)),null,null,null);
+        b.setForeground(PondDesign.icon(icon,INK,dp(20)));b.setForegroundGravity(Gravity.CENTER);
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x3366d1e0),shape(0x122ba3be,12,0x224c8097),null));
         b.setLayoutParams(new LinearLayout.LayoutParams(dp(40),dp(40)));return b;
     }
@@ -147,7 +147,6 @@ final class PondNativeUI {
     private void divider(LinearLayout parent){View line=new View(activity);line.setBackgroundColor(Color.argb(30,220,240,255));parent.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));}
     private void showMenu(){
         if(!ready)return;LinearLayout actions=column();actions.setPadding(dp(8),dp(8),dp(8),dp(8));actions.setBackground(surface());
-        TextView caption=text("AQUALUME",10,MUTED);caption.setLetterSpacing(.16f);caption.setPadding(dp(14),dp(8),dp(14),dp(10));actions.addView(caption);
         menuEntry(actions,"鱼群","数量、大小与颜色","fish",()->{popup.dismiss();open(true);});
         divider(actions);menuEntry(actions,"设置","水景、声音与互动","settings",()->{popup.dismiss();open(false);});
         popup=new PopupWindow(actions,dp(236),-2,true);popup.setBackgroundDrawable(shape(NAVY,24,0));popup.setElevation(dp(20));popup.setOutsideTouchable(true);popup.showAsDropDown(menu,-dp(188),dp(10));
@@ -208,15 +207,15 @@ final class PondNativeUI {
         TextView number=text(String.valueOf(r.optInt("count")),18,INK);number.setGravity(Gravity.CENTER);number.setTypeface(Typeface.create("sans-serif-medium",0));number.setMinWidth(dp(42));
         Button minus=iconButton("minus","减少数量",()->changeCount(r,-1,number));Button plus=iconButton("plus","增加数量",()->changeCount(r,1,number));stepper.addView(minus);stepper.addView(number);stepper.addView(plus);quantity.addView(stepper);editor.addView(quantity);
         slider(editor,"体型大小",r.optDouble("size",1),.5,5,.01,true,value->{put(r,"size",value);put(r,"resize",true);dirty=true;});
-        LinearLayout range=horizontal();weight(range,text("50%",10,MUTED));Button resetSize=button("↺  100%",()->{put(r,"size",1);put(r,"resize",true);dirty=true;select(index);});range.addView(resetSize);TextView upper=text("500%",10,MUTED);upper.setGravity(Gravity.RIGHT);weight(range,upper);editor.addView(range);
+        LinearLayout range=horizontal();weight(range,text("50%",10,MUTED));Button resetSize=button("100%",()->{put(r,"size",1);put(r,"resize",true);dirty=true;select(index);});resetSize.setCompoundDrawables(PondDesign.icon("reset",ACCENT,dp(15)),null,null,null);resetSize.setCompoundDrawablePadding(dp(6));range.addView(resetSize);TextView upper=text("500%",10,MUTED);upper.setGravity(Gravity.RIGHT);weight(range,upper);editor.addView(range);
         LinearLayout colorRow=horizontal();weight(colorRow,text("鱼身颜色",13,MUTED));colorControl=button("",()->showColor(r));colorRow.addView(colorControl);editor.addView(colorRow);updateColorControl(r);
         Button resetColor=button("恢复原色",()->{put(r,"color",null);put(r,"recolor",true);put(r,"preview",r.optString("naturalPreview"));dirty=true;showPreview(r);});resetColor.setCompoundDrawables(PondDesign.icon("reset",ACCENT,dp(15)),null,null,null);resetColor.setCompoundDrawablePadding(dp(6));editor.addView(resetColor);
         TextView note=text("100% 为默认体型 · 数量为 0 时移出",10,MUTED);note.setPadding(0,dp(6),0,dp(6));editor.addView(note);
     }
     private void updateColorControl(JSONObject r){
         if(colorControl==null||!r.optString("id").equals(selected))return;String hex=r.isNull("color")?r.optString("base"):r.optString("color");
-        colorControl.setText(r.isNull("color")?"原色  ›":hex.toUpperCase(java.util.Locale.ROOT)+"  ›");colorControl.setTextSize(12);colorControl.setTypeface(Typeface.MONOSPACE);
-        try{GradientDrawable dot=shape(Color.parseColor(hex),10,0x88ffffff);dot.setSize(dp(18),dp(18));dot.setBounds(0,0,dp(18),dp(18));colorControl.setCompoundDrawables(dot,null,null,null);colorControl.setCompoundDrawablePadding(dp(8));}catch(IllegalArgumentException ignored){}
+        colorControl.setText(r.isNull("color")?"原色":hex.toUpperCase(java.util.Locale.ROOT));colorControl.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);colorControl.setTextSize(12);colorControl.setTypeface(Typeface.MONOSPACE);
+        try{GradientDrawable dot=shape(Color.parseColor(hex),10,0x88ffffff);dot.setSize(dp(18),dp(18));dot.setBounds(0,0,dp(18),dp(18));colorControl.setCompoundDrawables(dot,null,PondDesign.icon("chevron",MUTED,dp(18)),null);colorControl.setCompoundDrawablePadding(dp(8));}catch(IllegalArgumentException ignored){}
     }
     private void changeCount(JSONObject r,int delta,TextView number){put(r,"count",Math.max(0,Math.min(maxFish,r.optInt("count")+delta)));number.setText(String.valueOf(r.optInt("count")));counts.get(r.optString("id")).setText(r.optInt("count")+" 条");dirty=true;updateTotal();}
     private void updateTotal(){int total=0;for(int i=0;i<rows.length();i++)total+=row(i).optInt("count");totalLabel.setText("共 "+total+" / "+maxFish+" 条"+(total>maxFish?" · 请减少数量":total==0?" · 保存后清空鱼群":""));totalLabel.setTextColor(total>maxFish?Color.rgb(255,130,130):MUTED);saveButton.setEnabled(total<=maxFish&&!saving);}
@@ -267,14 +266,14 @@ final class PondNativeUI {
     private void choices(LinearLayout parent,String title,String key,JSONArray options){
         LinearLayout line=horizontal();weight(line,text(title,15,INK));Button choice=button("",()->{});line.addView(choice);parent.addView(line);
         int selectedIndex=0;String[] labels=new String[options.length()];for(int i=0;i<options.length();i++){JSONObject option=options.optJSONObject(i);labels[i]=option.optString("name");if(option.optString("id").equals(settings.optString(key)))selectedIndex=i;}
-        choice.setText(labels[selectedIndex]+"  ⌄");choice.setTextColor(INK);choice.setBackground(new RippleDrawable(ColorStateList.valueOf(0x2266d1e0),shape(0x082ba3be,12,0x255e91a5),null));
+        choice.setText(labels[selectedIndex]);choice.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);choice.setCompoundDrawables(null,null,PondDesign.icon("down",MUTED,dp(18)),null);choice.setCompoundDrawablePadding(dp(10));choice.setTextColor(INK);choice.setBackground(new RippleDrawable(ColorStateList.valueOf(0x2266d1e0),shape(0x082ba3be,12,0x255e91a5),null));
         choice.setOnClickListener(v->showChoices(title,key,options,choice));
     }
     private void showChoices(String title,String key,JSONArray options,Button selectedButton){
         Dialog d=new Dialog(activity);auxiliaryDialog=d;String icon=key.equals("music")?"music":key.equals("quality")?"display":"water";
         LinearLayout shell=modalShell(title,"轻点选用，立即生效",icon,d::dismiss);LinearLayout list=column();list.setPadding(dp(14),dp(8),dp(14),dp(14));View selectedRow=null;
         for(int i=0;i<options.length();i++){JSONObject option=options.optJSONObject(i);String id=option.optString("id");boolean checked=id.equals(settings.optString(key));LinearLayout row=horizontal();row.setPadding(dp(14),dp(13),dp(14),dp(13));row.setBackground(new RippleDrawable(ColorStateList.valueOf(0x2266d1e0),shape(checked?0x1837b8c6:Color.TRANSPARENT,14,checked?0x555dc2d0:0),null));LinearLayout labels=column();labels.addView(text(option.optString("name"),15,checked?ACCENT:INK));String note=choiceNote(id);if(!note.isEmpty()){TextView description=text(note,11,MUTED);description.setPadding(0,dp(5),0,0);labels.addView(description);}weight(row,labels);
-            ImageView check=new ImageView(activity);check.setPadding(dp(3),dp(3),dp(3),dp(3));check.setImageDrawable(checked?PondDesign.icon("check",NAVY,dp(16)):null);check.setBackground(shape(checked?ACCENT:Color.TRANSPARENT,20,checked?0:0x44648496));row.addView(check,new LinearLayout.LayoutParams(dp(22),dp(22)));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.setMargins(0,dp(3),0,dp(3));list.addView(row,rp);row.setSelected(checked);row.setContentDescription(option.optString("name")+(checked?"，已选择":""));row.setOnClickListener(v->{updateSetting(key,id);selectedButton.setText(option.optString("name")+"  ⌄");d.dismiss();});if(checked)selectedRow=row;
+            ImageView check=new ImageView(activity);check.setPadding(dp(3),dp(3),dp(3),dp(3));check.setImageDrawable(checked?PondDesign.icon("check",NAVY,dp(16)):null);check.setBackground(shape(checked?ACCENT:Color.TRANSPARENT,20,checked?0:0x44648496));row.addView(check,new LinearLayout.LayoutParams(dp(22),dp(22)));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.setMargins(0,dp(3),0,dp(3));list.addView(row,rp);row.setSelected(checked);row.setContentDescription(option.optString("name")+(checked?"，已选择":""));row.setOnClickListener(v->{updateSetting(key,id);selectedButton.setText(option.optString("name"));d.dismiss();});if(checked)selectedRow=row;
         }
         ScrollView scroller=scroll(list);shell.addView(scroller,new LinearLayout.LayoutParams(-1,0,1));present(d,shell,460,420);View target=selectedRow;if(target!=null)scroller.post(()->scroller.smoothScrollTo(0,Math.max(0,target.getTop()-dp(80))));
     }
