@@ -64,7 +64,7 @@
     {id:'rivertank',category:'aquarium',fullTank:true,name:'溪流卵石缸',note:'正面全景 · 溪流石景',water:[0.32,0.49,0.43],caustic:0.15},
     {id:'terracetank',category:'aquarium',fullTank:true,name:'梯田山水缸',note:'正面全景 · 层叠山水',water:[0.32,0.49,0.43],caustic:0.15}
   ].map(t=>Object.freeze({...t,image:t.image||`assets/backgrounds/${t.id}.jpg`,thumbnail:t.id==='lotus'?'assets/pond.jpg':`assets/backgrounds/thumbs/${t.id}.jpg`,pond:!!t.pond}));
-  const DEFAULT_ID='coral';
+  const DEFAULT_ID='crystal';
   const byId=new Map(THEMES.map(t=>[t.id,t]));
   const get=id=>byId.get(id)||byId.get(DEFAULT_ID);
   const valid=id=>byId.has(id);

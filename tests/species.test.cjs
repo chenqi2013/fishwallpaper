@@ -38,7 +38,7 @@ test('品种数量配置保留既有鱼身份、命名、花纹和吃食记录�
 });
 test('数量越界、非整数或重复品种的整组配置被拒绝且不修改鱼群',()=>{
   const fish=[createSpeciesFish('koi',0)],before=JSON.stringify(fish);
-  const bad=[plans({koi:MAX_FISH+1}),plans({koi:MAX_FISH,betta:1}),plans({koi:1.5}),plans({koi:-2}),plans({koi:1},{koi:Infinity}),plans({koi:1},{koi:2})];
+  const bad=[plans({koi:MAX_FISH+1}),plans({koi:MAX_FISH,betta:1}),plans({koi:1.5}),plans({koi:-2}),plans({koi:1},{koi:Infinity}),plans({koi:1},{koi:6})];
   const duplicate=plans({koi:1});duplicate[10]={...duplicate[0]};bad.push(duplicate);
   for(const p of bad){assert.throws(()=>configureSchool(fish,p));assert.equal(JSON.stringify(fish),before);}
   assert.equal(configureSchool(fish,plans({neon:MAX_FISH})).fish.length,MAX_FISH);
@@ -103,12 +103,15 @@ test('新增鱼具有独立轮廓、身体配色与尾鳍贴图，均在图集�
   }
   assert.equal(signatures.size,40);
 });
-test('新池塘所有品种默认一条，多个宿主首次创建得到相同身份与外观',()=>{
+test('新池塘仅前六个品种各一条，已有存档与空鱼群保持原配置',()=>{
   const first=core.createDefaultSchool(),second=core.createDefaultSchool();
-  assert.equal(first.length,41);assert.deepEqual(first,second);
-  for(const s of SPECIES){assert.equal(s.defaultCount,1);assert.equal(first.filter(f=>f.species===s.id).length,1);}
+  assert.equal(first.length,6);assert.deepEqual(first,second);
+  for(const [index,s] of SPECIES.entries()){const count=index<6?1:0;assert.equal(s.defaultCount,count);assert.equal(first.filter(f=>f.species===s.id).length,count);}
   const saved=sanitizeSave(JSON.parse(JSON.stringify({fish:first})));
-  assert.equal(saved.fish.length,41);assert.equal(configureSchool(saved.fish,plans(Object.fromEntries(SPECIES.map(s=>[s.id,s.defaultCount]))  )).fish.length,41);
+  assert.equal(saved.fish.length,6);assert.equal(configureSchool(saved.fish,plans(Object.fromEntries(SPECIES.map(s=>[s.id,s.defaultCount]))  )).fish.length,6);
+  const old=SPECIES.map((s,i)=>({...createSpeciesFish(s.id,i),color:'#457bdd',size:s.size*2}));
+  assert.deepEqual(sanitizeSave({fish:old}).fish.map(f=>[f.id,f.size,f.color]),old.map(f=>[f.id,f.size,f.color]));
+  assert.deepEqual(sanitizeSave({fish:[]}).fish,[]);
 });
 test('扩容至90条后全部品种和最后一条鱼都能往返存档，渲染槽位覆盖常驻鱼',()=>{
   const fish=Array.from({length:MAX_FISH+4},(_,i)=>createSpeciesFish(SPECIES[i%SPECIES.length].id,i));

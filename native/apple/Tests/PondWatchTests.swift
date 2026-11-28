@@ -6,11 +6,11 @@ struct PondWatchTests {
     static func main() throws {
         func expect(_ value: Bool, _ message: String) { precondition(value, message) }
         let standard = PondInteractionSettings()
-        expect(standard.feedOn && standard.speed == 1 && !standard.night && standard.background == "coral", "Fresh Watch matches phone defaults")
+        expect(standard.feedOn && standard.speed == 1 && !standard.night && standard.background == "crystal", "Fresh Watch matches phone defaults")
         let off = PondInteractionSettings(webSave: #"{"settings":{"feedOn":false,"speed":1.4,"night":true,"background":"cenote"}}"#)!
         expect(!off.feedOn && off.speed == 1.4 && off.night && off.background == "cenote", "Parse phone preferences")
         let limits = PondInteractionSettings(webSave: #"{"settings":{"speed":99,"background":"invalid"}}"#)!
-        expect(limits.speed == 2 && limits.background == "coral" && limits.feedOn, "Validate incoming preferences")
+        expect(limits.speed == 2 && limits.background == "crystal" && limits.feedOn, "Validate incoming preferences")
         expect(PondInteractionSettings(webSave: "invalid") == nil && PondInteractionSettings(webSave: "{}") == nil, "Reject malformed phone saves")
         expect(PondInteractionSettings.backgrounds.count == 60, "All selected backgrounds supported")
         for id in PondInteractionSettings.backgrounds {

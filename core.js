@@ -53,7 +53,7 @@
     {"id":"mandarin","name":"青蛙鱼","note":"蓝橙迷宫纹 · 扇形胸鳍","size":0.66,"width":8.5,"length":57,"peak":0.3,"tail":"round","finScale":1.6,"cruise":0.55,"beat":0.9,"base":"#21879b","spot":"#de8935","fin":"#3e9c9f","school":false,"defaultCount":1,"realistic":true},
     {"id":"chromis","name":"蓝绿雀鲷","note":"青蓝珠光 · 细鳞燕尾","size":0.58,"width":7.4,"length":58,"peak":0.42,"tail":"fork","finScale":0.8,"cruise":1.2,"beat":1.4,"base":"#6bb8b0","spot":"#85d4da","fin":"#90bfc2","school":true,"defaultCount":1,"realistic":true},
     {"id":"firefish","name":"雷达鱼","note":"珍珠白头 · 朱红尾身","size":0.6,"width":5.9,"length":68,"peak":0.35,"tail":"lyre","finScale":0.8,"cruise":0.9,"beat":1.2,"base":"#eee5ce","spot":"#c94a42","fin":"#c9564b","school":false,"defaultCount":1,"realistic":true}
-  ].map(s=>Object.freeze({...s,defaultCount:1}));
+  ].map((s,index)=>Object.freeze({...s,defaultCount:index<6?1:0}));
   const MAX_FISH = 90;
   const speciesByID=new Map(SPECIES.map(s=>[s.id,s]));
   const speciesInfo = id => speciesByID.get(id) || SPECIES[0];
@@ -91,7 +91,7 @@
     if(!Array.isArray(plans)||plans.length!==SPECIES.length)throw Error('请为每种鱼填写数量');
     const bySpecies=new Map();
     for(const p of plans){
-      if(!SPECIES.some(s=>s.id===p.species)||bySpecies.has(p.species)||!Number.isInteger(p.count)||p.count<0||p.count>MAX_FISH||!Number.isFinite(p.size)||p.size<.45||p.size>1.5)throw Error(`数量需为 0–${MAX_FISH} 的整数，大小需在 45%–150% 之间`);
+      if(!SPECIES.some(s=>s.id===p.species)||bySpecies.has(p.species)||!Number.isInteger(p.count)||p.count<0||p.count>MAX_FISH||!Number.isFinite(p.size)||p.size<Math.min(.45,speciesInfo(p.species).size*.5)||p.size>Math.max(1.5,speciesInfo(p.species).size*5))throw Error(`数量需为 0–${MAX_FISH} 的整数，大小需在该品种默认体型的 50%–500% 之间`);
       if(p.color!=null&&!validFishColor(p.color))throw Error('请选择有效的鱼身颜色');
       bySpecies.set(p.species,p);
     }
@@ -327,7 +327,7 @@
     if(!data||!Array.isArray(data.fish)) return null;
     const fish=data.fish.slice(0,MAX_FISH).filter(f=>f&&typeof f.name==='string').map((f,i)=>{
       const defaults=createFish(i,randomSeed(i+8));
-      return {...defaults,...(validFishColor(f.color)?{color:f.color.toLowerCase()}:{}),species:speciesInfo(f.species).id,id:typeof f.id==='string'?f.id.slice(0,80):defaults.id,name:f.name.trim().slice(0,12)||defaults.name,palette:Number.isInteger(f.palette)?clamp(f.palette,0,PALETTES.length-1):0,size:clamp(Number(f.size)||.8,.45,1.5),seed:Number.isFinite(f.seed)?f.seed:defaults.seed,eaten:clamp(Math.floor(Number(f.eaten)||0),0,9999999),marks:Array.isArray(f.marks)?f.marks.slice(0,400).filter(m=>m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.r)&&/^#[0-9a-f]{6}$/i.test(m.color)).map(m=>({x:clamp(m.x,-32,32),y:clamp(m.y,-16,16),r:clamp(m.r,1,8),color:m.color})):[]};
+      return {...defaults,...(validFishColor(f.color)?{color:f.color.toLowerCase()}:{}),species:speciesInfo(f.species).id,id:typeof f.id==='string'?f.id.slice(0,80):defaults.id,name:f.name.trim().slice(0,12)||defaults.name,palette:Number.isInteger(f.palette)?clamp(f.palette,0,PALETTES.length-1):0,size:clamp(Number(f.size)||.8,Math.min(.45,speciesInfo(f.species).size*.5),Math.max(1.5,speciesInfo(f.species).size*5)),seed:Number.isFinite(f.seed)?f.seed:defaults.seed,eaten:clamp(Math.floor(Number(f.eaten)||0),0,9999999),marks:Array.isArray(f.marks)?f.marks.slice(0,400).filter(m=>m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.r)&&/^#[0-9a-f]{6}$/i.test(m.color)).map(m=>({x:clamp(m.x,-32,32),y:clamp(m.y,-16,16),r:clamp(m.r,1,8),color:m.color})):[]};
     });
     return (fish.length||data.fish.length===0)?{fish,settings:data.settings&&typeof data.settings==='object'?data.settings:{},daily:data.daily}:null;
   }

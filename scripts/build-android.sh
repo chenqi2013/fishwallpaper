@@ -14,8 +14,10 @@ if [[ -n "${ANDROID_BUILD:-}" || -d "$HOME/android-build/bt/android-14" ]]; then
   AJ="$SDK_ROOT/plat/android-34/android.jar"
 else
   SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
-  JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 17)}"
+  JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 17 2>/dev/null || true)}"
+  [[ -x "$JAVA_HOME/bin/javac" ]] || JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
   BT="$SDK_ROOT/build-tools/34.0.0"
+  [[ -x "$BT/aapt2" ]] || BT="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
   AJ="$SDK_ROOT/platforms/android-34/android.jar"
 fi
 [[ -x "$JAVA_HOME/bin/javac" && -x "$BT/aapt2" && -f "$AJ" ]] || { print -u2 '缺少 JDK 17、Android SDK Platform 34 或 Build Tools 34.0.0'; exit 1; }
@@ -30,6 +32,7 @@ rm -rf assets && mkdir -p assets/assets
 for f in index.html app.js core.js themes.js art.js gl.js scene.js audio.js style.css; do cp "$ROOT/$f" assets/; done
 cp "$ROOT/assets/pond.jpg" "$ROOT/assets/pond-data.js" "$ROOT/assets/themes-data.js" "$ROOT/assets/favicon.png" assets/assets/
 cp -R "$ROOT/assets/backgrounds" assets/assets/
+node "$ROOT/scripts/prepare-android-native.mjs"
 
 # Keep the signing key between builds, so a new APK installs over the old one without losing the pond.
 [[ -f build/bichi.keystore ]] && cp build/bichi.keystore "$ROOT/android/.bichi.keystore.keep"
@@ -40,7 +43,7 @@ rm -rf build && mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" link -o build/unsigned.apk -I "$AJ" --manifest AndroidManifest.xml -A assets build/res.zip \
   --min-sdk-version 24 --target-sdk-version 34
 javac --release 11 -Xlint:all -Xlint:-options -classpath "$AJ" -d build/classes java/com/anyukang/fishpet/*.java
-"$BT/d8" --release --lib "$AJ" --output build/dex $(find build/classes -name '*.class')
+"$BT/d8" --release --min-api 24 --lib "$AJ" --output build/dex $(find build/classes -name '*.class')
 (cd build/dex && zip -q -X ../unsigned.apk classes.dex)
 "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
 

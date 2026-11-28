@@ -19,7 +19,7 @@ struct PondWidgetSnapshot {
     var lastFeed: Date?
     var hasPond = false
     var motionRevision = 0
-    var background = "coral"
+    var background = "crystal"
     static var preview: Self {
         .init(fish: (0..<24).map { WidgetFish(id: "preview-\($0)", name: "锦鲤", palette: $0 % 7, seed: Double($0), size: 1) }, hasPond: true)
     }
@@ -98,7 +98,7 @@ struct PondWidgetStore {
             let candidate = row["color"] as? String
             let color = candidate?.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil ? candidate?.lowercased() : nil
             return WidgetFish(id: row["id"] as? String ?? "koi-\(index)", name: row["name"] as? String ?? "锦鲤",
-                       palette: row["palette"] as? Int ?? 0, seed: row["seed"] as? Double ?? 0, size: min(1.5, max(0.45, row["size"] as? Double ?? 1)), species: species, color: color)
+                       palette: row["palette"] as? Int ?? 0, seed: row["seed"] as? Double ?? 0, size: min(6, max(0.2, row["size"] as? Double ?? 1)), species: species, color: color)
         }
         let daily = raw["daily"] as? [String: Any] ?? [:]
         let receipt = raw["widgetDaily"] as? [String: Any] ?? [:]

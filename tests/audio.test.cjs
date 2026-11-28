@@ -23,7 +23,7 @@ test('10种水声、8种音乐与实际下拉菜单数据一致，没有关闭�
   assert.deepEqual(project.general.properties.watertype.options.map(o=>o.value),Array.from(audio.WATERS));
   assert.deepEqual(project.general.properties.music.options.map(o=>o.value),Array.from(audio.MUSIC));
   const engine=new audio.PondAudio();engine.configure({music:'off',waterType:'off'});
-  assert.equal(engine.opts.music,'guqin');assert.equal(engine.opts.waterType,'stream');
+  assert.equal(engine.opts.music,'guqin');assert.equal(engine.opts.waterType,'bubbles');
 });
 test('全部水声生成有限、非静音且不削波的双声道循环',()=>{
   for(const id of audio.WATERS){
@@ -39,6 +39,39 @@ test('海浪有起伏，洞穴有稀疏回声，深水音色比喷泉柔和',()=
   assert.ok(Math.max(...windows)>Math.min(...windows)*1.8);
   assert.ok(peak(cave)/rms(cave)>peak(fountain)/rms(fountain)*1.3);
   assert.ok(roughness(deep)<roughness(fountain)*.5);
+});
+test('洞穴水滴保留安静间隙，不被连续水流填满',()=>{
+  for(const id of ['cave']){
+    for(const data of waters.get(id)){
+      const quiet=data.reduce((count,value)=>count+(Math.abs(value)<1e-6),0)/data.length;
+      assert.ok(quiet>.1,`${id}水滴之间应安静，而非持续播放底噪`);
+    }
+  }
+});
+// A windowed frequency-energy measurement at the real playback sample rate.
+function highBandShare(data,sr){
+  const n=2048,offset=Math.floor(sr*.37);
+  const frame=Float64Array.from(data.subarray(offset,offset+n),(v,i)=>v*(.5-.5*Math.cos(2*Math.PI*i/(n-1))));
+  let total=0,high=0;
+  for(let k=1;k<n/2;k++){
+    const coefficient=2*Math.cos(2*Math.PI*k/n);let a=0,b=0;
+    for(const value of frame){const next=value+coefficient*a-b;b=a;a=next;}
+    const energy=Math.max(0,a*a+b*b-coefficient*a*b);
+    total+=energy;if(k*sr/n>=4000)high+=energy;
+  }
+  return high/Math.max(total,1e-20);
+}
+test('实际播放的十种水声都有足够响度，同时限制4kHz以上的刺耳高频',()=>{
+  const engine=new audio.PondAudio();engine.buffer=(_,make)=>make();
+  for(const id of audio.WATERS){
+    const [sr,channels]=engine.loopBuffer(id==='bamboo'?'trickle':id);
+    assert.equal(sr,22050);
+    for(const channel of channels){
+      assert.ok(rms(channel)>(id==='cave'?.03:.075),`${id}不能只剩下微弱水滴`);
+      assert.ok(peak(channel)<.81,id);
+      assert.ok(highBandShare(channel,sr)<.001,`${id}高频沙声能量应低于0.1%`);
+    }
+  }
 });
 test('新增五种音乐音符有可见音量与平滑起止，生成结果各不相同',()=>{
   const hashes=new Set();

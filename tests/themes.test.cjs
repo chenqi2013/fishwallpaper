@@ -31,9 +31,9 @@ test('背景选择器显示分组数量，按当前背景展开系列',()=>{
     assert.equal((html.match(/ hidden>/g)||[]).length,2);
   }
 });
-test('60 套背景有独立素材与缩略图，未知或无背景配置时默认珊瑚浅海',()=>{
+test('60 套背景有独立素材与缩略图，未知或无背景配置时默认琉璃蓝晶缸',()=>{
   assert.equal(themes.THEMES.length,60);assert.equal(new Set(themes.THEMES.map(t=>t.id)).size,60);
-  assert.equal(themes.get(undefined).id,'coral');assert.equal(themes.get('../invalid').id,'coral');
+  assert.equal(themes.get(undefined).id,'crystal');assert.equal(themes.get('../invalid').id,'crystal');
   assert.equal(themes.valid('../invalid'),false);
   for(const t of themes.THEMES){
     for(const asset of [t.image,t.thumbnail]){

@@ -5,7 +5,7 @@ struct PondInteractionSettings: Codable, Equatable {
     var feedOn = true
     var speed = 1.0
     var night = false
-    var background = "coral"
+    var background = "crystal"
     static let backgrounds = ["lotus", "coral", "lagoon", "kelp", "stream", "amazon", "aquascape", "zen", "deep", "starlight", "dutch", "bonsai", "dragonstone", "mangrove", "cenote", "tidepool", "volcanic", "ruins", "sakura", "autumn", "pearl", "shipwreck", "crystal", "pottery", "seashell", "glassgarden", "reefroom", "foresttank", "neontank", "rocktank", "bamboo", "iris", "waterlily", "willow", "maplepond", "pebblepond", "fernpond", "lotusbud", "goldenpond", "moonpond", "springpond", "reedpond", "plumpond", "copperpond", "anemone", "seagrass", "bluecoral", "pinkreef", "seacave", "atoll", "lavareef", "sponge", "fanreef", "ambersea", "arcticsea", "paludarium", "pagodatank", "redplanttank", "rivertank", "terracetank"]
 
     init() {}

@@ -19,16 +19,65 @@ struct PondApp: App {
 
 private struct PondScreen: View {
     @State private var fullscreen = false
+    @StateObject private var nativeUI = PondNativeModel()
+    @State private var panel: PondNativePanel?
+    #if DEBUG
+    @State private var openedDebugPanel = false
+    #endif
     var body: some View {
-        PondView(fullscreen: $fullscreen).ignoresSafeArea().statusBarHidden(true)
+        ZStack(alignment: .topTrailing) {
+            PondView(fullscreen: $fullscreen, nativeUI: nativeUI).ignoresSafeArea()
+                .accessibilityHidden(panel != nil)
+            Menu {
+                Button { panel = .fish } label: { Label("鱼群", systemImage: "fish") }
+                Button { panel = .settings } label: { Label("设置", systemImage: "gearshape") }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 23, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 48, height: 48)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().stroke(.white.opacity(0.18)))
+            }
+            .accessibilityLabel("更多操作")
+            .accessibilityIdentifier("pond.native.menu")
+            .accessibilityHidden(panel != nil)
+            .padding(.top, 12).padding(.trailing, 16)
+        }
+            .statusBarHidden(true)
             .persistentSystemOverlays(fullscreen ? .hidden : .automatic)
+            .preferredColorScheme(.dark)
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                nativeUI.flushSettings()
+            }
+            .overlay {
+                if let selected = panel {
+                    PondNativeDialog(model: nativeUI, panel: selected) { panel = nil }
+                        .transition(.opacity)
+                }
+            }
+            .onChange(of: panel) { value in nativeUI.setPanelOpen(value != nil) }
+            .animation(.easeOut(duration: 0.18), value: panel)
+            .onReceive(nativeUI.$settings) { settings in
+                #if DEBUG
+                if settings != nil, !openedDebugPanel,
+                   let name = ProcessInfo.processInfo.environment["BICHI_NATIVE_PANEL"],
+                   let requested = PondNativePanel(rawValue: name) {
+                    openedDebugPanel = true
+                    panel = requested
+                }
+                #endif
+            }
     }
 }
 
 struct PondView: UIViewControllerRepresentable {
     @Binding var fullscreen: Bool
+    let nativeUI: PondNativeModel
     func makeUIViewController(context: Context) -> PondController {
         let controller = PondController(), binding = $fullscreen
+        controller.nativeUI = nativeUI
+        nativeUI.controller = controller
         controller.onFullscreen = { binding.wrappedValue = $0 }
         return controller
     }
@@ -63,6 +112,16 @@ final class PondController: UIViewController, WKNavigationDelegate {
     private let errorLabel = UILabel()
     private var fullscreen = false
     var onFullscreen: ((Bool) -> Void)?
+    weak var nativeUI: PondNativeModel?
+    func nativeRequest(_ command: String, payload: [String: Any] = [:], completion: @escaping (Result<String, Error>) -> Void) {
+        web.callAsyncJavaScript("return await window.pondNative.request(command, payload)",
+            arguments: ["command": command, "payload": payload], in: nil, in: .page) { result in
+            completion(result.flatMap { value in
+                guard let raw = value as? String else { return .failure(PondNativeError.invalidResponse) }
+                return .success(raw)
+            })
+        }
+    }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { fullscreen }
@@ -81,12 +140,15 @@ final class PondController: UIViewController, WKNavigationDelegate {
         if startupCase != nil { config.websiteDataStore = .nonPersistent() }
         #endif
         config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
         config.ignoresViewportScaleLimits = false
         if startupCase == nil { config.userContentController.add(SaveHandler(), name: "pond") }
         config.userContentController.add(PondUIHandler(self), name: "pondUI")
         config.userContentController.addUserScript(WKUserScript(
             source: "document.documentElement.classList.add('ios-app');",
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        config.userContentController.addUserScript(WKUserScript(source: PondNativeBridge.source,
+            injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         // Keep a native backup as well as WKWebView's persistent local storage.
         var restoredRaw = UserDefaults.standard.string(forKey: "pondBackup") ?? (try? PondWidgetStore().backup())
         #if DEBUG
@@ -171,9 +233,13 @@ final class PondController: UIViewController, WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         errorLabel.isHidden = true
         syncWidgetFeeds()
+        nativeUI?.reload()
         #if DEBUG
+        if ProcessInfo.processInfo.environment["BICHI_NATIVE_SELFTEST"] == "1" {
+            runNativeUISmoke()
+        }
         if let startupCase = ProcessInfo.processInfo.environment["BICHI_STARTUP_CASE"] {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.runStartupSmoke(expected: startupCase == "fresh" ? "coral" : startupCase) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.runStartupSmoke(expected: startupCase == "fresh" ? "crystal" : startupCase) }
         }
         if let mode = ProcessInfo.processInfo.environment["BICHI_WATCH_MODE"], ["on", "off"].contains(mode) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.runWatchSettingsSmoke(feedOn: mode == "on") }
@@ -199,15 +265,52 @@ final class PondController: UIViewController, WKNavigationDelegate {
         #endif
     }
     #if DEBUG
+    private func runNativeUISmoke() {
+        web.callAsyncJavaScript("""
+        const checks = {};
+        const original = JSON.parse(localStorage.getItem('bichi-pond-v1') || '{}');
+        const originalFish = simulation.fish.map(f => ({...f}));
+        const originalSettings = {...settings};
+        try {
+          const before = JSON.parse(await pondNative.request('snapshot'));
+          checks.catalog = before.species.length === SPECIES.length && before.themes.length === 60;
+          checks.webMenuHidden = getComputedStyle(document.querySelector('#app-menu')).display === 'none';
+          if (expectedFresh) checks.firstSix = before.fishCount === 6 && before.species.every((r,i) => r.count === (i < 6 ? 1 : 0));
+          const rawBeforePreview=localStorage.getItem('bichi-pond-v1'), colorBeforePreview=simulation.fish[0]?.color;
+          const blue=JSON.parse(await pondNative.request('preview',{species:'koi',color:'#457bdd'}));
+          const natural=JSON.parse(await pondNative.request('preview',{species:'koi',color:null}));
+          checks.colorPreview=blue.preview!==natural.preview && natural.preview===before.species[0].naturalPreview;
+          checks.previewUnsaved=localStorage.getItem('bichi-pond-v1')===rawBeforePreview && simulation.fish[0]?.color===colorBeforePreview;
+          const first = simulation.fish[0], eaten = first?.eaten;
+          const plans = before.species.map(r => ({species:r.id,count:r.count,size:r.size,resize:false,recolor:false}));
+          if(first){const row=plans.find(r=>r.species===(first.species||'koi'));row.size=1.23;row.resize=true;row.color='#457bdd';row.recolor=true;}
+          await pondNative.request('school',{plans});
+          checks.identity = !first || simulation.fish[0] === first && first.eaten >= eaten;
+          checks.appearance = !first || Math.abs(first.size - 1.23 * speciesInfo(first.species).size) < .00001 && first.color === '#457bdd';
+          await pondNative.request('settings',{feedOn:false,jumpOn:true,speed:.7,quality:'eco',background:'lotus'});
+          const stored=JSON.parse(localStorage.getItem('bichi-pond-v1'));
+          checks.settings = !feedMode && settings.jumpOn && settings.speed === .7 && settings.quality === 'eco';
+          checks.background = activeBackground === 'lotus' && stored.settings.background === 'lotus';
+          checks.saved = stored.settings.feedOn === false && (!first || stored.fish[0].color === '#457bdd');
+          await pondNative.request('panel',{open:true});checks.interactionBlocked=canvas.style.pointerEvents==='none';
+          await pondNative.request('panel',{open:false});checks.interactionRestored=canvas.style.pointerEvents==='';
+          return JSON.stringify({checks,renderer:renderer.kind});
+        } finally {
+          const restore={...original,fish:originalFish,settings:originalSettings,rev:Date.now()+100};
+          applyExternalSave(JSON.stringify(restore));persist();
+        }
+        """, arguments: ["expectedFresh": ProcessInfo.processInfo.environment["BICHI_STARTUP_CASE"] == "fresh"], in: nil, in: .page) { result in self.writeDebugReport(result, name: "native-ui-smoke.json") }
+    }
     private func runStartupSmoke(expected: String) {
         web.callAsyncJavaScript("""
         for(let i=0;i<60&&!renderer;i++)await new Promise(r=>setTimeout(r,100));
         openPanel('settings');
         const theme=PondThemes.get(expected),bootCSS=document.documentElement.style.getPropertyValue('--pond-bed-image');
         const checks={boot:window.POND_BOOT_BACKGROUND===expected,selected:activeBackground===expected,
-          setting:settings.background===expected,defaultCoral:defaults.background==='coral',
+          setting:settings.background===expected,defaultCrystal:defaults.background==='crystal',
           bootCSS:bootCSS.includes(theme.image),bedCSS:getComputedStyle(document.querySelector('.pond-bed')).backgroundImage.includes(theme.image),
           picker:document.querySelector('.background-tile[aria-checked=true]')?.dataset.background===expected,
+          jumpDefault:defaults.jumpOn===true,soundDefault:defaults.soundOn===true,waterDefault:defaults.waterType==='bubbles',
           rendered:!!renderer&&bedImage.complete};
         return JSON.stringify({checks,expected,boot:window.POND_BOOT_BACKGROUND,selected:activeBackground,renderer:renderer?.kind});
         """, arguments: ["expected":expected], in: nil, in: .page) { result in self.writeDebugReport(result, name: "startup-smoke.json") }

@@ -172,11 +172,11 @@ public class PondWallpaperService extends WallpaperService {
             SurfaceHolder holder = target;
             if (holder == null || width == 0) return;
             Bitmap pond;
-            String id = getSharedPreferences("pond", MODE_PRIVATE).getString("background", "coral");
-            String asset = "lotus".equals(id) ? "assets/pond.jpg" : "assets/backgrounds/" + (id != null && id.matches("[a-z]+") ? id : "coral") + ".jpg";
+            String id = getSharedPreferences("pond", MODE_PRIVATE).getString("background", "crystal");
+            String asset = "lotus".equals(id) ? "assets/pond.jpg" : "assets/backgrounds/" + (id != null && id.matches("[a-z]+") ? id : "crystal") + ".jpg";
             try (InputStream in = getAssets().open(asset)) { pond = BitmapFactory.decodeStream(in); }
             catch (Exception e) {
-                try (InputStream in = getAssets().open("assets/backgrounds/coral.jpg")) { pond = BitmapFactory.decodeStream(in); }
+                try (InputStream in = getAssets().open("assets/backgrounds/crystal.jpg")) { pond = BitmapFactory.decodeStream(in); }
                 catch (Exception ignored) { return; }
             }
             if (pond == null) return;

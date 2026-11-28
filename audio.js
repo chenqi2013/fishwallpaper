@@ -26,10 +26,6 @@
     return data;
   }
   const band = (d, lo, hi, sr) => onePole(onePole(d, hi, sr), lo, sr, true);
-  function mixInto(L, R, src, gain, pan = 0, lfo) {
-    const gl = Math.cos((pan + 1) * Math.PI / 4) * gain, gr = Math.sin((pan + 1) * Math.PI / 4) * gain;
-    for (let i = 0; i < src.length; i++) { const k = lfo ? lfo(i) : 1; L[i] += src[i] * gl * k; R[i] += src[i] * gr * k; }
-  }
   // A small air bubble closing at the surface: a sine whose pitch rises as it shrinks. Wraps around the loop.
   function bubble(L, R, sr, t0, f0, dur, amp, pan, rise) {
     const n = Math.floor(dur * sr * 3), start = Math.floor(t0 * sr), len = L.length, gl = Math.cos((pan + 1) * Math.PI / 4) * amp, gr = Math.sin((pan + 1) * Math.PI / 4) * amp;
@@ -41,14 +37,10 @@
     }
   }
   function normalize(L, R, peak) { let m = 1e-6; for (let i = 0; i < L.length; i++) m = Math.max(m, Math.abs(L[i]), Math.abs(R[i])); const k = peak / m; for (let i = 0; i < L.length; i++) { L[i] *= k; R[i] *= k; } }
-  // Periodic modulation with whole cycles over the loop, so it matches at the seam.
-  const loopLfo = (n, parts) => i => parts.reduce((v, [cycles, depth, ph]) => v + depth * Math.sin(TAU * cycles * i / n + ph), 1);
-
   const AMBIENT_SYNTH = {
     stream(sr) {
       const n = sr * 12, L = new Float32Array(n), R = new Float32Array(n);
-      for (const pan of [-.6, .6]) mixInto(L, R, band(noise(n), 260, 1500, sr), .32, pan, loopLfo(n, [[2, .22, 0], [5, .12, 1], [11, .06, 2]]));
-      mixInto(L, R, band(noise(n), 60, 260, sr), .5, 0);
+      // Clear water droplets only: a continuous noise bed sounds like speaker hiss.
       for (let t = 0; t < 12; t += rand(.004, .045)) {
         const f0 = 320 * Math.pow(2, rand(0, 2.3)), gurgle = Math.random() < .05;
         const count = gurgle ? 4 + Math.floor(rand(0, 6)) : 1;
@@ -56,10 +48,9 @@
       }
       normalize(L, R, .8); return [L, R];
     },
-    // Rain on the pond: a hiss, a low body of water noise and a crackle of drops; density sets light or heavy.
+    // Rain on the pond: individual drops only; density sets light or heavy.
     rain(sr, density) {
       const n = sr * 10, L = new Float32Array(n), R = new Float32Array(n);
-      for (const pan of [-.7, .7]) mixInto(L, R, band(noise(n), 900, 6500, sr), .06 + .14 * density, pan, loopLfo(n, [[3, .1, pan]]));
       const gap = .025 - .021 * density;
       for (let t = 0; t < 10; t += rand(gap * .2, gap)) {
         const f0 = 900 * Math.pow(2, rand(0, 2.2));
@@ -79,13 +70,11 @@
           for (let i = 0; i < m; i++) { const env = Math.sin(Math.PI * i / m) ** 2, v = Math.sin(TAU * f * (s + i) / sr) * env, k = (s + i) % n; L[k] += v * gl; R[k] += v * gr; }
         }
       }
-      mixInto(L, R, band(noise(n), 5200, 9000, sr), .018, 0, loopLfo(n, [[48, .6, 0]]));
       normalize(L, R, .7); return [L, R];
     },
-    // A mountain spring: a thin trickle and clear drops ringing in a rocky basin.
+    // A mountain spring: clear drops ringing in a rocky basin without a noise bed.
     spring(sr) {
       const n = sr * 10, L = new Float32Array(n), R = new Float32Array(n);
-      for (const pan of [-.5, .5]) mixInto(L, R, band(noise(n), 900, 3400, sr), .07, pan, loopLfo(n, [[7, .35, pan], [13, .2, 1]]));
       for (let t = 0; t < 10; t += rand(.07, .45)) {
         const f0 = 850 * Math.pow(2, rand(0, 1.5)), amp = rand(.12, .3), pan = rand(-.6, .6), dur = 14 / f0 + .02;
         bubble(L, R, sr, t, f0, dur, amp, pan, rand(.6, 1.4)); bubble(L, R, sr, t + .09, f0, dur, amp * .3, -pan, rand(.6, 1.4));
@@ -95,8 +84,6 @@
     // Water tumbling over a little ledge of stones: fuller, brighter and busy with bubbles.
     cascade(sr) {
       const n = sr * 12, L = new Float32Array(n), R = new Float32Array(n);
-      for (const pan of [-.7, .7]) mixInto(L, R, band(noise(n), 180, 5200, sr), .55, pan, loopLfo(n, [[3, .12, pan], [9, .06, 2]]));
-      mixInto(L, R, band(noise(n), 70, 220, sr), .35, 0, loopLfo(n, [[2, .1, 0]]));
       for (let t = 0; t < 12; t += rand(.002, .012)) { const f0 = 380 * Math.pow(2, rand(0, 2.4)); bubble(L, R, sr, t, f0, 12 / f0 + .005, .1 * Math.pow(Math.random(), 1.8), rand(-.9, .9), rand(.3, 1)); }
       normalize(L, R, .75); return [L, R];
     },
@@ -104,37 +91,31 @@
     lapping(sr) {
       const n = sr * 12, L = new Float32Array(n), R = new Float32Array(n), laps = [];
       for (let t = rand(0, .5); t < 12; t += rand(1.5, 3)) laps.push([t, rand(.6, 1), rand(-.6, .6)]);
-      for (const pan of [-.4, .4]) {
-        const d = band(noise(n), 90, 700, sr);
-        mixInto(L, R, d, .7, pan, i => { const t = i / sr; let e = .06; for (const [t0, a] of laps) { const u = ((t - t0) % 12 + 12) % 12; e += a * (u < .3 ? u / .3 : Math.exp(-(u - .3) / .7)); } return e; });
-      }
       for (const [t0, a, pan] of laps) for (let k = 0; k < 3; k++) { const f0 = rand(260, 620); bubble(L, R, sr, t0 + .25 + k * rand(.05, .2), f0, 14 / f0 + .03, .18 * a * rand(.4, 1), pan, rand(.3, .8)); }
       normalize(L, R, .6); return [L, R];
     },
-    // Long, overlapping ocean swells with a soft retreating wash.
+    // Low bubbling swells that rise and retreat without broadband surf hiss.
     ocean(sr) {
       const n=sr*16,L=new Float32Array(n),R=new Float32Array(n);
-      for(const pan of [-.7,.7]){
-        const swell=i=>.08+.92*(.5+.5*Math.sin(TAU*2*i/n+pan))**2;
-        mixInto(L,R,band(noise(n),55,420,sr),.65,pan,swell);
-        mixInto(L,R,band(noise(n),420,3600,sr),.35,pan,i=>swell(i)*(.8+.2*Math.sin(TAU*7*i/n)));
+      // Swelling clusters of low water bubbles instead of a continuous surf-noise bed.
+      for (const pan of [-.7, .7]) for (let t = 0; t < 16; t += rand(.045, .14)) {
+        const swell = .04 + .96 * (.5 + .5 * Math.sin(TAU * 2 * t / 16 + pan)) ** 3;
+        bubble(L, R, sr, t, rand(90, 320), rand(.08, .18), .12 * swell, pan, rand(.2, .6));
       }
       normalize(L,R,.65);return [L,R];
     },
     // Rounded air bubbles rising in small clusters through an aquarium.
     bubbles(sr) {
       const n=sr*12,L=new Float32Array(n),R=new Float32Array(n);
-      mixInto(L,R,band(noise(n),75,420,sr),.1,0,loopLfo(n,[[3,.2,0]]));
       for(let t=0;t<12;t+=rand(.3,.85)){
         const pan=rand(-.7,.7),f=rand(170,500);
         for(let k=0;k<3+Math.floor(rand(0,5));k++)bubble(L,R,sr,t+k*.065,f*rand(.85,1.4),rand(.06,.14),rand(.1,.26),pan,rand(.8,2.2));
       }
       normalize(L,R,.65);return [L,R];
     },
-    // A broad spray falling into a basin, with separate large splashes.
+    // Water droplets falling into a basin, with separate large splashes.
     fountain(sr) {
       const n=sr*12,L=new Float32Array(n),R=new Float32Array(n);
-      for(const pan of [-.65,.65])mixInto(L,R,band(noise(n),350,5200,sr),.26,pan,loopLfo(n,[[2,.15,pan],[9,.08,1]]));
       for(let t=0;t<12;t+=rand(.025,.085))bubble(L,R,sr,t,rand(550,1800),rand(.018,.045),rand(.06,.15),rand(-.8,.8),rand(.4,1.3));
       for(let t=.4;t<12;t+=rand(.5,1))bubble(L,R,sr,t,rand(200,400),.09,.13,rand(-.6,.6),.6);
       normalize(L,R,.65);return [L,R];
@@ -142,33 +123,72 @@
     // Sparse drips and increasingly distant reflections in a stone cave.
     cave(sr) {
       const n=sr*14,L=new Float32Array(n),R=new Float32Array(n);
-      mixInto(L,R,band(noise(n),100,480,sr),.025,0);
       for(let t=.2;t<14;t+=rand(.7,1.8)){
         const f=rand(550,1200),pan=rand(-.5,.5),amp=rand(.18,.3);
         for(const [delay,gain] of [[0,1],[.18,.36],[.46,.17],[.84,.07]])bubble(L,R,sr,t+delay,f,.055,amp*gain,delay?-pan:pan,.8);
       }
       normalize(L,R,.6);return [L,R];
     },
-    // Soft, dark underwater currents and an occasional distant bubble.
+    // Soft, low-pitched distant bubbles with quiet water between them.
     underwater(sr) {
       const n=sr*16,L=new Float32Array(n),R=new Float32Array(n);
-      for(const pan of [-.6,.6]){
-        mixInto(L,R,band(noise(n),55,240,sr),.45,pan,loopLfo(n,[[2,.3,pan],[5,.08,1]]));
-        mixInto(L,R,band(noise(n),180,850,sr),.12,pan,loopLfo(n,[[7,.18,2]]));
-      }
       for(let t=1;t<16;t+=rand(1.4,3.2))bubble(L,R,sr,t,rand(130,300),.14,.06,rand(-.8,.8),.3);
       normalize(L,R,.55);return [L,R];
     },
     // The thin stream feeding a bamboo spout (竹筒惊鹿), punctuated by live knocks.
     trickle(sr) {
       const n = sr * 10, L = new Float32Array(n), R = new Float32Array(n);
-      mixInto(L, R, band(noise(n), 1100, 4200, sr), .16, -.2, loopLfo(n, [[23, .3, 0], [41, .2, 1]]));
       for (let t = 0; t < 10; t += rand(.02, .09)) { const f0 = 1200 * Math.pow(2, rand(0, 1.3)); bubble(L, R, sr, t, f0, 10 / f0 + .004, .08 * Math.random(), rand(-.4, .1), rand(.4, 1)); }
       normalize(L, R, .5); return [L, R];
     }
   };
   const WATERS = Object.freeze(WATER_PRESETS.map(p=>p.id));
-  function renderWater(id,sr=22050){return AMBIENT_SYNTH[id==='bamboo'?'trickle':WATERS.includes(id)?id:'stream'](sr);}
+  // Keep the body of flowing water in the low/mid band. Four low-pass stages
+  // remove the bright noise tail that reads as hiss on a phone speaker.
+  const WATER_MIX = {
+    stream:     {flow:[130,1050,.085], cycles:3, floor:.5, cutoff:2300, rms:.14, drops:.65},
+    spring:     {flow:[240,1200,.045], cycles:7, floor:.1, cutoff:2800, rms:.11, drops:.85},
+    cascade:    {flow:[100,1450,.13], cycles:2, floor:.65, cutoff:2200, rms:.17, drops:.5},
+    lapping:    {flow:[100,680,.11], cycles:6, floor:.03, cutoff:1600, rms:.12, drops:.65},
+    ocean:      {flow:[80,950,.18], cycles:2, floor:.02, cutoff:1600, rms:.16, drops:.4},
+    bubbles:    {flow:[130,460,.025], cycles:4, floor:.3, cutoff:1900, rms:.10, drops:.8},
+    fountain:   {flow:[230,1400,.10], cycles:4, floor:.5, cutoff:2500, rms:.15, drops:.65},
+    cave:       {flow:null, cycles:1, floor:0, cutoff:2800, rms:.07, drops:1},
+    underwater: {flow:[80,450,.11], cycles:2, floor:.6, cutoff:1100, rms:.12, drops:.5},
+    bamboo:     {flow:[260,1000,.055], cycles:11, floor:.12, cutoff:2400, rms:.11, drops:.8}
+  };
+  function renderWater(id,sr=22050){
+    const kind=WATERS.includes(id)?id:'bubbles',profile=WATER_MIX[kind];
+    const [L,R]=AMBIENT_SYNTH[kind==='bamboo'?'trickle':kind](sr),n=L.length;
+    for(let i=0;i<n;i++){L[i]*=profile.drops;R[i]*=profile.drops;}
+    if(profile.flow){
+      const [lo,hi,level]=profile.flow;
+      for(const pan of [-.6,.6]){
+        const flow=band(noise(n),lo,hi,sr);
+        for(let pass=0;pass<3;pass++)onePole(flow,hi,sr);
+        let energy=0;for(const value of flow)energy+=value*value;
+        const gain=level/Math.max(1e-6,Math.sqrt(energy/n));
+        const gl=Math.cos((pan+1)*Math.PI/4)*gain,gr=Math.sin((pan+1)*Math.PI/4)*gain;
+        for(let i=0;i<n;i++){
+          const wave=(.5+.5*Math.sin(TAU*profile.cycles*i/n+pan))**2;
+          const value=flow[i]*(profile.floor+(1-profile.floor)*wave);
+          L[i]+=value*gl;R[i]+=value*gr;
+        }
+      }
+    }
+    const cutoff=Math.min(profile.cutoff,sr*.4);
+    for(const channel of [L,R])for(let pass=0;pass<3;pass++)onePole(channel,cutoff,sr);
+    let energy=0;
+    for(let i=0;i<n;i++)energy+=L[i]*L[i]+R[i]*R[i];
+    // Sparse peaks must not force the whole water track down to near silence.
+    // Smooth saturation retains the quiet gaps and leaves headroom for music/SFX.
+    const gain=profile.rms/Math.max(1e-6,Math.sqrt(energy/(2*n)));
+    for(const channel of [L,R]){
+      for(let i=0;i<n;i++)channel[i]=.8*Math.tanh(channel[i]*gain/.8);
+      onePole(channel,cutoff,sr);
+    }
+    return [L,R];
+  }
   // Loops for the weather of the moment; birds, frogs, drops and thunder are added as live events.
   // Weather loops carry no water or wind (those belong to the water setting): rain on the pond, or insects at night.
   function weatherLayers({ weather, night, rain }) {
@@ -246,13 +266,13 @@
     constructor() {
       this.active = false; this.context = null; this.layers = {}; this.buffers = {}; this.timer = 0; this.next = 0; this.events = {};
       this.musicVoices = new Set();
-      this.opts = { water: true, waterType: 'stream', waterVol: .6, weatherSound: true, weatherVol: .6, music: 'guqin', musicVol: .5, sfx: true, volume: .7 };
+      this.opts = { water: true, waterType: 'bubbles', waterVol: .6, weatherSound: true, weatherVol: .6, music: 'guqin', musicVol: .5, sfx: true, volume: .7 };
       this.scene = { weather: 'sunny', night: false, rain: .5 };
     }
     configure(settings) {
       const vol = (v, d) => Number.isFinite(Number(v)) ? unit(v) : d;
       const previousMusic=this.opts.music;
-      this.opts = { water: settings.water !== false, waterType: WATERS.includes(settings.waterType) ? settings.waterType : 'stream', waterVol: vol(settings.waterVol, .6), weatherSound: settings.weatherSound !== false, weatherVol: vol(settings.weatherVol, .6), music: MUSIC.includes(settings.music) ? settings.music : 'guqin', musicVol: vol(settings.musicVol, .5), sfx: settings.sfx !== false, volume: vol(settings.volume, .7) };
+      this.opts = { water: settings.water !== false, waterType: WATERS.includes(settings.waterType) ? settings.waterType : 'bubbles', waterVol: vol(settings.waterVol, .6), weatherSound: settings.weatherSound !== false, weatherVol: vol(settings.weatherVol, .6), music: MUSIC.includes(settings.music) ? settings.music : 'guqin', musicVol: vol(settings.musicVol, .5), sfx: settings.sfx !== false, volume: vol(settings.volume, .7) };
       this.scene = { weather: settings.weather, night: !!settings.night, rain: vol(settings.rainAmount, .5) };
       if (!this.context) return;
       const now = this.context.currentTime, o = this.opts;
@@ -283,7 +303,7 @@
     }
     loopBuffer(name) {
       const sr = name.startsWith('rain') ? 32000 : 22050;
-      return this.buffer(name, () => [sr, name === 'rainLight' ? AMBIENT_SYNTH.rain(sr, .25) : name === 'rainHeavy' ? AMBIENT_SYNTH.rain(sr, 1) : AMBIENT_SYNTH[name](sr)]);
+      return this.buffer(name, () => [sr, name === 'rainLight' ? AMBIENT_SYNTH.rain(sr, .25) : name === 'rainHeavy' ? AMBIENT_SYNTH.rain(sr, 1) : name === 'night' ? AMBIENT_SYNTH.night(sr) : renderWater(name === 'trickle' ? 'bamboo' : name, sr)]);
     }
     // Fade each loop toward its target level; loops that fall silent are stopped.
     refresh() {
@@ -381,10 +401,6 @@
     knock(t) {
       this.tone(t, 520, 470, .16, .32, .15, this.waterBus, 'sine', .001); this.tone(t, 1380, 1250, .06, .12, .15, this.waterBus, 'triangle', .001);
       this.tone(t + .55, 560, 500, .1, .1, .15, this.waterBus, 'sine', .001);
-      const ctx = this.context, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      src.buffer = this.buffer('pour', () => [22050, [band(noise(22050), 400, 3200, 22050)]]); f.type = 'lowpass'; f.frequency.value = 2600;
-      g.gain.setValueAtTime(0, t + .03); g.gain.linearRampToValueAtTime(.35, t + .08); g.gain.exponentialRampToValueAtTime(.001, t + .9);
-      src.connect(f).connect(g).connect(this.waterBus); src.start(t + .03); src.stop(t + 1);
       for (let k = 0; k < 5; k++) { const f0 = rand(500, 1100); this.tone(t + .1 + k * rand(.05, .12), f0, f0 * 1.8, .06, .1, rand(-.2, .4), this.waterBus, 'sine', .002); }
     }
     // A cuckoo far off on a grey day: 布谷, 布谷.

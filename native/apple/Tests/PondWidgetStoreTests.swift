@@ -17,7 +17,7 @@ struct PondWidgetStoreTests {
             return String(decoding: try JSONSerialization.data(withJSONObject: raw), as: UTF8.self)
         }
         let freshSnapshot = try store.snapshot(date: today)
-        expect(!freshSnapshot.hasPond && freshSnapshot.background == "coral")
+        expect(!freshSnapshot.hasPond && freshSnapshot.background == "crystal")
         do { try store.feed(date: today); fatalError("Empty ponds must reject feeds") }
         catch PondWidgetStore.StoreError.missingPond { }
         let original = try save(4)

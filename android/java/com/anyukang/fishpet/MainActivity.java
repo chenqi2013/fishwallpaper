@@ -1,7 +1,4 @@
-// 碧池观鱼 · the pond with all its controls, full screen: feeding, naming koi, weather, sound, settings.
-// It is the live wallpaper's settings screen too (see PondWallpaperService); on first launch it offers the
-// system's live-wallpaper preview, so the pond goes straight onto the home screen. Changes made here reach the
-// wallpaper as they are saved.
+// Native controls over the shared pond scene; saves also synchronize with the live wallpaper.
 package com.anyukang.fishpet;
 
 import android.app.Activity;
@@ -21,6 +18,7 @@ public class MainActivity extends Activity {
     private static final int POND = PondWeb.POND;
     private FrameLayout root;
     private WebView web;
+    private PondNativeUI nativeUI;
     private int[] insets = new int[4]; // cutout insets in CSS px: top, right, bottom, left
 
     @Override
@@ -49,18 +47,12 @@ public class MainActivity extends Activity {
         }
         setContentView(root);
         createWebView();
-        // First launch: go straight to the system preview that sets the pond as the live wallpaper.
-        android.content.SharedPreferences prefs = getSharedPreferences("pond", MODE_PRIVATE);
-        if (savedInstanceState == null && !prefs.getBoolean("offeredWallpaper", false) && !PondWeb.isOurWallpaper(this)) {
-            prefs.edit().putBoolean("offeredWallpaper", true).apply();
-            PondWeb.openWallpaperPicker(this);
-        }
     }
 
     private void createWebView() {
         web = PondWeb.create(this, null, new WebViewClient() {
             @Override
-            public void onPageFinished(WebView view, String url) { pushInsets(); }
+            public void onPageFinished(WebView view, String url) { pushInsets(); nativeUI.attach(); }
 
             // Links in the page (the weather service credit) open in the phone's browser, not over the pond.
             @Override
@@ -73,6 +65,7 @@ public class MainActivity extends Activity {
             // If the system reclaims the WebView's renderer (low memory, GPU reset), build a fresh one instead of crashing.
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                nativeUI.destroy();
                 root.removeView(view);
                 PondWeb.destroy(view);
                 createWebView();
@@ -80,11 +73,14 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        nativeUI = new PondNativeUI(this, web, root);
+        nativeUI.setInsets(insets);
     }
 
     // Hand the cutout insets to the page as CSS variables (WebView does not always report env(safe-area-inset-*)).
     private void pushInsets() {
         if (web == null) return;
+        if (nativeUI != null) nativeUI.setInsets(insets);
         // Insets can arrive before the page exists; onPageFinished pushes them again.
         web.evaluateJavascript("(function(e){if(!e)return;var s=e.style;s.setProperty('--safe-top','" + insets[0] + "px');s.setProperty('--safe-right','" + insets[1]
                 + "px');s.setProperty('--safe-bottom','" + insets[2] + "px');s.setProperty('--safe-left','" + insets[3]
@@ -113,6 +109,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (nativeUI != null) nativeUI.flushSettings();
         if (web != null) {
             web.evaluateJavascript("window.pondControl&&pondControl.pause(true);typeof persist==='function'&&persist()", null);
             web.onPause();
@@ -133,6 +130,7 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (nativeUI != null && nativeUI.closePanel()) return;
         if (web == null) { moveTaskToBack(true); return; }
         web.evaluateJavascript("(function(){var d=document.querySelector('dialog[open]');if(d){d.close();return 1;}"
                 + "if(document.body.classList.contains('zen')&&typeof setZen==='function'){setZen(false);return 1;}return 0;})()",
@@ -141,6 +139,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (nativeUI != null) nativeUI.destroy();
         PondWeb.destroy(web);
         web = null;
         super.onDestroy();

@@ -83,7 +83,7 @@ final class PondWeb {
             try {
                 JSONObject settings = new JSONObject(json).optJSONObject("settings");
                 if (settings != null) {
-                    String id = settings.optString("background", "coral");
+                    String id = settings.optString("background", "crystal");
                     if (id.matches("[a-z]+")) context.getSharedPreferences("pond", Context.MODE_PRIVATE).edit().putString("background", id).apply();
                 }
             } catch (org.json.JSONException ignored) { }
