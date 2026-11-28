@@ -5,6 +5,7 @@ import ImageIO
 private struct WatchFishArt: Decodable {
     struct Profile: Decodable { let id: Int; let texture: String; let finColor: String; let widths: [Double] }
     let profiles: [Profile]
+    let species: [WatchSpecies]
     struct Water: Decodable { let tint: [Double]; let caustic: Double; let fullTank: Bool? }
     let water: [String: Water]
 }
@@ -15,7 +16,10 @@ private final class SwimmingFishNode: SKNode {
     let shadow: SKSpriteNode
     let fins: [SKSpriteNode]
     let widths: [Double]
+    let naturalFinColor: String
+    private var appliedColor: String?
     init(texture: SKTexture, fin: SKTexture, profile: WatchFishArt.Profile) {
+        naturalFinColor = profile.finColor
         body = SKSpriteNode(texture: texture); shadow = SKSpriteNode(texture: texture)
         fins = (0..<4).map { _ in SKSpriteNode(texture: fin) }; widths = profile.widths
         super.init()
@@ -32,6 +36,14 @@ private final class SwimmingFishNode: SKNode {
     }
     required init?(coder: NSCoder) { fatalError("Programmatic fish node") }
     func apply(_ f: Koi, pond: WatchPond, reduceMotion: Bool, refraction: SIMD2<Double> = .zero) {
+        if appliedColor != f.color {
+            appliedColor = f.color
+            let rgb = WatchFishColor.rgb(f.color ?? "#ffffff")
+            body.color = SKColor(red: rgb.0, green: rgb.1, blue: rgb.2, alpha: 1)
+            body.colorBlendFactor = f.color == nil ? 0 : 0.65
+            let fin = WatchFishColor.rgb(f.color ?? naturalFinColor)
+            for node in fins { node.color = SKColor(red: fin.0, green: fin.1, blue: fin.2, alpha: 1) }
+        }
         let scale = pond.scale(for: f), center = SIMD2(f.x * pond.width, f.y * pond.height)
         position = CGPoint(x: center.x + refraction.x, y: pond.height - center.y - refraction.y); zRotation = -f.angle; zPosition = 20 + (1 - f.depth)
         setScale(1 - f.depth * 0.09)
@@ -70,7 +82,12 @@ final class WatchPondScene: SKScene, ObservableObject {
     private var surface: WatchSurfaceLayer?
     private var waterPresets: [String: WatchFishArt.Water] = [:]
     private var pelletTexture: SKTexture?
-    private var fishNodes: [SwimmingFishNode] = []
+    private var fishNodes: [Int: SwimmingFishNode] = [:]
+    private var koiProfiles: [WatchFishArt.Profile] = []
+    private var finTexture: SKTexture?
+    private var textures: [String: SKTexture] = [:]
+    private(set) var speciesCatalog: [WatchSpecies] = []
+    private let schoolStore = WatchSchoolStore()
     private var pellets: [UUID: SKSpriteNode] = [:]
     private var pelletShadows: [UUID: SKSpriteNode] = [:]
     private var backgroundID = ""
@@ -101,11 +118,20 @@ final class WatchPondScene: SKScene, ObservableObject {
         guard let pellet = texture("pellet.png"), let glow = texture("glow.png"), let ring = texture("ring.png") else { return }
         pelletTexture = pellet; waterPresets = art.water
         let layer = WatchSurfaceLayer(glow: glow, bubble: ring, crumb: pellet); surface = layer; addChild(layer)
-        for profile in art.profiles.sorted(by: { $0.id < $1.id }) {
-            guard profile.widths.count == 17, let body = texture(profile.texture) else { return }
-            let node = SwimmingFishNode(texture: body, fin: fin, profile: profile); fishNodes.append(node); addChild(node)
-        }
-        assetsReady = fishNodes.count == 8
+        koiProfiles = art.profiles.sorted { $0.id < $1.id }
+        speciesCatalog = art.species
+        finTexture = fin
+        guard speciesCatalog.count == 41, speciesCatalog.allSatisfy({ $0.widths.count == 17 }) else { return }
+        if let records = schoolStore.load(catalog: speciesCatalog) { try? pond.restoreSchool(records, catalog: speciesCatalog) }
+        assetsReady = true
+    }
+    func saveSchool(_ plans: [WatchFishPlan]) throws {
+        let original = pond.fish
+        do {
+            try pond.applySchool(plans, catalog: speciesCatalog)
+            try schoolStore.save(pond.fish, catalog: speciesCatalog)
+        } catch { pond.fish = original; throw error }
+        pond.resetClock(); synchronizeNodes()
     }
     func configure(_ next: PondInteractionSettings) {
         settings = next
@@ -139,8 +165,20 @@ final class WatchPondScene: SKScene, ObservableObject {
     }
     func synchronizeNodes() {
         surface?.effects.ingest(pond.drainWaterEvents(), reduceMotion: reduceMotion)
-        for (i, node) in fishNodes.enumerated() {
-            let f = pond.fish[i], point = CGPoint(x: f.x, y: f.y)
+        let identities = Set(pond.fish.map(\.style))
+        for key in Array(fishNodes.keys) where !identities.contains(key) { fishNodes.removeValue(forKey: key)?.removeFromParent() }
+        for f in pond.fish {
+            let node: SwimmingFishNode
+            if let existing = fishNodes[f.style] { node = existing }
+            else {
+                guard let fin = finTexture, let info = speciesCatalog.first(where: { $0.id == f.species }) else { continue }
+                let profile = f.species == "koi" ? koiProfiles[f.style % koiProfiles.count] : WatchFishArt.Profile(id: f.style, texture: info.texture, finColor: info.finColor, widths: info.widths)
+                let body: SKTexture
+                if let cached = textures[profile.texture] { body = cached }
+                else { guard let loaded = texture(profile.texture) else { continue }; body = loaded; textures[profile.texture] = loaded }
+                node = SwimmingFishNode(texture: body, fin: fin, profile: profile); fishNodes[f.style] = node; addChild(node)
+            }
+            let point = CGPoint(x: f.x, y: f.y)
             let offset = reduceMotion ? SIMD2<Double>.zero : surface?.effects.displacement(at: point, size: size) ?? .zero
             node.apply(f, pond: pond, reduceMotion: reduceMotion, refraction: offset)
         }

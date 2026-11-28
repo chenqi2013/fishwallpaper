@@ -2,7 +2,9 @@ import Foundation
 
 struct Koi {
     let style: Int
-    let size: Double
+    var size: Double
+    var species = "koi"
+    var color: String?
     let cruise: Double
     let reaction: Double
     var x: Double
@@ -111,6 +113,47 @@ final class WatchPond {
             f.depth = 0.2 + random * 0.5; f.depthGoal = f.depth
             updateSpine(&f); fish.append(f)
         }
+    }
+    func schoolPlans(catalog: [WatchSpecies]) -> [WatchFishPlan] {
+        catalog.map { info in
+            let group = fish.filter { $0.species == info.id }
+            let size = group.isEmpty ? 1 : group.reduce(0) { $0 + $1.size } / Double(group.count) / info.watchSize
+            return .init(id: info.id, count: group.count, size: min(5,max(0.5,(size*100).rounded()/100)), color: group.first?.color)
+        }
+    }
+    func restoreSchool(_ records: [WatchFishRecord], catalog: [WatchSpecies]) throws {
+        guard WatchSchoolStore.valid(records, catalog: catalog) else { throw WatchSchoolError.invalid }
+        fish = records.map { record in
+            let info = catalog.first { $0.id == record.species }!
+            var f = makeFish(style: record.style, info: info, size: record.size)
+            f.color = record.color; return f
+        }
+    }
+    private func makeFish(style: Int, info: WatchSpecies, size: Double) -> Koi {
+        var f = Koi(style: style, size: size, species: info.id, cruise: (0.3 + random * 0.2) * info.cruise,
+                    reaction: 0.15 + random * 0.6, x: 0.2 + random * 0.6, y: 0.2 + random * 0.6,
+                    angle: random * .pi * 2, phase: random * .pi * 2)
+        f.depth = 0.2 + random * 0.5; f.depthGoal = f.depth; updateSpine(&f); return f
+    }
+    func applySchool(_ plans: [WatchFishPlan], catalog: [WatchSpecies]) throws {
+        guard plans.count == catalog.count, Set(plans.map(\.id)) == Set(catalog.map(\.id)),
+              plans.allSatisfy({ $0.count >= 0 && $0.count <= WatchSchoolStore.limit && $0.size.isFinite && (0.5...5).contains($0.size) && WatchFishColor.valid($0.color) }) else { throw WatchSchoolError.invalid }
+        guard plans.reduce(0, { $0 + $1.count }) <= WatchSchoolStore.limit else { throw WatchSchoolError.capacity }
+        var next: [Koi] = [], serial = (fish.map(\.style).max() ?? -1) + 1
+        for info in catalog {
+            let plan = plans.first { $0.id == info.id }!
+            var group = Array(fish.filter { $0.species == info.id }.prefix(plan.count))
+            for i in group.indices {
+                if plan.resize { group[i].size = info.watchSize * plan.size; group[i].spine = []; updateSpine(&group[i]) }
+                if plan.recolor { group[i].color = plan.color }
+            }
+            while group.count < plan.count {
+                var f = makeFish(style: serial, info: info, size: info.watchSize * plan.size)
+                f.color = plan.color; group.append(f); serial += 1
+            }
+            next += group
+        }
+        fish = next
     }
     func scale(for f: Koi) -> Double { f.size * min(width, height) / 208 }
     func setViewport(_ size: CGSize) {

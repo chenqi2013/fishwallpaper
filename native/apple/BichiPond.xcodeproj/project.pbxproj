@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F32000000000000000000002 /* WatchSchoolSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31000000000000000000002 /* WatchSchoolSettings.swift */; };
+		F32000000000000000000001 /* WatchSchool.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31000000000000000000001 /* WatchSchool.swift */; };
 		F12000000000000000000002 /* PondNativeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11000000000000000000002 /* PondNativeBridge.swift */; };
 		F12000000000000000000001 /* PondNativeUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11000000000000000000001 /* PondNativeUI.swift */; };
 		023B8C5371AF15DAF772CD78 /* FeedPondIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E154481697BA5BED55798B5D /* FeedPondIntent.swift */; };
@@ -82,6 +84,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		F31000000000000000000002 /* WatchSchoolSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSchoolSettings.swift; sourceTree = "<group>"; };
+		F31000000000000000000001 /* WatchSchool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSchool.swift; sourceTree = "<group>"; };
 		F11000000000000000000002 /* PondNativeBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondNativeBridge.swift; sourceTree = "<group>"; };
 		F11000000000000000000001 /* PondNativeUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondNativeUI.swift; sourceTree = "<group>"; };
 		003B6CEAEBDB90EC8D22B611 /* Pond.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pond.entitlements; sourceTree = "<group>"; };
@@ -132,6 +136,8 @@
 			children = (
 				7C69F492A6A4FFD78999D776 /* PondWatchApp.swift */,
 				CCD6D81304E4EEC7302C7C41 /* WatchPond.swift */,
+				F31000000000000000000002 /* WatchSchoolSettings.swift */,
+				F31000000000000000000001 /* WatchSchool.swift */,
 				8B5ACFDB7C225F27F7CDE9C2 /* WatchPondScene.swift */,
 				A79147490DD0899548306365 /* WatchSurfaceEffects.swift */,
 				4F4BD101A7857E35D278093D /* WatchSurfaceLayer.swift */,
@@ -357,6 +363,8 @@
 				FA1BC38E39533D3A9E773D85 /* PondSettingsSync.swift in Sources */,
 				BCAFC05B66C7A0FD7E9AD6E0 /* PondWatchApp.swift in Sources */,
 				173E7B6A5E591DA72AA6D4F2 /* WatchPond.swift in Sources */,
+				F32000000000000000000002 /* WatchSchoolSettings.swift in Sources */,
+				F32000000000000000000001 /* WatchSchool.swift in Sources */,
 				4B8CE9BE65A863F512FD15E9 /* WatchPondScene.swift in Sources */,
 				DB411BB8BD5C97F8307A4472 /* WatchSurfaceEffects.swift in Sources */,
 				116900728C57E0CE7EFB5BC3 /* WatchSurfaceLayer.swift in Sources */,

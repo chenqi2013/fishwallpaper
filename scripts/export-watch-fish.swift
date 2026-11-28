@@ -8,10 +8,12 @@ let destination = root.appendingPathComponent("assets/watch-fish", isDirectory: 
 let core = try String(contentsOf: root.appendingPathComponent("core.js"), encoding: .utf8)
 let art = try String(contentsOf: root.appendingPathComponent("art.js"), encoding: .utf8)
 let themes = try String(contentsOf: root.appendingPathComponent("themes.js"), encoding: .utf8)
-let digest = SHA256.hash(data: Data((core + art + themes + "watch-export-v2").utf8)).map { String(format: "%02x", $0) }.joined()
+let digest = SHA256.hash(data: Data((core + art + themes + "watch-export-v3").utf8)).map { String(format: "%02x", $0) }.joined()
 let manifest = destination.appendingPathComponent("manifest.json")
 if let data = try? Data(contentsOf: manifest),
    let previous = try? JSONSerialization.jsonObject(with: data) as? [String: Any], previous["sourceHash"] as? String == digest,
+   let species = previous["species"] as? [[String: Any]], species.count == 41,
+   species.allSatisfy({ FileManager.default.fileExists(atPath: destination.appendingPathComponent($0["texture"] as? String ?? "missing").path) }),
    (0..<8).allSatisfy({ FileManager.default.fileExists(atPath: destination.appendingPathComponent("koi-\($0).png").path) }),
    ["fin.png", "pellet.png", "glow.png", "ring.png"].allSatisfy({ FileManager.default.fileExists(atPath: destination.appendingPathComponent($0).path) }) {
     print("Watch fish textures match app art."); exit(0)
@@ -33,8 +35,13 @@ final class Exporter: NSObject, WKNavigationDelegate {
             return {id:i,texture:`koi-${i}.png`,palette:f.palette,seed:f.seed,finColor:pal.fin,
               widths:Array.from({length:17},(_,j)=>PondArt.halfWidth(34-j*92/16,PondArt.girthOf(f.seed),pal.kind)),png:sprite.toDataURL('image/png')};
           });
+          const species=PondCore.SPECIES.map((info,i)=>{
+            const seed=42+i*101,f={species:info.id,palette:0,seed,size:1,marks:[]},pal=PondCore.fishPalette(f);
+            return {id:info.id,name:info.name,texture:`species-${info.id}.png`,finColor:pal.fin,base:pal.base,size:info.size,cruise:info.cruise||1,
+              widths:Array.from({length:17},(_,j)=>PondArt.halfWidth(34-j*92/16,PondArt.girthOf(seed),pal.kind)),png:PondArt.fishSprite(f,4).toDataURL('image/png')};
+          });
           const props=PondArt.miscSprites();
-          return JSON.stringify({profiles,fin:props.fin.canvas.toDataURL('image/png'),
+          return JSON.stringify({profiles,species,fin:props.fin.canvas.toDataURL('image/png'),
             props:{pellet:props.pellet.canvas.toDataURL('image/png'),glow:props.dot.canvas.toDataURL('image/png'),ring:props.ring.canvas.toDataURL('image/png')},
             water:Object.fromEntries(PondThemes.THEMES.map(t=>[t.id,{tint:t.water,caustic:t.caustic,fullTank:!!t.fullTank}])),body:{width:96,height:28,nose:34,length:92,segments:16}});
         })()
@@ -52,6 +59,11 @@ final class Exporter: NSObject, WKNavigationDelegate {
                 for i in profiles.indices {
                     try savePNG(profiles[i].removeValue(forKey: "png") as! String, name: profiles[i]["texture"] as! String)
                 }
+                var species = object["species"] as! [[String: Any]]
+                for i in species.indices {
+                    try savePNG(species[i].removeValue(forKey: "png") as! String, name: species[i]["texture"] as! String)
+                }
+                object["species"] = species
                 try savePNG(object.removeValue(forKey: "fin") as! String, name: "fin.png")
                 for (name, png) in object.removeValue(forKey: "props") as! [String: String] { try savePNG(png, name: name + ".png") }
                 object["profiles"] = profiles; object["sourceHash"] = digest; object["source"] = ["core.js", "art.js", "themes.js"]

@@ -12,11 +12,12 @@ struct WatchPondView: View {
     @Environment(\.isLuminanceReduced) private var dimmed
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var scene = WatchPondScene(size: CGSize(width: 208, height: 252))
+    @State private var showSettings = false
     private var pond: WatchPond { scene.pond }
     @ObservedObject private var companion = PondSettingsSync.shared
     @AppStorage("feedCount") private var feedCount = 0
     var body: some View {
-        SpriteView(scene: scene, isPaused: scenePhase != .active || dimmed, preferredFramesPerSecond: reduceMotion ? 20 : 30)
+        SpriteView(scene: scene, isPaused: scenePhase != .active || dimmed || showSettings, preferredFramesPerSecond: reduceMotion ? 20 : 30)
             .ignoresSafeArea()
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { tap in
@@ -26,10 +27,21 @@ struct WatchPondView: View {
             .accessibilityHint(companion.settings.feedOn ? "轻点水面投喂鱼儿" : "轻点水面逗鱼")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { tapWater(at: CGPoint(x: 0.5, y: 0.5)) }
+        .overlay(alignment: .bottomTrailing) {
+            Button { showSettings = true } label: {
+                Image(systemName: "gearshape").font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white).frame(width: 34, height: 34)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().stroke(.white.opacity(0.2)))
+            }.buttonStyle(.plain).padding(.trailing, 12).padding(.bottom, 16)
+                .accessibilityLabel("鱼群设置").accessibilityIdentifier("watch.school.settings")
+        }
+        .sheet(isPresented: $showSettings, onDismiss: { pond.resetClock() }) { WatchSchoolSettings(scene: scene) }
         .onAppear {
             scene.configure(companion.settings); scene.reduceMotion = reduceMotion
             companion.start()
             #if DEBUG
+            if ProcessInfo.processInfo.environment["BICHI_WATCH_SETTINGS"] == "1" { showSettings = true }
             if ProcessInfo.processInfo.environment["BICHI_SELFTEST"] == "1" { smokeTest() }
             if ProcessInfo.processInfo.environment["BICHI_RENDER_SELFTEST"] == "1" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 8) { renderSmoke() }

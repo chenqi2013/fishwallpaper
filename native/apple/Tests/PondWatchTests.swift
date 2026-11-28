@@ -107,6 +107,47 @@ struct PondWatchTests {
         expect(calm.pulses.count == 1 && calm.particles.isEmpty, "Reduce Motion keeps feedback without continuous spray or wakes")
         let gulp = WatchSurfaceEffects(); gulp.ingest([.init(kind: .gulp, point: CGPoint(x: 0.5,y: 0.5))], reduceMotion: false)
         expect(gulp.particles.contains { $0.kind == .crumb } && gulp.particles.contains { $0.kind == .bubble }, "Swallowing gives small crumbs and bubble feedback")
+        struct Catalog: Decodable { let species: [WatchSpecies] }
+        let catalogFile = ProcessInfo.processInfo.environment["POND_WATCH_CATALOG"] ?? "assets/watch-fish/manifest.json"
+        let catalog = try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: URL(fileURLWithPath: catalogFile))).species
+        expect(catalog.count == 41, "Watch can edit every App fish species")
+        let editable = WatchPond(), firstKoi = editable.fish[0]
+        var plans = editable.schoolPlans(catalog: catalog)
+        expect(plans.reduce(0) { $0 + $1.count } == 8, "Existing eight koi are preserved before any edits")
+        for i in plans.indices { plans[i].count = plans[i].id == "koi" ? 3 : plans[i].id == "goldfish" ? 2 : plans[i].id == "neon" ? 1 : 0 }
+        let gold = plans.firstIndex { $0.id == "goldfish" }!
+        plans[gold].size = 5; plans[gold].resize = true; plans[gold].color = "#457bdd"; plans[gold].recolor = true
+        try editable.applySchool(plans, catalog: catalog)
+        expect(editable.fish.count == 6 && Set(editable.fish.map(\.style)).count == 6, "Species/count edits retain unique fish identities")
+        expect(editable.fish[0].style == firstKoi.style && editable.fish[0].size == firstKoi.size && editable.fish[0].x == firstKoi.x, "Untouched fish keep their identity, size and position")
+        expect(editable.fish.filter { $0.species == "goldfish" }.allSatisfy { $0.color == "#457bdd" && $0.size == catalog[gold].watchSize * 5 }, "Size and color apply to the selected species")
+        let local = WatchSchoolStore(defaults: defaults); defaults.set(17, forKey: "feedCount")
+        try local.save(editable.fish, catalog: catalog)
+        let stored = local.load(catalog: catalog)!, restored = WatchPond()
+        try restored.restoreSchool(stored, catalog: catalog)
+        expect(restored.fish.map { WatchFishRecord(style: $0.style, species: $0.species, size: $0.size, color: $0.color) } == stored, "Species, quantities, sizes and colors survive restart")
+        expect(defaults.integer(forKey: "feedCount") == 17 && reopened.latest?.settings == standard, "Local fish edits do not overwrite feed counts or phone companion preferences")
+        let beforeInvalid = editable.fish.map(\.style)
+        var invalidPlans = plans; invalidPlans[0].count = WatchSchoolStore.limit
+        do { try editable.applySchool(invalidPlans, catalog: catalog); fatalError("Over-capacity plan accepted") } catch is WatchSchoolError {}
+        invalidPlans = plans; invalidPlans[gold].color = "invalid"
+        do { try editable.applySchool(invalidPlans, catalog: catalog); fatalError("Invalid color accepted") } catch is WatchSchoolError {}
+        expect(editable.fish.map(\.style) == beforeInvalid, "Invalid plans leave the live school untouched")
+        for i in plans.indices { plans[i].count = 0 }
+        try editable.applySchool(plans, catalog: catalog); try local.save(editable.fish, catalog: catalog)
+        expect(local.load(catalog: catalog) == [], "Explicitly empty school survives restart without repopulating")
+        for scale in [0.5, 5.0] {
+            for start in stride(from: 0, to: catalog.count, by: WatchSchoolStore.limit) {
+                var batch = restored.schoolPlans(catalog: catalog)
+                for i in batch.indices { batch[i].count = (start..<min(catalog.count,start+WatchSchoolStore.limit)).contains(i) ? 1 : 0; batch[i].size = scale; batch[i].resize = true }
+                try restored.applySchool(batch, catalog: catalog); restored.resetClock()
+                for i in 0...90 { restored.step(date.addingTimeInterval(Double(i)/30), speed: 2, reduceMotion: false) }
+                expect(restored.fish.allSatisfy { f in WatchFishGeometry.grid(f, scale: restored.scale(for: f), center: SIMD2(f.x*restored.width,f.y*restored.height)).allSatisfy { $0.x.isFinite && $0.y.isFinite } }, "All species at both scale limits swim with finite geometry")
+            }
+        }
+        for color in ["#000000", "#ffffff", "#457bdd", "#ee3344"] {
+            expect(WatchFishColor.hex(WatchFishColor.hsv(color)) == color, "Color controls round-trip RGB/HSV without shifts")
+        }
         print("PASS: phone sync, realistic fish, mouth feeding, 9-grain scatter and drift, one-shot landing events, concentric waves, spray, bubbles, bounded effects, Reduce Motion")
     }
 }
