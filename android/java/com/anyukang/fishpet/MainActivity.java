@@ -124,6 +124,18 @@ public class MainActivity extends Activity {
             web.evaluateJavascript("window.pondControl&&pondControl.pause(false)", null);
         }
         hideSystemUi();
+        if(nativeUI!=null)nativeUI.onHostResume();
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int requestCode,int resultCode,android.content.Intent data) {
+        super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==PondWeb.WALLPAPER_PERMISSION_REQUEST && nativeUI!=null)nativeUI.onWallpaperPermissionReturn();
+        if(requestCode==PondWeb.WALLPAPER_PREVIEW_REQUEST){
+            android.util.Log.i("PondWallpaperPicker","Preview returned: "+resultCode);
+            if(nativeUI!=null)nativeUI.onWallpaperPreviewResult(resultCode);
+        }
     }
 
     // Back closes an open panel or leaves immersive viewing first; only then does it send the pond to the background.

@@ -4,6 +4,13 @@
 package com.anyukang.fishpet;
 
 import android.app.WallpaperManager;
+import android.app.Activity;
+import android.app.AppOpsManager;
+import android.os.Build;
+import android.os.Process;
+import android.provider.Settings;
+import android.net.Uri;
+import android.util.Log;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -61,14 +68,84 @@ final class PondWeb {
         return info != null && context.getPackageName().equals(info.getPackageName());
     }
 
+    static final int WALLPAPER_ACCESS_UNKNOWN=-1, WALLPAPER_ACCESS_ALLOWED=0, WALLPAPER_ACCESS_DENIED=1;
+    static final int WALLPAPER_PREVIEW_REQUEST=701, WALLPAPER_PERMISSION_REQUEST=702;
+
+    static boolean hasMiuiWallpaperPermission() {
+        String maker=Build.MANUFACTURER.toLowerCase(java.util.Locale.ROOT);
+        return maker.contains("xiaomi") || maker.contains("redmi") || maker.contains("poco");
+    }
+
+    /** Read this app's OEM authorization only. Permission changes stay in the system UI. */
+    static int wallpaperAccess(Context context) {
+        if(!hasMiuiWallpaperPermission())return WALLPAPER_ACCESS_UNKNOWN;
+        try {
+            AppOpsManager ops=(AppOpsManager)context.getSystemService(Context.APP_OPS_SERVICE);
+            // HyperOS/MIUI's live-wallpaper picker checks operation 10045 for the wallpaper package.
+            // It is not in the Android SDK. If unavailable/restricted, keep the state unknown.
+            java.lang.reflect.Method check=AppOpsManager.class.getMethod("checkOpNoThrow",int.class,int.class,String.class);
+            int mode=((Number)check.invoke(ops,10045,Process.myUid(),context.getPackageName())).intValue();
+            Log.i("PondWallpaperPicker","Dynamic wallpaper service authorization mode="+mode);
+            return mode==AppOpsManager.MODE_ALLOWED?WALLPAPER_ACCESS_ALLOWED:WALLPAPER_ACCESS_DENIED;
+        } catch(ReflectiveOperationException | RuntimeException e) {
+            Log.i("PondWallpaperPicker","OEM authorization cannot be queried; use system settings",e);
+            return WALLPAPER_ACCESS_UNKNOWN;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    static boolean openWallpaperPermissionSettings(Activity activity) {
+        Intent[] routes={
+            new Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname",activity.getPackageName()),
+            new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+activity.getPackageName()))
+        };
+        for(Intent route:routes)try {
+            activity.startActivityForResult(route,WALLPAPER_PERMISSION_REQUEST);
+            return true;
+        } catch(android.content.ActivityNotFoundException | SecurityException e){
+            Log.w("PondWallpaperPicker","Permission settings unavailable: "+route.getAction(),e);
+        }
+        return false;
+    }
+
     /** Opens the system preview for the pond wallpaper, where one tap sets it (falls back to the wallpaper chooser). */
-    static void openWallpaperPicker(Context context) {
-        Intent pick = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(context, PondWallpaperService.class))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try { context.startActivity(pick); return; } catch (Exception ignored) { }
-        try { context.startActivity(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception ignored) { }
-        Toast.makeText(context, "请在系统「壁纸」设置中选择动态壁纸「Aqualume」", Toast.LENGTH_LONG).show();
+    @SuppressWarnings("deprecation")
+    static boolean openWallpaperPicker(Context context) {
+        if(wallpaperAccess(context)==WALLPAPER_ACCESS_DENIED){
+            pickerError(context,"请先在系统其他权限中开启「动态壁纸服务」。",null);
+            return false;
+        }
+        WallpaperManager manager=WallpaperManager.getInstance(context);
+        if(!manager.isWallpaperSupported() || !manager.isSetWallpaperAllowed()) {
+            pickerError(context,"系统当前不允许更换壁纸，请检查设备的壁纸设置。",null);
+            return false;
+        }
+        ComponentName component=new ComponentName(context,PondWallpaperService.class);
+        Intent[] routes={
+            new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                    .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,component),
+            new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER),
+            new Intent(Intent.ACTION_SET_WALLPAPER)
+        };
+        for(Intent route:routes){
+            // Keep a foreground Activity's caller/task relationship for OEM wallpaper pickers.
+            if(!(context instanceof Activity))route.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                Log.i("PondWallpaperPicker","Opening "+route.getAction()+" from "+context.getClass().getSimpleName());
+                if(context instanceof Activity)((Activity)context).startActivityForResult(route,WALLPAPER_PREVIEW_REQUEST);
+                else context.startActivity(route);
+                context.getSharedPreferences("pond",Context.MODE_PRIVATE).edit().remove("wallpaperPickerError").apply();
+                return true;
+            } catch(android.content.ActivityNotFoundException | SecurityException e){
+                pickerError(context,"无法打开系统壁纸预览："+e.getMessage(),e);
+            }
+        }
+        Toast.makeText(context,"未能打开系统壁纸页面，请从系统壁纸设置中选择 Aqualume。",Toast.LENGTH_LONG).show();
+        return false;
+    }
+    private static void pickerError(Context context,String message,Exception error){
+        Log.w("PondWallpaperPicker",message,error);
+        context.getSharedPreferences("pond",Context.MODE_PRIVATE).edit().putString("wallpaperPickerError",message).apply();
     }
 
     /** window.PondHost in the page. Calls arrive on a WebView thread; everything is done on the main thread. */

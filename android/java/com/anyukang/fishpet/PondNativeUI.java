@@ -46,6 +46,7 @@ final class PondNativeUI {
     private final Map<String,Button> themeTabs=new HashMap<>();
     private int sequence, settingsRevision, maxFish=90;
     private boolean destroyed, ready, fishPanel, dirty, saving, settingsDirty;
+    private boolean resumeWallpaperAfterPermission;
     private JSONObject state, settings;
     private JSONArray rows;
     private Dialog dialog, colorDialog, auxiliaryDialog;
@@ -251,7 +252,41 @@ final class PondNativeUI {
         String category="aquarium";JSONArray all=state.optJSONArray("themes");for(int i=0;i<all.length();i++)if(all.optJSONObject(i).optString("id").equals(settings.optString("background")))category=all.optJSONObject(i).optString("category");buildThemes(themes,category);
         heading(fields,"画面");settingSlider(fields,"游动速度","speed",.3,2,.1,false);choices(fields,"画面品质","quality",new JSONArray().put(objectWithName("high","细腻 · 60 帧")).put(objectWithName("eco","节能 · 30 帧")));
         heading(fields,"声音调节");settingSlider(fields,"总音量","volume",0,1,.05,true);choices(fields,"水声","waterType",state.optJSONArray("waterPresets"));settingSlider(fields,"水声音量","waterVol",0,1,.05,true);choices(fields,"禅意音乐","music",state.optJSONArray("musicPresets"));settingSlider(fields,"音乐音量","musicVol",0,1,.05,true);toggle(fields,"互动水声","sfx");
-        heading(fields,"动态壁纸");fields.addView(button(PondWeb.isOurWallpaper(activity)?"查看动态壁纸":"设为动态壁纸",()->{flushSettings();PondWeb.openWallpaperPicker(activity);}));
+        heading(fields,"动态壁纸");
+        if(PondWeb.hasMiuiWallpaperPermission()){
+            TextView note=text(PondWeb.wallpaperAccess(activity)==PondWeb.WALLPAPER_ACCESS_DENIED?"首次设置前，请先允许系统的「动态壁纸服务」。":"如预览未打开，请检查其他权限中的「动态壁纸服务」。",12,MUTED);note.setPadding(0,0,0,dp(8));fields.addView(note);
+        }
+        fields.addView(button(PondWeb.isOurWallpaper(activity)?"查看动态壁纸":"设为动态壁纸",()->{dismiss();continueWallpaperFlow();}));
+        if(PondWeb.hasMiuiWallpaperPermission())fields.addView(button("动态壁纸服务权限设置",this::showWallpaperPermissionGuide));
+
+    }
+    private void continueWallpaperFlow(){
+        if(destroyed)return;
+        if(PondWeb.wallpaperAccess(activity)==PondWeb.WALLPAPER_ACCESS_DENIED){showWallpaperPermissionGuide();return;}
+        if(!PondWeb.openWallpaperPicker(activity)){
+            String error=activity.getSharedPreferences("pond",Activity.MODE_PRIVATE).getString("wallpaperPickerError","系统没有可用的动态壁纸设置页面。");
+            confirm("无法打开壁纸预览",error,"知道了",()->{});
+        }
+    }
+    private void showWallpaperPermissionGuide(){
+        if(auxiliaryDialog!=null&&auxiliaryDialog.isShowing())return;
+        boolean denied=PondWeb.wallpaperAccess(activity)==PondWeb.WALLPAPER_ACCESS_DENIED;
+        confirm(denied?"开启动态壁纸服务":"检查动态壁纸服务", "请在系统权限页面进入「其他权限」，将「动态壁纸服务」设为允许，再返回 Aqualume 继续设置壁纸。", "去开启", ()->{
+            if(!PondWeb.openWallpaperPermissionSettings(activity))message("请在系统设置 → 应用 → Aqualume → 其他权限中开启动态壁纸服务。");
+        });
+    }
+    void onWallpaperPermissionReturn(){resumeWallpaperAfterPermission=true;}
+    void onHostResume(){
+        if(!resumeWallpaperAfterPermission)return;resumeWallpaperAfterPermission=false;
+        // Resume once after the user returns; do not repeatedly reopen system screens.
+        main.post(this::continueWallpaperFlow);
+    }
+    void onWallpaperPreviewResult(int result){
+        if(result==Activity.RESULT_CANCELED && PondWeb.hasMiuiWallpaperPermission()
+                && PondWeb.wallpaperAccess(activity)!=PondWeb.WALLPAPER_ACCESS_ALLOWED){
+            // Some OEM pickers finish without throwing when authorization is missing.
+            resumeWallpaperAfterPermission=false;main.post(this::showWallpaperPermissionGuide);
+        }
     }
     private JSONObject objectWithName(String id,String name){JSONObject p=object("id",id);put(p,"name",name);return p;}
     private void toggle(LinearLayout parent,String label,String key){Switch control=new Switch(activity);control.setText(label);control.setTextSize(15);control.setTextColor(INK);control.setPadding(0,dp(12),0,dp(12));control.setThumbTintList(new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{0xffbcf1ed,0xff91a7b5}));control.setTrackTintList(new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{0xff258c99,0xff284455}));control.setChecked(settings.optBoolean(key));control.setOnCheckedChangeListener((v,checked)->updateSetting(key,checked));parent.addView(control,new LinearLayout.LayoutParams(-1,-2));}
