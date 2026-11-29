@@ -17,7 +17,7 @@ struct PondWidgetAnimationTests {
             let info = try PropertyListSerialization.propertyList(from: Data(contentsOf: project.appendingPathComponent("native/apple/" + path)), format: nil) as! [String: Any]
             expect(info["UIAppFonts"] as? [String] == names.map { "WidgetAnimation/" + $0 + ".ttf" }, "The extension must advertise all bundled fonts")
         }
-        let name = "PondWatch_s_koi0"
+        let name = "PondWatch4_s_koi0"
         for lane in 0..<16 { expect(PondWidgetAnimation.register(name + "_\(lane)", resources: resources), "Bundled font must load") }
         for lane in 0..<16 {
             let font = PondWidgetAnimation.font(name: name, lane: lane, size: 170)
@@ -41,17 +41,17 @@ struct PondWidgetAnimationTests {
         }
         // All fish share the same two shutter timers per lane, even with different swim phases.
         for lane in 0..<16 {
-            for phase in 0..<240 {
+            for phase in 0..<480 {
                 let base = PondWidgetMotion.frame(font: lane, seconds: 59)
                 let shifted = lane + phase
                 let frame = PondWidgetMotion.frame(font: shifted % 16, seconds: (59 + shifted / 16 * 2) % 60)
-                expect(frame == (base + phase) % 240, "Shared shutters must preserve each fish's phase")
+                expect(frame == (base + phase) % 480, "Shared shutters must preserve each fish's phase")
             }
         }
         func draw(_ seconds: Int, color: CGColor) -> CGImage {
             let c = CGContext(data: nil, width: 384, height: 384, bitsPerComponent: 8, bytesPerRow: 384*4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
             let font = PondWidgetAnimation.font(name: name, lane: 0, size: 384)
-            let line = CTLineCreateWithAttributedString(NSAttributedString(string: String(format: "%02d", seconds), attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font, NSAttributedString.Key(kCTForegroundColorAttributeName as String): color]))
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: String(format: "%02d", seconds % 60), attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font, NSAttributedString.Key(kCTForegroundColorAttributeName as String): color]))
             c.textPosition = .zero; CTLineDraw(line, c)
             return c.makeImage()!
         }
@@ -60,8 +60,9 @@ struct PondWidgetAnimationTests {
         let later = draw(6, color: CGColor(red: 0.85, green: 0.1, blue: 0.1, alpha: 1))
         let pixels = red.dataProvider!.data! as Data
         expect(pixels.contains { $0 != 0 }, "The Watch texture glyph must paint fish pixels")
-        let repeated = draw(30, color: CGColor(red: 0.85, green: 0.1, blue: 0.1, alpha: 1))
-        expect(pixels == repeated.dataProvider!.data! as Data, "The 30-second loop must return to the same frame")
+        let repeated = draw(60, color: CGColor(red: 0.85, green: 0.1, blue: 0.1, alpha: 1))
+        expect(pixels != draw(30, color: CGColor(gray: 1, alpha: 1)).dataProvider!.data! as Data, "The slower swim must not repeat at 30 seconds")
+        expect(pixels == repeated.dataProvider!.data! as Data, "The 60-second loop must return to the same frame")
         let lit = stride(from: 3, to: pixels.count, by: 4).filter { pixels[$0] > 0 }
         expect(lit.allSatisfy { let x = ($0 / 4) % 384; return x > 8 && x < 376 }, "Glyph bearings must preserve the swimming position")
         let colors = Set(stride(from: 0, to: pixels.count, by: 4).filter { pixels[$0+3] > 180 }.map { UInt32(pixels[$0]) << 16 | UInt32(pixels[$0+1]) << 8 | UInt32(pixels[$0+2]) })
@@ -75,6 +76,6 @@ struct PondWidgetAnimationTests {
                 CGImageDestinationAddImage(dest, image, nil); CGImageDestinationFinalize(dest)
             }
         }
-        print("PASS: 1505 bundled Watch fonts, 960 frame/lane combinations, shared phases, opaque frame stacks, Watch textures, required ligatures, 30s loop")
+        print("PASS: 1505 bundled Watch fonts, 960 frame/lane combinations, shared phases, opaque frame stacks, Watch textures, required ligatures, 60s loop")
     }
 }

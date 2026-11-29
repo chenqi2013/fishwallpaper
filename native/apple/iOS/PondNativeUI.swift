@@ -57,13 +57,13 @@ private struct PondNativeSnapshot: Decodable {
 
 enum PondNativeError: LocalizedError {
     case invalidResponse
-    var errorDescription: String? { "暂时无法读取池塘数据，请重试。" }
+    var errorDescription: String? { PondL.text("暂时无法读取池塘数据，请重试。") }
 }
 
 enum PondNativePanel: String, Identifiable {
     case fish, settings
     var id: String { rawValue }
-    var title: String { self == .fish ? "我的鱼群" : "设置" }
+    var title: String { self == .fish ? PondL.text("我的鱼群") : PondL.text("设置") }
 }
 
 @MainActor
@@ -182,7 +182,7 @@ struct PondNativeDialog: View {
             ZStack {
                 Color.black.opacity(0.42).ignoresSafeArea()
                     .contentShape(Rectangle()).onTapGesture { requestClose() }
-                    .accessibilityLabel("关闭弹窗")
+                    .accessibilityLabel(PondL.text("关闭弹窗"))
                 VStack(spacing: 0) {
                     HStack(spacing: 12) {
                         Image(systemName: panel == .fish ? "fish" : "gearshape")
@@ -193,15 +193,15 @@ struct PondNativeDialog: View {
                             Image(systemName: "xmark").font(.system(size: 16, weight: .semibold))
                                 .frame(width: 40, height: 40)
                                 .background(.white.opacity(0.06), in: Circle())
-                        }.buttonStyle(.plain).accessibilityLabel("关闭")
+                        }.buttonStyle(.plain).accessibilityLabel(PondL.text("关闭"))
                             .disabled(model.saving)
                             .keyboardShortcut(.cancelAction)
                     }.padding(.horizontal, 20).padding(.vertical, 8)
                     Divider().overlay(.white.opacity(0.07))
                     if model.settings == nil {
                         VStack(spacing: 20) {
-                            ProgressView("正在读取池塘…")
-                            Button("重新加载") { model.reload() }
+                            ProgressView(PondL.text("正在读取池塘…"))
+                            Button(PondL.text("重新加载")) { model.reload() }
                         }.frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else if panel == .fish {
                         PondNativeFishPage(model: model, closeRequest: closeRequest, close: close)
@@ -221,8 +221,8 @@ struct PondNativeDialog: View {
         }
         .tint(Color(red: 0.40, green: 0.82, blue: 0.88))
         .preferredColorScheme(.dark)
-        .alert("操作未完成", isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
-            Button("好", role: .cancel) { model.error = nil }
+        .alert(PondL.text("操作未完成"), isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
+            Button(PondL.text("好"), role: .cancel) { model.error = nil }
         } message: { Text(model.error ?? "") }
     }
 }
@@ -253,13 +253,13 @@ private struct PondNativeFishPage: View {
                                                 .frame(height: 46).accessibilityHidden(true)
                                         }
                                         Text(row.name).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
-                                        Text("\(row.count) 条").font(.caption).foregroundStyle(.secondary)
+                                        Text(PondL.text("{0} 条", row.count)).font(.caption).foregroundStyle(.secondary)
                                     }
                                     .frame(maxWidth: .infinity).padding(.vertical, 10)
                                     .background(selectedID == row.id ? Color.cyan.opacity(0.12) : .white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14))
                                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(selectedID == row.id ? .cyan.opacity(0.8) : .white.opacity(0.07)))
                                 }.buttonStyle(.plain)
-                                    .accessibilityLabel("\(row.name)，\(row.count) 条")
+                                    .accessibilityLabel(PondL.text("{0}，{1} 条", row.name, row.count))
                                     .accessibilityIdentifier("pond.native.species." + row.id)
                                     .accessibilityAddTraits(selectedID == row.id ? .isSelected : [])
                             }
@@ -277,15 +277,15 @@ private struct PondNativeFishPage: View {
             Divider().padding(.top, 12)
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("共 \(total) / \(model.maxFish) 条").font(.subheadline.monospacedDigit())
+                    Text(PondL.text("共 {0} / {1} 条", total, model.maxFish)).font(.subheadline.monospacedDigit())
                         .foregroundStyle(total > model.maxFish ? .red : .primary)
-                    Text(total > model.maxFish ? "超过容量，请减少数量" : total == 0 ? "保存后清空鱼群" : selectedID == nil ? "选择一种鱼，调整数量、大小和颜色" : "修改后点击保存生效")
+                    Text(total > model.maxFish ? PondL.text("超过容量，请减少数量") : total == 0 ? PondL.text("保存后清空鱼群") : selectedID == nil ? PondL.text("选择一种鱼，调整数量、大小和颜色") : PondL.text("修改后点击保存生效"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
-                Button("恢复默认") { restore = true }.buttonStyle(.bordered)
+                Button(PondL.text("恢复默认")) { restore = true }.buttonStyle(.bordered)
                 Button { model.saveSchool(rows, completion: close) } label: {
-                    if model.saving { ProgressView() } else { Text("保存").fontWeight(.semibold) }
+                    if model.saving { ProgressView() } else { Text(PondL.text("保存")).fontWeight(.semibold) }
                 }.buttonStyle(.borderedProminent)
                     .disabled(total > model.maxFish || model.saving || rows.isEmpty)
                     .accessibilityIdentifier("pond.native.fish.save")
@@ -305,11 +305,11 @@ private struct PondNativeFishPage: View {
         }
         .onChange(of: closeRequest) { _ in if dirty { discard = true } else { close() } }
         .disabled(model.saving)
-        .confirmationDialog("放弃未保存的鱼群修改？", isPresented: $discard, titleVisibility: .visible) {
-            Button("放弃修改", role: .destructive, action: close)
+        .confirmationDialog(PondL.text("放弃未保存的鱼群修改？"), isPresented: $discard, titleVisibility: .visible) {
+            Button(PondL.text("放弃修改"), role: .destructive, action: close)
         }
-        .confirmationDialog("恢复每种鱼的默认数量、100% 大小和原色？保存后生效。", isPresented: $restore, titleVisibility: .visible) {
-            Button("恢复默认", role: .destructive) {
+        .confirmationDialog(PondL.text("恢复每种鱼的默认数量、100% 大小和原色？保存后生效。"), isPresented: $restore, titleVisibility: .visible) {
+            Button(PondL.text("恢复默认"), role: .destructive) {
                 for index in rows.indices {
                     rows[index].count = rows[index].defaultCount
                     rows[index].size = 1
@@ -336,16 +336,16 @@ private struct PondNativeFishEditor: View {
             }
             Divider()
             Stepper(value: $row.count, in: 0...model.maxFish) {
-                Text("数量  \(row.count)").font(.subheadline).monospacedDigit()
-            }.accessibilityLabel("\(row.name)数量")
+                Text(PondL.text("数量  {0}", row.count)).font(.subheadline).monospacedDigit()
+            }.accessibilityLabel(PondL.text("{0}数量", row.name))
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("大小").font(.subheadline)
+                    Text(PondL.text("大小")).font(.subheadline)
                     Spacer()
                     Text("\(Int((row.size * 100).rounded()))%").font(.subheadline.monospacedDigit())
                 }
                 Slider(value: Binding(get: { row.size }, set: { row.size = $0; row.resize = true }), in: 0.5...5, step: 0.01)
-                    .accessibilityLabel("\(row.name)大小")
+                    .accessibilityLabel(PondL.text("{0}大小", row.name))
                     .accessibilityIdentifier("pond.native.fish.size")
                 HStack {
                     Text("50%")
@@ -355,13 +355,13 @@ private struct PondNativeFishEditor: View {
                     Text("500%")
                 }.font(.caption).foregroundStyle(.secondary)
             }
-            ColorPicker("颜色", selection: Binding(get: { Color(pondHex: row.color ?? row.base) }, set: {
+            ColorPicker(PondL.text("颜色"), selection: Binding(get: { Color(pondHex: row.color ?? row.base) }, set: {
                 row.color = $0.pondHex; row.recolor = true
-            }), supportsOpacity: false).font(.subheadline).accessibilityLabel("\(row.name)颜色")
+            }), supportsOpacity: false).font(.subheadline).accessibilityLabel(PondL.text("{0}颜色", row.name))
             Button { row.color = nil; row.recolor = true } label: {
-                Label("恢复原色", systemImage: "arrow.counterclockwise")
+                Label(PondL.text("恢复原色"), systemImage: "arrow.counterclockwise")
             }.buttonStyle(.bordered).font(.subheadline)
-            Text("100% 为该品种的默认体型，数量设为 0 可移出该品种。")
+            Text(PondL.text("100% 为该品种的默认体型，数量设为 0 可移出该品种。"))
                 .font(.caption).foregroundStyle(.secondary)
         }.padding(14)
             .background(.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14))
@@ -386,35 +386,35 @@ private struct PondNativeSettingsPage: View {
     @ObservedObject var model: PondNativeModel
     var body: some View {
         Form {
-            Section("互动") {
-                Toggle(isOn: model.binding(\.feedOn)) { Label("投喂", systemImage: "hand.tap") }
+            Section(PondL.text("互动")) {
+                Toggle(isOn: model.binding(\.feedOn)) { Label(PondL.text("投喂"), systemImage: "hand.tap") }
                     .accessibilityIdentifier("pond.native.feeding")
-                Toggle(isOn: model.binding(\.jumpOn)) { Label("双击鱼跃", systemImage: "fish") }
-                Toggle(isOn: model.binding(\.soundOn)) { Label("声音", systemImage: "speaker.wave.2") }
+                Toggle(isOn: model.binding(\.jumpOn)) { Label(PondL.text("双击鱼跃"), systemImage: "fish") }
+                Toggle(isOn: model.binding(\.soundOn)) { Label(PondL.text("声音"), systemImage: "speaker.wave.2") }
                     .accessibilityIdentifier("pond.native.sound")
             }.listRowBackground(Color.clear)
-            Section("水景背景") {
+            Section(PondL.text("水景背景")) {
                 PondNativeBackgroundPicker(model: model)
             }.listRowBackground(Color.clear)
-            Section("画面") {
-                slider("游动速度", path: \.speed, range: 0.3...2, step: 0.1, percent: false)
-                Picker("画面品质", selection: model.binding(\.quality)) {
-                    Text("细腻 · 60 帧").tag("high")
-                    Text("节能 · 30 帧").tag("eco")
+            Section(PondL.text("画面")) {
+                slider(PondL.text("游动速度"), path: \.speed, range: 0.3...2, step: 0.1, percent: false)
+                Picker(PondL.text("画面品质"), selection: model.binding(\.quality)) {
+                    Text(PondL.text("细腻 · 60 帧")).tag("high")
+                    Text(PondL.text("节能 · 30 帧")).tag("eco")
                 }
             }.listRowBackground(Color.clear)
             Section {
-                slider("总音量", path: \.volume)
-                Picker("水声", selection: model.binding(\.waterType)) {
+                slider(PondL.text("总音量"), path: \.volume)
+                Picker(PondL.text("水声"), selection: model.binding(\.waterType)) {
                     ForEach(model.waterPresets) { Text($0.name).tag($0.id) }
                 }
-                slider("水声音量", path: \.waterVol)
-                Picker("禅意音乐", selection: model.binding(\.music)) {
+                slider(PondL.text("水声音量"), path: \.waterVol)
+                Picker(PondL.text("禅意音乐"), selection: model.binding(\.music)) {
                     ForEach(model.musicPresets) { Text($0.name).tag($0.id) }
                 }
-                slider("音乐音量", path: \.musicVol)
-                Toggle("互动水声", isOn: model.binding(\.sfx))
-            } header: { Text("声音调节") } footer: { Text("开启上方声音开关后，可试听水声、音乐与互动音效。") }
+                slider(PondL.text("音乐音量"), path: \.musicVol)
+                Toggle(PondL.text("互动水声"), isOn: model.binding(\.sfx))
+            } header: { Text(PondL.text("声音调节")) } footer: { Text(PondL.text("开启上方声音开关后，可试听水声、音乐与互动音效。")) }
                 .listRowBackground(Color.clear)
         }.scrollContentBackground(.hidden)
             .pickerStyle(.menu).accessibilityIdentifier("pond.native.settings")
@@ -440,10 +440,10 @@ private struct PondNativeBackgroundPicker: View {
     private let columns = [GridItem(.adaptive(minimum: 130), spacing: 12)]
     var body: some View {
         VStack(spacing: 16) {
-            Picker("水景分类", selection: $category) {
-                Text("池塘").tag("pond")
-                Text("海底").tag("ocean")
-                Text("鱼缸").tag("aquarium")
+            Picker(PondL.text("水景分类"), selection: $category) {
+                Text(PondL.text("池塘")).tag("pond")
+                Text(PondL.text("海底")).tag("ocean")
+                Text(PondL.text("鱼缸")).tag("aquarium")
             }.pickerStyle(.segmented)
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(model.themes.filter { $0.category == category }) { theme in

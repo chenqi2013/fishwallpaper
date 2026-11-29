@@ -42,12 +42,12 @@ const start=app.slice(app.indexOf('async function start(){'),app.indexOf('\nstar
 test('启动直接加载保存的背景，等待加载后才建场景，失败时回退到琉璃蓝晶缸',async()=>{
   for(const requested of ['crystal','autumn','lotus']){
     const calls=[];let finish;
-    const sandbox={PondThemes:themes,settings:{background:requested},selectBackground:id=>{calls.push(id);return new Promise(r=>{finish=r;});},createPond:()=>calls.push('create'),requestAnimationFrame:()=>calls.push('frame'),frame(){},toast(){},persist(){}};
+    const sandbox={localize:require('../i18n.js').t,PondThemes:themes,settings:{background:requested},selectBackground:id=>{calls.push(id);return new Promise(r=>{finish=r;});},createPond:()=>calls.push('create'),requestAnimationFrame:()=>calls.push('frame'),frame(){},toast(){},persist(){}};
     const loading=vm.runInNewContext(start+';start()',sandbox);
     assert.deepEqual(calls,[requested]);finish(true);await loading;
     assert.deepEqual(calls,[requested,'create','frame']);
   }
-  const calls=[],sandbox={PondThemes:themes,settings:{background:'autumn'},selectBackground:async id=>{calls.push(id);return id==='crystal';},createPond:()=>calls.push('create'),requestAnimationFrame(){},frame(){},toast(){},persist(){}};
+  const calls=[],sandbox={localize:require('../i18n.js').t,PondThemes:themes,settings:{background:'autumn'},selectBackground:async id=>{calls.push(id);return id==='crystal';},createPond:()=>calls.push('create'),requestAnimationFrame(){},frame(){},toast(){},persist(){}};
   await vm.runInNewContext(start+';start()',sandbox);
   assert.deepEqual(calls,['autumn','crystal','create']);
 });

@@ -64,7 +64,7 @@ struct PondWidgetView: View {
 }
 #if DEBUG
 private struct PondWidgetFontProbe: View {
-    let name = "PondWatch_s_koi0_0"
+    let name = "PondWatch4_s_koi0_0"
     let reference = Date().addingTimeInterval(-60)
     var body: some View {
         GeometryReader { geo in
@@ -100,8 +100,8 @@ struct PondWidget: Widget {
     }
     private var configuration: some WidgetConfiguration {
         StaticConfiguration(kind: PondWidgetStore.kind, provider: PondProvider()) { PondWidgetView(entry: $0) }
-            .configurationDisplayName("Aqualume")
-            .description("把水族馆放在桌面，只看水景与自在游动的鱼儿。")
+            .configurationDisplayName("LivingFish")
+            .description(PondL.text("把水族馆放在桌面，只看水景与自在游动的鱼儿。"))
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

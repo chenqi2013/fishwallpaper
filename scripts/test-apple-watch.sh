@@ -4,6 +4,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 swiftc -module-cache-path "$WORK/module-cache" \
+  "$ROOT/native/apple/Shared/PondL.swift" \
   "$ROOT/native/apple/Companion/PondInteractionSettings.swift" \
   "$ROOT/native/apple/Watch/WatchSurfaceEffects.swift" \
   "$ROOT/native/apple/Watch/WatchSchool.swift" \

@@ -29,8 +29,8 @@ enum WatchSchoolError: LocalizedError {
     case invalid, capacity
     var errorDescription: String? {
         switch self {
-        case .invalid: return "请检查鱼群设置：大小为 50%–500%，数量不能为负数。"
-        case .capacity: return "手表最多放入 24 条鱼，请减少数量。"
+        case .invalid: return PondL.text("请检查鱼群设置：大小为 50%–500%，数量不能为负数。")
+        case .capacity: return PondL.text("手表最多放入 24 条鱼，请减少数量。")
         }
     }
 }

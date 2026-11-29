@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Aqualume</string>
-    <string name="wallpaper_description">随身水族馆：多种观赏鱼、十套水景，轻点空白处投喂，自由调整鱼群与声音。</string>
+    <string name="app_name">LivingFish</string>
+    <string name="wallpaper_description">Your pocket aquarium: colorful fish, scenic backgrounds and relaxing sounds. Tap to feed and customize your fish.</string>
 </resources>

@@ -7,13 +7,15 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
+    DEVELOPMENT_LANGUAGE: en
+    INFOPLIST_KEY_CFBundleDevelopmentRegion: en
     MARKETING_VERSION: '1.3.0'
     CURRENT_PROJECT_VERSION: '1'
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: 5PSV6DLA9W
     POND_BUNDLE_ID: com.anyukang.fishpet
     GENERATE_INFOPLIST_FILE: YES
-    INFOPLIST_KEY_CFBundleDisplayName: Aqualume
+    INFOPLIST_KEY_CFBundleDisplayName: LivingFish
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 targets:
@@ -24,6 +26,7 @@ targets:
       - path: iOS
       - path: Companion
       - path: Shared
+      - path: Localization
       - path: Web
         type: folder
         buildPhase: resources
@@ -53,6 +56,7 @@ targets:
     sources:
       - path: Widget
       - path: Shared
+      - path: Localization
       - path: WidgetAssets.xcassets
       - path: WidgetAnimation
         type: folder
@@ -71,6 +75,7 @@ targets:
     platform: watchOS
     sources:
       - path: Watch
+      - path: Shared/PondL.swift
       - path: Companion
       - path: WatchAssets.xcassets
       - path: ../../assets/watch-fish
@@ -80,6 +85,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(POND_BUNDLE_ID).watchkitapp
         TARGETED_DEVICE_FAMILY: '4'
+        INFOPLIST_FILE: Watch/Info.plist
         INFOPLIST_KEY_WKApplication: YES
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: $(POND_BUNDLE_ID)
         INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES

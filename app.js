@@ -1,4 +1,5 @@
 'use strict';
+const localize = (key, ...args) => window.PondI18n ? PondI18n.t(key, ...args) : key.replace(/\{(\d+)\}/g, (_, i) => args[i]);
 const {PALETTES,SPECIES,MAX_FISH,speciesInfo,validFishColor,createSpeciesFish,createDefaultSchool,configureSchool,weatherFromCode,clamp,createFish,PondSimulation,sanitizeSave,randomSeed}=PondCore;
 const $=s=>document.querySelector(s);
 const ICONS={
@@ -107,7 +108,7 @@ window.__pondWidgetSync=entry=>{
 };
 addEventListener('storage',e=>{if(e.key==='bichi-pond-v1'&&e.newValue)applyExternalSave(e.newValue);});
 function scheduleSave(){clearTimeout(persistTimer);persistTimer=setTimeout(persist,500);}
-function toast(message){$('#toast').textContent=message;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3200);}
+function toast(message){$('#toast').textContent=localize(message);$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3200);}
 // Draw at the screen's full pixel density (phones are 2.5–3.5×; the canvas size cap in the renderer keeps big
 // desktop screens in check). A device that cannot keep up steps down in two stages, never below 1×, for this session.
 const perf={t:0,n:0,level:0,scales:[1,.72,.5]};
@@ -208,7 +209,7 @@ async function selectBackground(id,{save=true,notify=true}={}){
     $('.pond-bed').style.backgroundImage=`url("${theme.image}")`;
     if(scene){scene.setBackdrop(theme.pond);const options=PondThemes.options(settings);scene.setLook(options.weather,options.night,undefined,options);scene.update(0,options);}
     applyWeather();updateBackgroundPicker();
-    if(save)persist();if(notify)toast(`已切换为「${theme.name}」`);return true;
+    if(save)persist();if(notify)toast(localize('已切换为「{0}」',localize(theme.name)));return true;
   }catch{
     if(request!==backgroundRequest)return false;
     backgroundPending='';settings.background=activeBackground;updateBackgroundPicker();
@@ -219,7 +220,7 @@ async function start(){
   const requested=settings.background;
   if(!await selectBackground(requested,{save:false,notify:false})){
     if(!await selectBackground(PondThemes.DEFAULT_ID,{save:false,notify:false})){toast('水景背景载入失败');return;}
-    toast(`所选背景暂不可用，已恢复「${PondThemes.get(PondThemes.DEFAULT_ID).name}」`);persist();
+    toast(localize('所选背景暂不可用，已恢复「{0}」',localize(PondThemes.get(PondThemes.DEFAULT_ID).name)));persist();
   }
   createPond();requestAnimationFrame(frame);
 }

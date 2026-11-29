@@ -13,8 +13,8 @@ struct PondWidgetContent: View {
                          animates: animation != nil && !reduceMotion && !dimmed)
         .widgetURL(URL(string: "bichipond://pond"))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("水族馆，\(pond.fish.count)条鱼")
-        .accessibilityHint("轻点打开Aqualume")
+        .accessibilityLabel(PondL.text("水族馆，{0}条鱼", pond.fish.count))
+        .accessibilityHint(PondL.text("轻点打开LivingFish"))
     }
 }
 
@@ -90,7 +90,7 @@ private struct PondWidgetSchool: View {
         let value = UInt32(hex.dropFirst(), radix: 16) ?? 0xe37923
         let color = Color(red: Double((value >> 16) & 255) / 255,
                           green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255)
-        let scale = min(1.35, max(0.45, fish.size.isFinite ? fish.size : 1))
+        let scale = min(compact ? 1.1 : 1.0, max(0.45, fish.size.isFinite ? fish.size : 1))
         let face = "\(PondWidgetAnimation.fontName(fish: fish, compact: compact))_\(lane)"
         return glyph(text, font: face, size: size, timed: animates)
             .overlay {

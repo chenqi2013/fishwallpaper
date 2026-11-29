@@ -6,7 +6,7 @@ const core = require('../core.js');
 const themes = require('../themes.js');
 const source = fs.readFileSync(require.resolve('../native/apple/iOS/PondNativeBridge.swift'), 'utf8').split('#"""')[1].split('"""#')[0];
 
-function host() {
+function host(language) {
   const settings = {background: 'coral', feedOn: true, jumpOn: false, soundOn: false, speed: 1, quality: 'high', volume: .7};
   const fish = core.createDefaultSchool();
   fish[0].name = '小满'; fish[0].eaten = 12;
@@ -14,8 +14,8 @@ function host() {
   const world = {style: {}};
   const sandbox = {
     ...core, settings, simulation: {fish}, renderer: {},
-    window: {pondControl: {}}, document: {head: {appendChild() {}}, createElement: () => ({}), getElementById: () => world},
-    PondThemes: themes, PondAudio: {WATER_PRESETS: [{id: 'stream', name: '溪流'}], MUSIC_PRESETS: [{id: 'guqin', name: '古琴'}]},
+    window: {pondControl: {}}, document: {documentElement: {}, head: {appendChild() {}}, createElement: () => ({}), getElementById: () => world},
+    PondThemes: themes, PondAudio: {WATER_PRESETS: [{id: 'stream', name: '溪流潺潺'}], MUSIC_PRESETS: [{id: 'guqin', name: '古琴'}]},
     sound: {active: false, async setActive(on) { this.active = on; }},
     thumbnail: f => ({toDataURL: () => 'data:image/png;base64,' + Buffer.from(JSON.stringify({species:f.species,color:f.color??null,seed:f.seed})).toString('base64')}),
     scene: {wakes: {delete: f => stats.wakes.push(f.id)}},
@@ -26,6 +26,11 @@ function host() {
     uploadSprites: () => stats.uploads++, persist: () => stats.saved.push(JSON.parse(JSON.stringify({settings, fish}))),
     setTimeout,
   };
+  if (language) {
+    sandbox.window.POND_LANGUAGE = language;
+    vm.runInNewContext(fs.readFileSync(require.resolve('../i18n.js'),'utf8'), sandbox);
+    sandbox.PondI18n = sandbox.window.PondI18n;
+  }
   vm.runInNewContext(source, sandbox);
   return {...sandbox, stats, world, request: async (command, payload) => JSON.parse(await sandbox.window.pondNative.request(command, payload))};
 }
@@ -130,4 +135,24 @@ test('颜色预览沿用鱼的花纹，实时改色及恢复原色不修改池�
   assert.equal(JSON.stringify(h.simulation.fish), before);
   assert.equal(h.stats.saved.length, 0);
   await assert.rejects(h.request('preview', {species:'koi', color:'invalid'}), /有效/);
+});
+
+
+test('原生目录按系统语言显示，翻译不修改存档、品种标识或自定义名字', async () => {
+  for (const [language, koi, background, water] of [
+    ['en', 'Koi', 'Crystal Blue Aquarium', 'Gentle Stream'],
+    ['zh-CN', '锦鲤', '琉璃蓝晶缸', '溪流潺潺'],
+    ['zh-HK', '錦鯉', '琉璃藍晶缸', '溪流潺潺'],
+    ['fr-FR', 'Koi', 'Crystal Blue Aquarium', 'Gentle Stream'],
+  ]) {
+    const h = host(language), before = JSON.stringify(h.simulation.fish), s = await h.request('snapshot');
+    assert.equal(s.species[0].name, koi);
+    assert.equal(s.species[0].id, 'koi');
+    assert.equal(s.themes.find(t=>t.id==='crystal').name, background);
+    assert.equal(s.waterPresets[0].name, water);
+    assert.equal(h.simulation.fish[0].name, '小满');
+    assert.equal(JSON.stringify(h.simulation.fish), before);
+    assert.equal(h.stats.saved.length, 0);
+    await assert.rejects(h.request('preview', {species:'invalid'}), language==='zh-CN' ? /请选择/ : language==='zh-HK' ? /請選擇/ : /Choose a valid/);
+  }
 });

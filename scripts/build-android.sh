@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Aqualume · build the Android live-wallpaper APK into android/build/Aqualume.apk (copied to dist/ as well)
+# LivingFish · build the Android live-wallpaper APK into android/build/LivingFish.apk (copied to dist/ as well)
 # Uses the standard Android SDK (ANDROID_SDK_ROOT / ANDROID_HOME, or ~/Library/Android/sdk)
 # and JDK 17. Also supports the legacy toolchain under ~/android-build (ANDROID_BUILD):
 #   dl/jdk.tar.gz        Temurin JDK 17 (macOS aarch64)   → jdk/
@@ -24,12 +24,13 @@ fi
 export PATH="$JAVA_HOME/bin:$PATH"
 mkdir -p "$ROOT/build/icon-module-cache"
 swift -module-cache-path "$ROOT/build/icon-module-cache" "$ROOT/scripts/prepare-icons.swift"
+node "$ROOT/scripts/generate-localizations.mjs"
 node "$ROOT/scripts/embed.mjs"
 cd "$ROOT/android"
 
 # Package the current pond, never a stale copy: assets/ is rebuilt from the web sources every time.
 rm -rf assets && mkdir -p assets/assets
-for f in index.html app.js core.js themes.js art.js gl.js scene.js audio.js style.css; do cp "$ROOT/$f" assets/; done
+for f in index.html i18n.js app.js core.js themes.js art.js gl.js scene.js audio.js style.css; do cp "$ROOT/$f" assets/; done
 cp "$ROOT/assets/pond.jpg" "$ROOT/assets/pond-data.js" "$ROOT/assets/themes-data.js" "$ROOT/assets/favicon.png" assets/assets/
 cp -R "$ROOT/assets/backgrounds" assets/assets/
 node "$ROOT/scripts/prepare-android-native.mjs"
@@ -52,7 +53,7 @@ if [[ ! -f build/bichi.keystore ]]; then
     -validity 10000 -storepass bichipond -keypass bichipond -dname "CN=Bichi Koi Pond" 2>/dev/null
 fi
 "$BT/apksigner" sign --ks build/bichi.keystore --ks-pass pass:bichipond --key-pass pass:bichipond \
-  --out "build/Aqualume.apk" build/aligned.apk
-"$BT/apksigner" verify "build/Aqualume.apk"
-mkdir -p "$ROOT/dist" && cp "build/Aqualume.apk" "$ROOT/dist/Aqualume.apk"
-echo "✓ build/Aqualume.apk ($(du -h "build/Aqualume.apk" | cut -f1)), also at dist/Aqualume.apk — transfer to a phone and install"
+  --out "build/LivingFish.apk" build/aligned.apk
+"$BT/apksigner" verify "build/LivingFish.apk"
+mkdir -p "$ROOT/dist" && cp "build/LivingFish.apk" "$ROOT/dist/LivingFish.apk"
+echo "✓ build/LivingFish.apk ($(du -h "build/LivingFish.apk" | cut -f1)), also at dist/LivingFish.apk — transfer to a phone and install"

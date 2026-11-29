@@ -9,7 +9,7 @@ struct WidgetPreviewScreen: View {
     @State private var mediumAnimation: PondWidgetAnimation?
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Aqualume · 桌面小组件").font(.title2)
+            Text("LivingFish · 桌面小组件").font(.title2)
             HStack(spacing: 20) {
                 PondWidgetContent(pond: pond, compact: true, animation: smallAnimation)
                     .frame(width: 170, height: 170).clipShape(RoundedRectangle(cornerRadius: 23))
@@ -21,7 +21,7 @@ struct WidgetPreviewScreen: View {
                 }
 
             }
-            Text("30 秒游动循环 · 与应用共享鱼群与水景").font(.footnote).foregroundStyle(.secondary)
+            Text("60 秒游动循环 · 与应用共享鱼群与水景").font(.footnote).foregroundStyle(.secondary)
             Spacer()
         }.padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Color(red: 0.88, green: 0.91, blue: 0.86))

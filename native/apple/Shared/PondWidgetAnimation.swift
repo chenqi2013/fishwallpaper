@@ -20,7 +20,7 @@ struct PondWidgetAnimation {
     }
     static func fontName(fish: WidgetFish, compact: Bool) -> String {
         let kind = fish.species == "koi" ? "koi\(max(0, min(6, fish.palette)))" : fish.species
-        return "PondWatch_\(compact ? "s" : "m")_\(kind)"
+        return "PondWatch4_\(compact ? "s" : "m")_\(kind)"
     }
     static func color(fish: WidgetFish) -> String {
         if let custom = fish.color { return custom }
@@ -31,7 +31,7 @@ struct PondWidgetAnimation {
     }
     static func phase(index: Int, seed: Double, count: Int = 6) -> Double {
         let seed = seed.isFinite ? seed : 0
-        let seconds = Double(index) * 30 / Double(max(1, count)) + seed.truncatingRemainder(dividingBy: 17) * 0.01
+        let seconds = Double(index) * PondWidgetMotion.duration / Double(max(1, count)) + seed.truncatingRemainder(dividingBy: 17) * 0.01
         return (seconds * 8).rounded() / 8
     }
     @discardableResult static func register(_ name: String, resources: URL? = nil) -> Bool {

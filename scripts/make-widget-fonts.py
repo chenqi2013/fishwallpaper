@@ -6,6 +6,7 @@ Playback: https://github.com/brycebostwick/WidgetAnimation (bundled MIT notice).
 Only bundled fonts are used; SpringBoard cannot reliably read generated App Group fonts.
 """
 import argparse
+import bisect
 import base64
 import gzip
 import hashlib
@@ -13,6 +14,7 @@ import io
 import json
 import math
 import plistlib
+import random
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageChops, ImageFilter
 from fontTools.fontBuilder import FontBuilder
@@ -25,7 +27,8 @@ OUTPUT = ROOT / 'native/apple/WidgetAnimation'
 ART = ROOT / 'assets/watch-fish'
 DIGITS = ['zero','one','two','three','four','five','six','seven','eight','nine']
 BASE = ['.notdef','space'] + DIGITS + ['colon']
-FPS, FRAMES, LANES = 8, 240, 16
+FPS, DURATION, LANES = 8, 60, 16
+FRAMES = FPS * DURATION
 
 
 def empty():
@@ -65,25 +68,64 @@ def normal(points,i):
     return -dy/length,dx/length
 
 
+def swim_course(species, compact):
+    """A smooth, periodic meander, with independent steering and burst/glide timing.
+
+    Arc-length sampling separates swimming speed from the spline's knot spacing.
+    Both position and heading wrap continuously at the 60-second boundary.
+    """
+    salt=int(hashlib.sha256(species.encode()).hexdigest()[:8],16)
+    rng=random.Random(salt)
+    knots=[(-.8,-.5),(-.15,-.7),(.6,-.45),(.15,.05),(-.65,.25),
+           (-.3,.65),(.6,.55),(.8,.0),(.3,-.05),(-.4,-.3)]
+    flip_x,flip_y=rng.choice((-1,1)),rng.choice((-1,1))
+    knots=[((x+rng.uniform(-.09,.09))*flip_x,(y+rng.uniform(-.09,.09))*flip_y) for x,y in knots]
+    def spline(u):
+        t=(u%1)*len(knots);i=math.floor(t);t-=i
+        weights=((1-t)**3,3*t**3-6*t*t+4,-3*t**3+3*t*t+3*t+1,t**3)
+        return tuple(sum(knots[(i+j-1)%len(knots)][axis]*w/6 for j,w in enumerate(weights)) for axis in (0,1))
+    samples=[spline(i/2048) for i in range(2049)]
+    bounds=[(min(p[a] for p in samples),max(p[a] for p in samples)) for a in (0,1)]
+    extents=(.29,.29) if compact else (.37,.13)
+    def position(u):
+        p=spline(u)
+        return tuple(512+1024*extents[a]*((p[a]-bounds[a][0])/(bounds[a][1]-bounds[a][0])*2-1) for a in (0,1))
+    samples=[position(i/2048) for i in range(2049)]
+    distances=[0.0]
+    headings=[math.atan2(b[1]-a[1],b[0]-a[0]) for a,b in zip(samples,samples[1:])]
+    for i,(a,b) in enumerate(zip(samples,samples[1:])):
+        turn=math.atan2(math.sin(headings[i]-headings[i-1]),math.cos(headings[i]-headings[i-1]))
+        # Spend more time steering, especially in the shallow medium widget.
+        # This avoids fast hairpin spins while keeping longer glides relaxed.
+        distances.append(distances[-1]+math.dist(a,b)+80*abs(turn))
+    phase=rng.uniform(0,2*math.pi);phase2=rng.uniform(0,2*math.pi)
+    def at(time):
+        u=time/DURATION
+        progress=(u+.065*math.sin(2*math.pi*u+phase)+.018*math.sin(4*math.pi*u+phase2))%1
+        target=progress*distances[-1]
+        i=min(2047,max(0,bisect.bisect_right(distances,target)-1))
+        fraction=(target-distances[i])/(distances[i+1]-distances[i])
+        return position((i+fraction)/2048)
+    def pose(time):
+        x,y=at(time);before,after=at(time-.001),at(time+.001)
+        return x,y,math.atan2(after[1]-before[1],after[0]-before[0])
+    return pose
+
+
 def trajectory(info,compact):
     """Periodic steering; spine following and travelling-wave geometry ported from WatchPond.swift."""
     salt=int(hashlib.sha256(info['id'].encode()).hexdigest()[:8],16)
-    # The view spaces fish evenly in time. Keep their courses aligned so species
-    # offsets and opposite directions do not cancel that spacing into a pile-up.
     offset=((salt%17)/16-.5)*.16
-    direction=1
-    rx,ry,length=(.24,.24,.24) if compact else (.30,.12,.145)
+    length=.24 if compact else .145
     scale=1024*length/96
+    course=swim_course(info['id'],compact)
+    course_frames=[course(tick/60) for tick in range(DURATION*60)]
     spine=None;result=[]
     sample_ticks={round(i*60/FPS):i for i in range(FRAMES)}
     # Two warmup cycles make the head-led spine settle before the exported loop.
-    for tick in range(-3600,1800):
-        time=tick/60;theta=direction*2*math.pi*time/30+offset
-        x=512+1024*(rx*math.cos(theta)+.022*math.sin(2*theta+offset))
-        y=512+1024*(ry*math.sin(theta)+(.022 if compact else .012)*math.sin(3*theta-offset))
-        vx=-rx*math.sin(theta)+.044*math.cos(2*theta+offset)
-        vy=ry*math.cos(theta)+(.066 if compact else .036)*math.cos(3*theta-offset)
-        angle=math.atan2(direction*vy,direction*vx)
+    for tick in range(-2*DURATION*60,DURATION*60):
+        time=tick/60
+        x,y,angle=course_frames[tick%(DURATION*60)]
         c,s=math.cos(angle),math.sin(angle)
         head=(x+34*scale*c,y+34*scale*s);segment=92/16*scale
         if spine is None:spine=[(head[0]-c*i*segment,head[1]-s*i*segment) for i in range(17)]
@@ -201,11 +243,11 @@ def local_frames(info,profile):
 
 def make_font(info,compact,palette,lane,poses,images):
     key='koi'+str(palette) if info['id']=='koi' else info['id']
-    name=f'PondWatch_{"s" if compact else "m"}_{key}_{lane}'
+    name=f'PondWatch4_{"s" if compact else "m"}_{key}_{lane}'
     frames=list(range(lane,FRAMES,LANES));glyphs={g:empty() for g in BASE}
     glyphs.update({f'f{i:03d}':empty() for i in frames})
     font=setup(name,glyphs)
-    rules=[f'sub {DIGITS[s//10]} {DIGITS[s%10]} by f{(s//2%15)*16+lane:03d};' for s in range(60)]
+    rules=[f'sub {DIGITS[s//10]} {DIGITS[s%10]} by f{(s//2)*16+lane:03d};' for s in range(60)]
     addOpenTypeFeaturesFromString(font.font,'feature rlig {'+'\n'.join(rules)+'} rlig;')
     groups=[]
     for i,frame in enumerate(frames):
@@ -217,7 +259,7 @@ def make_font(info,compact,palette,lane,poses,images):
         image=images[frame%20]
         groups.append(f'<g id="glyph{13+i}" transform="translate(0 -1024)"><g transform="translate({number(center[0])} {number(center[1])}) rotate({number(angle*180/math.pi)}) scale({number(scale/2)})"><image x="-128" y="-56" width="224" height="112" xlink:href="{image}"/></g></g>')
     document='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024">'+''.join(groups)+'</svg>'
-    table=table_S_V_G_();table.docList=[(gzip.compress(document.encode(),mtime=0),13,27)];font.font['SVG ']=table
+    table=table_S_V_G_();table.docList=[(gzip.compress(document.encode(),mtime=0),13,13+len(frames)-1)];font.font['SVG ']=table
     font.save(OUTPUT/(name+'.ttf'))
     return name
 
@@ -244,9 +286,9 @@ def main():
     if args.sample:print('Generated Watch texture sample');return
     names.append(shutter())
     for old in OUTPUT.glob('*.ttf'):
-        if old.stem not in names and old.stem.startswith(('PondSwim','PondFrames','PondShutter')):old.unlink()
+        if old.stem not in names and old.stem.startswith(('PondSwim','PondFrames','PondShutter','PondWatch_s_','PondWatch_m_','PondWatch3_')):old.unlink()
     p=ROOT/'native/apple/Widget/Info.plist';info=plistlib.loads(p.read_bytes());info['UIAppFonts']=['WidgetAnimation/'+n+'.ttf' for n in names];p.write_bytes(plistlib.dumps(info,sort_keys=False))
-    (OUTPUT/'catalog.json').write_text(json.dumps(dict(version=2,fps=FPS,duration=30,fonts=names,art='assets/watch-fish',species={s['id']:s['base'] for s in art['species']}),indent=2)+'\n')
+    (OUTPUT/'catalog.json').write_text(json.dumps(dict(version=4,fps=FPS,duration=DURATION,motion='meandering-spline',fonts=names,art='assets/watch-fish',species={s['id']:s['base'] for s in art['species']}),indent=2)+'\n')
     print(f'Built {len(names)} Watch texture fonts')
 
 if __name__=='__main__':main()

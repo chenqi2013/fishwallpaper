@@ -29,8 +29,8 @@ private struct PondScreen: View {
             PondView(fullscreen: $fullscreen, nativeUI: nativeUI).ignoresSafeArea()
                 .accessibilityHidden(panel != nil)
             Menu {
-                Button { panel = .fish } label: { Label("鱼群", systemImage: "fish") }
-                Button { panel = .settings } label: { Label("设置", systemImage: "gearshape") }
+                Button { panel = .fish } label: { Label(PondL.text("鱼群"), systemImage: "fish") }
+                Button { panel = .settings } label: { Label(PondL.text("设置"), systemImage: "gearshape") }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 23, weight: .semibold))
@@ -39,7 +39,7 @@ private struct PondScreen: View {
                     .background(.ultraThinMaterial, in: Circle())
                     .overlay(Circle().stroke(.white.opacity(0.18)))
             }
-            .accessibilityLabel("更多操作")
+            .accessibilityLabel(PondL.text("更多操作"))
             .accessibilityIdentifier("pond.native.menu")
             .accessibilityHidden(panel != nil)
             .padding(.top, 12).padding(.trailing, 16)
@@ -145,7 +145,7 @@ final class PondController: UIViewController, WKNavigationDelegate {
         if startupCase == nil { config.userContentController.add(SaveHandler(), name: "pond") }
         config.userContentController.add(PondUIHandler(self), name: "pondUI")
         config.userContentController.addUserScript(WKUserScript(
-            source: "document.documentElement.classList.add('ios-app');",
+            source: "document.documentElement.classList.add('ios-app');window.POND_LANGUAGE='\(PondL.language)';",
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.addUserScript(WKUserScript(source: PondNativeBridge.source,
             injectionTime: .atDocumentEnd, forMainFrameOnly: true))
@@ -185,7 +185,7 @@ final class PondController: UIViewController, WKNavigationDelegate {
         errorLabel.isHidden = true
         view.addSubview(errorLabel)
         guard let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") else {
-            showError("缺少池塘资源，请重新构建应用。"); return
+            showError(PondL.text("缺少池塘资源，请重新构建应用。")); return
         }
         web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         NotificationCenter.default.addObserver(self, selector: #selector(background), name: UIApplication.didEnterBackgroundNotification, object: nil)

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		023B8C5371AF15DAF772CD78 /* FeedPondIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E154481697BA5BED55798B5D /* FeedPondIntent.swift */; };
 		02EE99766AF6B435BCF81C51 /* PondApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600EBE6370D08668498B2F5F /* PondApp.swift */; };
+		10D1CECEE411A20D5AF3C123 /* PondL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 795365DCE6F8E12D3A90EFEF /* PondL.swift */; };
 		116900728C57E0CE7EFB5BC3 /* WatchSurfaceLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F4BD101A7857E35D278093D /* WatchSurfaceLayer.swift */; };
 		173E7B6A5E591DA72AA6D4F2 /* WatchPond.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCD6D81304E4EEC7302C7C41 /* WatchPond.swift */; };
 		1E5CC096143CE1894150351F /* PondWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3014FADD134F9B97F952ABF0 /* PondWidgetContent.swift */; };
@@ -20,6 +21,9 @@
 		4B8CE9BE65A863F512FD15E9 /* WatchPondScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5ACFDB7C225F27F7CDE9C2 /* WatchPondScene.swift */; };
 		560B3635C62B1AC56CBC918B /* PondWidgetAnimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 662DB1960DE771DBEF7ECAF3 /* PondWidgetAnimation.swift */; };
 		5F6D66EF0CA79922D897393C /* WidgetAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9F8F6C99C989E5A90D978B22 /* WidgetAssets.xcassets */; };
+		659A6EAE002C96D8D99B95AF /* PondL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 795365DCE6F8E12D3A90EFEF /* PondL.swift */; };
+		7024D5134F767865B74C1857 /* PondL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 795365DCE6F8E12D3A90EFEF /* PondL.swift */; };
+		75F980689B1447F15A48E428 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = E840D2C9302BBA1388E08131 /* Localizable.strings */; };
 		860AD3A2492D0C866474DAA4 /* WatchAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ACF858467FEC75C32C316D2D /* WatchAssets.xcassets */; };
 		869D688D0B68C48A5EA2BB26 /* PondWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E671777A36E0754D36C81A /* PondWidgetStore.swift */; };
 		9BE0041E6D6FA4ECEBA5AE33 /* WidgetAnimation in Resources */ = {isa = PBXBuildFile; fileRef = 4E30A5E5CD7A13B410C954EB /* WidgetAnimation */; };
@@ -36,6 +40,7 @@
 		D0FA91C4C47ED8E4BE6FB07A /* watch-fish in Resources */ = {isa = PBXBuildFile; fileRef = BA81A04EB0691963AF517F00 /* watch-fish */; };
 		D159AFC6E79173FA4DF37DF5 /* iOSAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C55A1116135F4ECE49FEC5A7 /* iOSAssets.xcassets */; };
 		D4E7CD8B56A740529F5BD9C4 /* Web in Resources */ = {isa = PBXBuildFile; fileRef = 5E78D3C48F226119CB4AEB29 /* Web */; };
+		D9641925013D02B33DE76554 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = E840D2C9302BBA1388E08131 /* Localizable.strings */; };
 		D98180DAA0E6CAEB752CE3D1 /* PondWidgetAnimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 662DB1960DE771DBEF7ECAF3 /* PondWidgetAnimation.swift */; };
 		DB411BB8BD5C97F8307A4472 /* WatchSurfaceEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = A79147490DD0899548306365 /* WatchSurfaceEffects.swift */; };
 		E2BE327F5BC48DC479996F06 /* PondWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E671777A36E0754D36C81A /* PondWidgetStore.swift */; };
@@ -89,10 +94,12 @@
 
 /* Begin PBXFileReference section */
 		003B6CEAEBDB90EC8D22B611 /* Pond.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pond.entitlements; sourceTree = "<group>"; };
+		1D365955D0169F1745123E54 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3014FADD134F9B97F952ABF0 /* PondWidgetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondWidgetContent.swift; sourceTree = "<group>"; };
 		3A2C3D6FB8E6B4EEDA6F0A67 /* WidgetPreviewScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPreviewScreen.swift; sourceTree = "<group>"; };
 		3DC1824106BBCACC835CB4EE /* PondSettingsSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondSettingsSync.swift; sourceTree = "<group>"; };
 		4B05431C3ACB046E9A422B2D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		4CF0D798312FFE171CE4D27E /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		4E30A5E5CD7A13B410C954EB /* WidgetAnimation */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WidgetAnimation; sourceTree = SOURCE_ROOT; };
 		4F4BD101A7857E35D278093D /* WatchSurfaceLayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSurfaceLayer.swift; sourceTree = "<group>"; };
 		5E78D3C48F226119CB4AEB29 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = SOURCE_ROOT; };
@@ -102,6 +109,7 @@
 		6CD50FC3FBD4A34154A2940D /* BichiPond.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BichiPond.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6DF302A741D86C36C69812CE /* WatchSchool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSchool.swift; sourceTree = "<group>"; };
 		6F01910E9A5E6DBA27FD7F7D /* PondNativeUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondNativeUI.swift; sourceTree = "<group>"; };
+		795365DCE6F8E12D3A90EFEF /* PondL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondL.swift; sourceTree = "<group>"; };
 		7C69F492A6A4FFD78999D776 /* PondWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondWatchApp.swift; sourceTree = "<group>"; };
 		8B5ACFDB7C225F27F7CDE9C2 /* WatchPondScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPondScene.swift; sourceTree = "<group>"; };
 		95E8E620072C940373FCE9A2 /* BichiPondWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BichiPondWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -116,10 +124,12 @@
 		B70681903E33FD9BCCC7A0F0 /* WatchWaterShader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchWaterShader.swift; sourceTree = "<group>"; };
 		BA81A04EB0691963AF517F00 /* watch-fish */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "watch-fish"; path = "../../assets/watch-fish"; sourceTree = SOURCE_ROOT; };
 		C55A1116135F4ECE49FEC5A7 /* iOSAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = iOSAssets.xcassets; sourceTree = "<group>"; };
+		C6086BA99D1ABF85624ED0A8 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		CCD6D81304E4EEC7302C7C41 /* WatchPond.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPond.swift; sourceTree = "<group>"; };
 		E154481697BA5BED55798B5D /* FeedPondIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedPondIntent.swift; sourceTree = "<group>"; };
 		E463184D3F7337F12C14B3E2 /* PondInteractionSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondInteractionSettings.swift; sourceTree = "<group>"; };
 		EBC0FF3246362948A446D429 /* WatchSchoolSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSchoolSettings.swift; sourceTree = "<group>"; };
+		F2BCC2FD4FC683974B09C64A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		F3710AA98EBC6C61ED4E0DDB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -140,6 +150,7 @@
 		29AF74E1C50D66E15B659188 /* Watch */ = {
 			isa = PBXGroup;
 			children = (
+				1D365955D0169F1745123E54 /* Info.plist */,
 				7C69F492A6A4FFD78999D776 /* PondWatchApp.swift */,
 				CCD6D81304E4EEC7302C7C41 /* WatchPond.swift */,
 				8B5ACFDB7C225F27F7CDE9C2 /* WatchPondScene.swift */,
@@ -163,6 +174,7 @@
 				9F8F6C99C989E5A90D978B22 /* WidgetAssets.xcassets */,
 				D4208B237B4A53910488C4AD /* Companion */,
 				002CEBF01C9075202B083EB4 /* iOS */,
+				B042321DBDFB2671B4FB3738 /* Localization */,
 				E47D50DB0A607AE9E6AC0EBF /* Shared */,
 				29AF74E1C50D66E15B659188 /* Watch */,
 				6B460F9AD32436D5DF31A133 /* Widget */,
@@ -190,6 +202,14 @@
 			path = Widget;
 			sourceTree = "<group>";
 		};
+		B042321DBDFB2671B4FB3738 /* Localization */ = {
+			isa = PBXGroup;
+			children = (
+				E840D2C9302BBA1388E08131 /* Localizable.strings */,
+			);
+			path = Localization;
+			sourceTree = "<group>";
+		};
 		D4208B237B4A53910488C4AD /* Companion */ = {
 			isa = PBXGroup;
 			children = (
@@ -203,6 +223,7 @@
 			isa = PBXGroup;
 			children = (
 				E154481697BA5BED55798B5D /* FeedPondIntent.swift */,
+				795365DCE6F8E12D3A90EFEF /* PondL.swift */,
 				662DB1960DE771DBEF7ECAF3 /* PondWidgetAnimation.swift */,
 				3014FADD134F9B97F952ABF0 /* PondWidgetContent.swift */,
 				AA1E9C4C81703F873661D099 /* PondWidgetMotion.swift */,
@@ -301,6 +322,8 @@
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = 5515F08E451FAE1E46A45D84;
 			minimizedProjectReferenceProxies = 1;
@@ -321,6 +344,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				75F980689B1447F15A48E428 /* Localizable.strings in Resources */,
 				9BE0041E6D6FA4ECEBA5AE33 /* WidgetAnimation in Resources */,
 				5F6D66EF0CA79922D897393C /* WidgetAssets.xcassets in Resources */,
 			);
@@ -339,6 +363,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D9641925013D02B33DE76554 /* Localizable.strings in Resources */,
 				D4E7CD8B56A740529F5BD9C4 /* Web in Resources */,
 				C5B84D50B15652761CC72A10 /* WidgetAnimation in Resources */,
 				D159AFC6E79173FA4DF37DF5 /* iOSAssets.xcassets in Resources */,
@@ -355,6 +380,7 @@
 				C940D7B7B3C7FBA85DB7E507 /* FeedPondIntent.swift in Sources */,
 				02EE99766AF6B435BCF81C51 /* PondApp.swift in Sources */,
 				C9DE8CE5A5C394FB38320555 /* PondInteractionSettings.swift in Sources */,
+				659A6EAE002C96D8D99B95AF /* PondL.swift in Sources */,
 				A3ACB2B1C0CA471704F81D6B /* PondNativeBridge.swift in Sources */,
 				28590CA6EBDB6FF02EF7E8C6 /* PondNativeUI.swift in Sources */,
 				EE788B9E606BEE34094B4E99 /* PondSettingsSync.swift in Sources */,
@@ -371,6 +397,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B34B1A36F7F2BBD1263F5B02 /* PondInteractionSettings.swift in Sources */,
+				7024D5134F767865B74C1857 /* PondL.swift in Sources */,
 				FA1BC38E39533D3A9E773D85 /* PondSettingsSync.swift in Sources */,
 				BCAFC05B66C7A0FD7E9AD6E0 /* PondWatchApp.swift in Sources */,
 				173E7B6A5E591DA72AA6D4F2 /* WatchPond.swift in Sources */,
@@ -388,6 +415,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				023B8C5371AF15DAF772CD78 /* FeedPondIntent.swift in Sources */,
+				10D1CECEE411A20D5AF3C123 /* PondL.swift in Sources */,
 				B46EF4D47ADA0949212ED2F0 /* PondWidget.swift in Sources */,
 				D98180DAA0E6CAEB752CE3D1 /* PondWidgetAnimation.swift in Sources */,
 				1E5CC096143CE1894150351F /* PondWidgetContent.swift in Sources */,
@@ -410,6 +438,19 @@
 			targetProxy = F2401BC26E0DEE27F20EA828 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		E840D2C9302BBA1388E08131 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				F2BCC2FD4FC683974B09C64A /* en */,
+				C6086BA99D1ABF85624ED0A8 /* zh-Hans */,
+				4CF0D798312FFE171CE4D27E /* zh-Hant */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		14182CDA0B47216CEBDF4953 /* Debug */ = {
@@ -450,6 +491,7 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_LANGUAGE = en;
 				DEVELOPMENT_TEAM = 5PSV6DLA9W;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -469,7 +511,8 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Aqualume;
+				INFOPLIST_KEY_CFBundleDevelopmentRegion = en;
+				INFOPLIST_KEY_CFBundleDisplayName = LivingFish;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MARKETING_VERSION = 1.3.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -510,6 +553,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = Watch/Info.plist;
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(POND_BUNDLE_ID)";
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
@@ -558,6 +602,7 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_LANGUAGE = en;
 				DEVELOPMENT_TEAM = 5PSV6DLA9W;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -571,7 +616,8 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Aqualume;
+				INFOPLIST_KEY_CFBundleDevelopmentRegion = en;
+				INFOPLIST_KEY_CFBundleDisplayName = LivingFish;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MARKETING_VERSION = 1.3.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -608,6 +654,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = Watch/Info.plist;
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(POND_BUNDLE_ID)";
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;

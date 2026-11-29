@@ -1,5 +1,6 @@
 (function (root) {
   'use strict';
+  const localize = (key, ...args) => root.PondI18n ? root.PondI18n.t(key, ...args) : key.replace(/\{(\d+)\}/g, (_, i) => args[i]);
   const PALETTES = [
     { name: '红白', base: '#f5f0e2', spot: '#cc4a2c', fin: '#f3f0e6', kind: 'kohaku' },
     { name: '大正三色', base: '#f3eee1', spot: '#c8482c', second: '#1d2526', fin: '#f0ede3', kind: 'sanke' },
@@ -88,15 +89,15 @@
   }
   // Validate the entire plan before changing live fish. Keep identities and meal records of retained fish.
   function configureSchool(fish,plans,random=Math.random){
-    if(!Array.isArray(plans)||plans.length!==SPECIES.length)throw Error('请为每种鱼填写数量');
+    if(!Array.isArray(plans)||plans.length!==SPECIES.length)throw Error(localize('请为每种鱼填写数量'));
     const bySpecies=new Map();
     for(const p of plans){
-      if(!SPECIES.some(s=>s.id===p.species)||bySpecies.has(p.species)||!Number.isInteger(p.count)||p.count<0||p.count>MAX_FISH||!Number.isFinite(p.size)||p.size<Math.min(.45,speciesInfo(p.species).size*.5)||p.size>Math.max(1.5,speciesInfo(p.species).size*5))throw Error(`数量需为 0–${MAX_FISH} 的整数，大小需在该品种默认体型的 50%–500% 之间`);
-      if(p.color!=null&&!validFishColor(p.color))throw Error('请选择有效的鱼身颜色');
+      if(!SPECIES.some(s=>s.id===p.species)||bySpecies.has(p.species)||!Number.isInteger(p.count)||p.count<0||p.count>MAX_FISH||!Number.isFinite(p.size)||p.size<Math.min(.45,speciesInfo(p.species).size*.5)||p.size>Math.max(1.5,speciesInfo(p.species).size*5))throw Error(localize('数量需为 0–{0} 的整数，大小需在该品种默认体型的 50%–500% 之间', MAX_FISH));
+      if(p.color!=null&&!validFishColor(p.color))throw Error(localize('请选择有效的鱼身颜色'));
       bySpecies.set(p.species,p);
     }
     const total=plans.reduce((n,p)=>n+p.count,0);
-    if(total>MAX_FISH)throw Error(`自选鱼群最多容纳 ${MAX_FISH} 尾，请减少数量`);
+    if(total>MAX_FISH)throw Error(localize('自选鱼群最多容纳 {0} 尾，请减少数量', MAX_FISH));
     const counts=new Map(),next=[],removed=[];
     for(const f of fish){const id=speciesInfo(f.species).id,p=bySpecies.get(id),n=counts.get(id)||0;
       if(n<p.count){next.push(f);counts.set(id,n+1);}else removed.push(f);

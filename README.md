@@ -187,7 +187,7 @@ gh auth login              # 首次使用时登录
 ./scripts/build-android.sh
 ```
 
-生成 `android/build/Aqualume.apk`，并复制到 `dist/Aqualume.apk`。Android 包名为 `com.anyukang.fishpet`，版本 `1.0.0`（versionCode `1`），统一配置在 `android/AndroidManifest.xml`，Java 源码与壁纸设置入口使用相同包名。构建需要 JDK 17、Android SDK Platform 34 与 Build Tools 34.0.0；优先读取 `ANDROID_SDK_ROOT` / `ANDROID_HOME`，默认使用 `~/Library/Android/sdk`，也兼容原先的 `ANDROID_BUILD` 工具链。脚本每次刷新离线网页资源并沿用同一把本地签名密钥。需要 Android 7.0（API 24）及以上。
+生成 `android/build/LivingFish.apk`，并复制到 `dist/LivingFish.apk`。Android 包名为 `com.anyukang.fishpet`，版本 `1.0.0`（versionCode `1`），统一配置在 `android/AndroidManifest.xml`，Java 源码与壁纸设置入口使用相同包名。构建需要 JDK 17、Android SDK Platform 34 与 Build Tools 34.0.0；优先读取 `ANDROID_SDK_ROOT` / `ANDROID_HOME`，默认使用 `~/Library/Android/sdk`，也兼容原先的 `ANDROID_BUILD` 工具链。脚本每次刷新离线网页资源并沿用同一把本地签名密钥。需要 Android 7.0（API 24）及以上。
 
 这是**手机桌面的动态壁纸**：池塘就在主屏幕（及系统允许时的锁屏）背景里游动，应用图标和小部件浮在水面上。
 
@@ -242,11 +242,17 @@ Debug 构建可在 `simctl launch` 前加 `SIMCTL_CHILD_BICHI_SELFTEST=1`，在�
 
 Apple 包名统一配置在 `native/apple/project.yml` 的 `POND_BUNDLE_ID`（当前 `com.anyukang.fishpet`）。手表包名和 `WKCompanionAppBundleIdentifier` 从它派生；修改后运行 `./scripts/prepare-apple.sh` 重新生成工程。开发团队配置也保存在该文件的 `DEVELOPMENT_TEAM` 中。
 
+### iOS / Android 多语言
+
+iOS、Apple Watch、小组件和 Android 原生界面跟随系统首选语言：简体中文、繁体中文（含台湾、香港、澳门）和英文；其他语言统一使用英文。菜单、鱼群编辑、设置、确认弹窗、辅助功能说明，以及品种、水景、水声和音乐名称均已翻译。显示语言不修改鱼群标识、自定义名字或存档。
+
+翻译维护于 `localization/messages.json`，运行 `node scripts/generate-localizations.mjs` 同步生成 Swift、Java、WebView 文案和 App Intents 字符串表。构建准备阶段会自动执行；`bash scripts/test-localizations.sh` 检查三端语言选择、英文回退、占位符和目录完整性。iOS、Apple Watch、小组件和 Android 显示名均为 **LivingFish**，包名 `com.anyukang.fishpet`，版本 `1.3.0`（versionCode 130），安装包为 `dist/LivingFish.apk`。
+
 ### iPhone / iPad 桌面小组件
 
 `BichiPondWidget` 扩展提供小、中两种尺寸，均铺满当前水景，只显示背景和游鱼，不再显示标题、鱼数、天气、投喂或逗鱼按钮。轻点整个组件仍可打开完整池塘。小尺寸最多展示前 6 条，中尺寸最多展示前 9 条；品种、花色和大小跟随应用存档，使用与手表相同的鱼体贴图、鳍尾和花纹，并保留适合组件的安全尺寸上限。
 
-游动参考 [Bryce Bostwick 的 WidgetAnimation](https://github.com/brycebostwick/WidgetAnimation)，由系统的 `Text(date, style: .timer)` 和字体字形播放 30 秒循环，每秒 8 帧。16 路错开的计时文字按示例的两组完整画面依次覆盖显示，底帧始终可见，避免动画遮罩把全部鱼隐藏。字体使用 required ligatures 编码帧，普通数字连字被系统关闭时仍可绘制；字体预先打包在扩展中，采用与示例一致的 16 路字体帧，覆盖 41 个品种、7 种锦鲤花色及两种组件比例；使用手表的 16 段鱼身波动、胸鳍收放与平滑转向预制动作，改色采用与手表相同的 65% 叠色强度。组件不运行自建计时器、后台仿真或频繁时间线刷新。减弱动态效果、降低亮度时显示静态姿态；播放仍受系统可见性和资源调度影响。
+游动参考 [Bryce Bostwick 的 WidgetAnimation](https://github.com/brycebostwick/WidgetAnimation)，由系统的 `Text(date, style: .timer)` 和字体字形播放 60 秒循环，每秒 8 帧。16 路错开的计时文字按示例的两组完整画面依次覆盖显示，底帧始终可见，避免动画遮罩把全部鱼隐藏。字体使用 required ligatures 编码帧，普通数字连字被系统关闭时仍可绘制；字体预先打包在扩展中，采用与示例一致的 16 路字体帧，覆盖 41 个品种、7 种锦鲤花色及两种组件比例；使用手表的 16 段鱼身波动、胸鳍收放与平滑转向预制动作；各品种采用不同的平滑曲线路线，整体游速放缓、游动范围向四周扩大，穿行、左右转向、减速过弯与加速滑行，循环首尾的位置及朝向连续，改色采用与手表相同的 65% 叠色强度。组件不运行自建计时器、后台仿真或频繁时间线刷新。减弱动态效果、降低亮度时显示静态姿态；播放仍受系统可见性和资源调度影响。
 
 手机与扩展通过 `group.$(POND_BUNDLE_ID)` 的 App Group 共享存储，当前为 `group.com.anyukang.fishpet`。两个 target 使用相同团队和 App Groups 权限；手机保存鱼群、水景后请求刷新组件。旧版桌面投喂的独立计数、收据与进程间文件锁继续保留，已有存档和投喂记录兼容。
 
@@ -255,7 +261,7 @@ Apple 包名统一配置在 `native/apple/project.yml` 的 `POND_BUNDLE_ID`（�
 ./scripts/build-apple.sh ios   # 编译并嵌入小组件
 ```
 
-`BICHI_WIDGET_PREVIEW=1` 可在 Debug 应用中查看两种实际共用视图，不使用应用计时器驱动动画。字体资源已入库，普通构建无需 Python 依赖；修改造型后用安装了 `fonttools` 和 `Pillow` 的 Python 运行 `scripts/make-widget-fonts.py`，同时更新字体、清单与组件 target 的 `UIAppFonts`。示例的 MIT 声明随字体打包在 `WidgetAnimation/WidgetAnimation-LICENSE.txt`。
+`BICHI_WIDGET_PREVIEW=1` 可在 Debug 应用中查看两种实际共用视图，不使用应用计时器驱动动画。字体资源已入库，普通构建无需 Python 依赖；修改轨迹后先用同一 Python 运行 `scripts/test-widget-motion.py`，验证边界、左右转向、缓急及循环衔接；修改造型或轨迹后用安装了 `fonttools` 和 `Pillow` 的 Python 运行 `scripts/make-widget-fonts.py`，同时更新字体、清单与组件 target 的 `UIAppFonts`。示例的 MIT 声明随字体打包在 `WidgetAnimation/WidgetAnimation-LICENSE.txt`。
 
 Debug 日志会输出组件读取的鱼数、品种和字体加载结果。`BICHI_WIDGET_STATIC=1` 可检查静态绘制；`BICHI_WIDGET_FONT_PROBE=1` 可对比实际 WidgetKit 中的字体布局，必须与预览开关一起使用。正常预览启动会关闭这两个诊断开关。计时文字使用示例的弹性布局，不能添加 `fixedSize`，否则应用内预览正常而实际桌面可能裁掉整条鱼。
 
@@ -326,7 +332,7 @@ WebKit 的比例限制配置参考：[官方说明](https://webkit.org/blog/7367
 
 ### Aqualume 名称与图标
 
-应用显示名称统一为 **Aqualume**，对应多品种鱼群、可切换的水族景观和水下光影。新图标采用深海蓝底、冰蓝与珍珠白双鱼环游造型；生成原图、提示词及工具记录位于 `assets/branding/`。`scripts/prepare-icons.swift` 用同一原图导出 iOS/watchOS 的 1024px 无透明通道图标、macOS 带留白图标、Android 的各密度及自适应图标、Windows ICO 和 Web favicon。构建脚本会自动同步。
+iOS、Apple Watch、小组件和 Android 的显示名称为 **LivingFish**；macOS、Windows 和网页名称为 **Aqualume**，对应多品种鱼群、可切换的水族景观和水下光影。新图标采用深海蓝底、冰蓝与珍珠白双鱼环游造型；生成原图、提示词及工具记录位于 `assets/branding/`。`scripts/prepare-icons.swift` 用同一原图导出 iOS/watchOS 的 1024px 无透明通道图标、macOS 带留白图标、Android 的各密度及自适应图标、Windows ICO 和 Web favicon。构建脚本会自动同步。
 
 显示名称更新覆盖 iOS、Apple Watch、小组件、macOS、Windows、Android 及网页标题。包标识、App Group、URL scheme 和工程 target 保持既有技术标识，避免影响伴侣 App 安装关系。未发布到商店或 GitHub。
 

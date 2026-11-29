@@ -28,7 +28,7 @@
   </ItemGroup>
   <!-- The pond itself: the same web files as every other build, served to WebView2 from a web\ folder. -->
   <ItemGroup>
-    <Content Include="..\..\index.html;..\..\style.css;..\..\core.js;..\..\themes.js;..\..\art.js;..\..\gl.js;..\..\scene.js;..\..\audio.js;..\..\app.js" Link="web\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\index.html;..\..\i18n.js;..\..\style.css;..\..\core.js;..\..\themes.js;..\..\art.js;..\..\gl.js;..\..\scene.js;..\..\audio.js;..\..\app.js" Link="web\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\assets\pond.jpg;..\..\assets\pond-data.js;..\..\assets\themes-data.js;..\..\assets\favicon.png" Link="web\assets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\assets\backgrounds\**\*" Link="web\assets\backgrounds\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -54,8 +54,8 @@ struct PondWidgetStore {
         case unavailable, missingPond
         var errorDescription: String? {
             switch self {
-            case .unavailable: return "池塘共享空间不可用，请检查 App Groups 签名配置。"
-            case .missingPond: return "请先打开Aqualume，创建池塘。"
+            case .unavailable: return PondL.text("池塘共享空间不可用，请检查 App Groups 签名配置。")
+            case .missingPond: return PondL.text("请先打开LivingFish，创建池塘。")
             }
         }
     }

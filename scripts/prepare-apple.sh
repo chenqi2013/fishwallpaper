@@ -6,9 +6,10 @@ command -v xcodegen >/dev/null || { echo '请先安装 XcodeGen：brew install x
 mkdir -p build/icon-module-cache
 swift -module-cache-path build/icon-module-cache scripts/prepare-icons.swift
 swift -module-cache-path build/icon-module-cache scripts/export-watch-fish.swift
+node scripts/generate-localizations.mjs
 node scripts/embed.mjs
 mkdir -p native/apple/Web/assets
-for file in index.html style.css core.js themes.js art.js gl.js scene.js audio.js app.js; do
+for file in index.html i18n.js style.css core.js themes.js art.js gl.js scene.js audio.js app.js; do
   cp "$file" native/apple/Web/
 done
 cp assets/pond.jpg assets/pond-data.js assets/themes-data.js assets/favicon.png native/apple/Web/assets/

@@ -52,7 +52,7 @@ final class PondWeb {
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(client);
         web.addJavascriptInterface(new Host(context.getApplicationContext(), web), "PondHost");
-        web.loadUrl(mode == null ? INDEX : INDEX + "?mode=" + mode);
+        web.loadUrl(INDEX + "?lang=" + PondL.language() + (mode == null ? "" : "&mode=" + mode));
         LIVE.add(web);
         return web;
     }
@@ -112,12 +112,12 @@ final class PondWeb {
     @SuppressWarnings("deprecation")
     static boolean openWallpaperPicker(Context context) {
         if(wallpaperAccess(context)==WALLPAPER_ACCESS_DENIED){
-            pickerError(context,"请先在系统其他权限中开启「动态壁纸服务」。",null);
+            pickerError(context,PondL.t("请先在系统其他权限中开启「动态壁纸服务」。"),null);
             return false;
         }
         WallpaperManager manager=WallpaperManager.getInstance(context);
         if(!manager.isWallpaperSupported() || !manager.isSetWallpaperAllowed()) {
-            pickerError(context,"系统当前不允许更换壁纸，请检查设备的壁纸设置。",null);
+            pickerError(context,PondL.t("系统当前不允许更换壁纸，请检查设备的壁纸设置。"),null);
             return false;
         }
         ComponentName component=new ComponentName(context,PondWallpaperService.class);
@@ -137,10 +137,10 @@ final class PondWeb {
                 context.getSharedPreferences("pond",Context.MODE_PRIVATE).edit().remove("wallpaperPickerError").apply();
                 return true;
             } catch(android.content.ActivityNotFoundException | SecurityException e){
-                pickerError(context,"无法打开系统壁纸预览："+e.getMessage(),e);
+                pickerError(context,PondL.t("无法打开系统壁纸预览：")+e.getMessage(),e);
             }
         }
-        Toast.makeText(context,"未能打开系统壁纸页面，请从系统壁纸设置中选择 Aqualume。",Toast.LENGTH_LONG).show();
+        Toast.makeText(context,PondL.t("未能打开系统壁纸页面，请从系统壁纸设置中选择 LivingFish。"),Toast.LENGTH_LONG).show();
         return false;
     }
     private static void pickerError(Context context,String message,Exception error){

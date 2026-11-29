@@ -23,8 +23,8 @@ struct WatchPondView: View {
             .gesture(SpatialTapGesture().onEnded { tap in
                 tapWater(at: CGPoint(x: tap.location.x / scene.size.width, y: tap.location.y / scene.size.height))
             })
-            .accessibilityLabel("锦鲤池塘")
-            .accessibilityHint(companion.settings.feedOn ? "轻点水面投喂鱼儿" : "轻点水面逗鱼")
+            .accessibilityLabel(PondL.text("锦鲤池塘"))
+            .accessibilityHint(companion.settings.feedOn ? PondL.text("轻点水面投喂鱼儿") : PondL.text("轻点水面逗鱼"))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { tapWater(at: CGPoint(x: 0.5, y: 0.5)) }
         .overlay(alignment: .bottomTrailing) {
@@ -34,7 +34,7 @@ struct WatchPondView: View {
                     .background(.ultraThinMaterial, in: Circle())
                     .overlay(Circle().stroke(.white.opacity(0.2)))
             }.buttonStyle(.plain).padding(.trailing, 12).padding(.bottom, 16)
-                .accessibilityLabel("鱼群设置").accessibilityIdentifier("watch.school.settings")
+                .accessibilityLabel(PondL.text("鱼群设置")).accessibilityIdentifier("watch.school.settings")
         }
         .sheet(isPresented: $showSettings, onDismiss: { pond.resetClock() }) { WatchSchoolSettings(scene: scene) }
         .onAppear {
