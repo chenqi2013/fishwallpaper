@@ -29,7 +29,7 @@ macOS · Windows · Android 动态壁纸，也能在浏览器和 Wallpaper Engin
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| macOS 12+（Apple 芯片与 Intel） | `Aqualume-<版本>-macOS.dmg` | 打开后拖进「应用程序」，双击运行，池塘即成为每块屏幕的桌面背景；菜单栏 🐟 控制。首次打开请右键 →「打开」（未经 Apple 公证） |
+| macOS 13+ | `LivingFish-<版本>-macOS.dmg` | 拖进「应用程序」，打开后在更多菜单或设置中启用动态桌面；也支持静态桌面壁纸。当前构建架构见构建输出，尚未公证。 |
 | Windows 10 / 11 | `Aqualume-<版本>-Windows.zip` | 解压整个文件夹，运行 `Aqualume.exe`；通知区域锦鲤图标控制。若提示“已保护你的电脑”，点“更多信息 → 仍要运行” |
 | Android 7.0+ | `Aqualume-<版本>-Android.apk` | 安装后第一次打开即进入动态壁纸预览，点「设置壁纸」 |
 | 浏览器 / Wallpaper Engine | `Aqualume-<版本>-Web.zip` | 解压后打开 `index.html`，或在 Wallpaper Engine 中导入该文件夹 |
@@ -146,22 +146,18 @@ gh auth login              # 首次使用时登录
 ./scripts/build-macos.sh
 ```
 
-生成 `dist/Aqualume.app`（约 4MB）和可拖拽安装的 `dist/Aqualume-<版本>.dmg`（当前 1.2.1），支持 macOS 12 及以上。构建工具链仍能链接 Intel 时生成通用二进制；当前机器的 macOS 27 SDK 已不含 x86_64 的 Swift 运行库，因此产物为 Apple 芯片（arm64）版本。应用为临时（ad-hoc）签名，首次在其他 Mac 上打开时需右键 →「打开」。
+生成 `dist/LivingFish.app` 与 `dist/LivingFish-1.3.0-macOS.dmg`，支持 macOS 13 及以上。构建会尝试 Apple 芯片和 Intel 两种架构；工具链无法链接 Intel Swift 运行库时，仅生成 Apple 芯片版本。应用使用本地 ad-hoc 签名，尚未进行 Developer ID 公证。
 
-双击打开后，池塘即铺满每块屏幕的桌面背景层——位于系统壁纸上、桌面图标下，不影响正常使用桌面；多显示器与空间切换均支持。
+打开后进入水族馆窗口，右上角原生三点菜单提供「鱼群」「设置」和桌面功能。鱼群与设置直接复用 iOS 的 SwiftUI 页面和 JavaScript 数据桥：三列品种网格、选中后编辑数量/50%–500% 大小/颜色，改色同时更新网格与右侧预览，保存鱼群后生效；设置自动保存。默认六条鱼、琉璃蓝晶缸、水族气泡，菜单和设置支持简体中文、繁体中文、英文，其余系统语言使用英文。
 
-壁纸上的底栏、天气卡可以直接点击。访达的桌面窗口（放桌面图标、拖选框的那一层）盖在壁纸之上，会截走所有点击，所以应用在普通窗口之下、桌面图标之上另放一层透明的“点击层”：鼠标移到池塘的控件上时它才接住点击并转交给壁纸，移开后点击照常落到桌面、图标和小组件上。打开面板（我的锦鲤、天气、设置等）时，壁纸整体升到桌面图标之上并接收键盘，起名、查城市可正常输入（含中文输入法）；关闭面板后回到桌面层。
+- **启用动态桌面**：在每块屏幕的系统壁纸上、桌面图标下绘制水景和游鱼，支持多个桌面空间。使用公开窗口层级 API，不修改系统壁纸设置，不拦截桌面图标点击。关闭窗口后仍从菜单栏管理；退出应用后动态桌面消失，露出原来的系统壁纸。
+- **将当前画面设为桌面壁纸**：先等待设置写入，再截取包含当前鱼群的水景画面，保存到 Application Support 并通过 NSWorkspace 设置各屏幕的静态壁纸。退出应用后该静态画面仍保留；此操作会关闭动态桌面，避免遮住新壁纸。
+- **暂停壁纸动画**：只暂停桌面，交互窗口继续观鱼和编辑。显示器休眠或切换到其他用户时暂停全部画面，唤醒后恢复。多个屏幕与窗口只由一处播放声音，避免回声。
+- **登录时启动**：使用系统登录项服务，必要时打开系统设置完成授权。
 
-菜单栏 🐟 图标：
+保留原 macOS bundle identifier `com.bichi.koipond`，避免更名后丢失原有本地存档。所有窗口共享 WebKit 数据存储，保存时同步背景、鱼群及声音设置，同时维护原生备份。关闭交互窗口会保留未保存的鱼群草稿，重新打开可继续编辑。
 
-- 打开交互窗口（⌘I）：完整的池塘窗口，打开期间应用出现在程序坞与 ⌘-Tab 中，支持 ⌘C / ⌘V / ⌘A / ⌘W。
-- 天气：晴日、多云、下雨、落雪、月下观鱼，当前天气带勾选。
-- 暂停壁纸动画（⌘P）：省电；显示器睡眠或切换到其他用户时也会自动暂停。
-- 重载桌面壁纸（⌘R）、登录时启动（macOS 13+）、退出。
-
-所有窗口（每块屏幕的壁纸与交互窗口）实时同步：在任一处改名、添加或放生锦鲤、切换天气与声音设置，其他窗口立即跟随，以最近一次修改为准；进食数量取各窗口中的较大值。底部控制栏会自动避让程序坞高度。
-
-自检：`BICHI_SELFTEST=<输出目录> "dist/Aqualume.app/Contents/MacOS/BichiPond"` 会自动走一遍菜单操作（打开交互窗口、切换天气、改名同步、暂停与恢复、关闭窗口），逐项输出 PASS / FAIL 与帧率，把各阶段的壁纸截图存入该目录，完成后恢复原设置并退出。
+集成自检：`BICHI_SELFTEST=<绝对输出目录> dist/LivingFish.app/Contents/MacOS/BichiPond`。自检使用独立临时 WebKit 存储和测试偏好，检查原生数据桥、默认鱼群、改色/大小/数量、桌面同步、动画暂停、静态截图导出与关闭桌面，输出截图和 `results.json`；不会更改系统壁纸或真实用户存档。
 
 ## Windows 桌面动态壁纸
 
@@ -181,13 +177,19 @@ gh auth login              # 首次使用时登录
 
 验证范围：可执行文件、清单（按显示器 DPI 感知）、图标、WebView2 加载器（x86 / x64 / ARM64）均已检查，编译时警告视为错误且零警告；这台 Mac 上没有 Windows 环境，尚未在 Windows 上实际运行。首次运行时 Windows 可能提示“已保护你的电脑”（未签名程序），点“更多信息 → 仍要运行”。
 
-## 安卓动态壁纸（APK）
+## 安卓动态壁纸（APK / Google Play AAB）
 
 ```sh
 ./scripts/build-android.sh
+# Google Play 上传包：
+./scripts/build-android.sh --aab
+# 同时生成 APK 和 AAB：
+./scripts/build-android.sh --all
 ```
 
-生成 `android/build/LivingFish.apk`，并复制到 `dist/LivingFish.apk`。Android 包名为 `com.anyukang.fishpet`，版本 `1.0.0`（versionCode `1`），统一配置在 `android/AndroidManifest.xml`，Java 源码与壁纸设置入口使用相同包名。构建需要 JDK 17、Android SDK Platform 34 与 Build Tools 34.0.0；优先读取 `ANDROID_SDK_ROOT` / `ANDROID_HOME`，默认使用 `~/Library/Android/sdk`，也兼容原先的 `ANDROID_BUILD` 工具链。脚本每次刷新离线网页资源并沿用同一把本地签名密钥。需要 Android 7.0（API 24）及以上。
+默认生成 `android/build/LivingFish.apk`，并复制到 `dist/LivingFish.apk`；`--aab` 生成已签名的 `android/build/LivingFish.aab` 和 `dist/LivingFish.aab`，供上传 Google Play。Android 包名为 `com.anyukang.fishpet`，版本 `1.3.0`（versionCode `130`），版本和最低/目标 API 配置在 `android/AndroidManifest.xml`。最低支持 Android 7.0（API 24），目标为 Android 16（API 36）。构建需要 JDK 17+、Android SDK Platform 36 和 Android Build Tools；优先读取 `ANDROID_SDK_ROOT` / `ANDROID_HOME`，默认使用 `~/Library/Android/sdk`。显式使用 `ANDROID_BUILD` 时，旧工具目录也必须提供 `plat/android-36/android.jar`。
+
+AAB 构建会按固定版本下载官方 Maven AAPT2 和 Google bundletool 到 `build/android-tools/`，校验下载摘要，使用 protobuf 格式打包资源并用 `jarsigner` 签名，最后运行 bundletool 结构验证。脚本每次刷新离线网页资源并沿用 `android/build/bichi.keystore`，清理编译中间文件时保留密钥和上一次成功产物。AAB 不能直接安装到手机；本地安装使用 APK，或使用 bundletool 从 AAB 生成 APK。Android 13+ 使用原生返回回调，兼容 Android 16 在目标 API 36 时不再调用 `onBackPressed()` 的行为。
 
 这是**手机桌面的动态壁纸**：池塘就在主屏幕（及系统允许时的锁屏）背景里游动，应用图标和小部件浮在水面上。
 
@@ -332,7 +334,7 @@ WebKit 的比例限制配置参考：[官方说明](https://webkit.org/blog/7367
 
 ### Aqualume 名称与图标
 
-iOS、Apple Watch、小组件和 Android 的显示名称为 **LivingFish**；macOS、Windows 和网页名称为 **Aqualume**，对应多品种鱼群、可切换的水族景观和水下光影。新图标采用深海蓝底、冰蓝与珍珠白双鱼环游造型；生成原图、提示词及工具记录位于 `assets/branding/`。`scripts/prepare-icons.swift` 用同一原图导出 iOS/watchOS 的 1024px 无透明通道图标、macOS 带留白图标、Android 的各密度及自适应图标、Windows ICO 和 Web favicon。构建脚本会自动同步。
+iOS、Apple Watch、小组件、Android 和 macOS 的显示名称为 **LivingFish**；Windows 和网页名称为 **Aqualume**，对应多品种鱼群、可切换的水族景观和水下光影。新图标采用深海蓝底、冰蓝与珍珠白双鱼环游造型；生成原图、提示词及工具记录位于 `assets/branding/`。`scripts/prepare-icons.swift` 用同一原图导出 iOS/watchOS 的 1024px 无透明通道图标、macOS 带留白图标、Android 的各密度及自适应图标、Windows ICO 和 Web favicon。构建脚本会自动同步。
 
 显示名称更新覆盖 iOS、Apple Watch、小组件、macOS、Windows、Android 及网页标题。包标识、App Group、URL scheme 和工程 target 保持既有技术标识，避免影响伴侣 App 安装关系。未发布到商店或 GitHub。
 

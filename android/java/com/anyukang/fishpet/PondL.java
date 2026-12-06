@@ -317,6 +317,26 @@ final class PondL {
         MESSAGES.put("声音已关闭",new String[]{"Sound is off","聲音已關閉"});
         MESSAGES.put("当前浏览器无法播放声音",new String[]{"This browser cannot play audio","目前瀏覽器無法播放聲音"});
         MESSAGES.put("先查询并选择一个城市",new String[]{"Search for and select a city first","先查詢並選擇一個城市"});
+        MESSAGES.put("桌面与壁纸",new String[]{"Desktop & Wallpaper","桌面與背景圖片"});
+        MESSAGES.put("启用动态桌面",new String[]{"Enable Animated Desktop","啟用動態桌面"});
+        MESSAGES.put("关闭动态桌面",new String[]{"Turn Off Animated Desktop","關閉動態桌面"});
+        MESSAGES.put("暂停壁纸动画",new String[]{"Pause Desktop Animation","暫停背景動畫"});
+        MESSAGES.put("登录时启动",new String[]{"Launch at Login","登入時啟動"});
+        MESSAGES.put("将当前画面设为桌面壁纸",new String[]{"Set Current Scene as Desktop Wallpaper","將目前畫面設為桌面背景圖片"});
+        MESSAGES.put("动态桌面在应用运行时播放，退出后显示原来的系统壁纸。",new String[]{"The animated desktop plays while LivingFish is running. Quitting reveals your system wallpaper.","動態桌面會在應用程式執行時播放，結束後顯示原來的系統背景圖片。"});
+        MESSAGES.put("已将当前画面设为桌面壁纸，退出应用后仍会保留。",new String[]{"Your scene is now the desktop wallpaper and will remain after quitting.","已將目前畫面設為桌面背景圖片，結束應用程式後仍會保留。"});
+        MESSAGES.put("无法更改登录项",new String[]{"Unable to Change Login Item","無法更改登入項目"});
+        MESSAGES.put("打开交互窗口",new String[]{"Open Aquarium Window","開啟互動視窗"});
+        MESSAGES.put("退出 LivingFish",new String[]{"Quit LivingFish","結束 LivingFish"});
+        MESSAGES.put("编辑",new String[]{"Edit","編輯"});
+        MESSAGES.put("撤销",new String[]{"Undo","復原"});
+        MESSAGES.put("重做",new String[]{"Redo","重做"});
+        MESSAGES.put("剪切",new String[]{"Cut","剪下"});
+        MESSAGES.put("拷贝",new String[]{"Copy","拷貝"});
+        MESSAGES.put("粘贴",new String[]{"Paste","貼上"});
+        MESSAGES.put("全选",new String[]{"Select All","全選"});
+        MESSAGES.put("窗口",new String[]{"Window","視窗"});
+        MESSAGES.put("最小化",new String[]{"Minimize","縮小"});
     }
     static String normalize(String identifier) {
         String[] parts=identifier.toLowerCase(Locale.ROOT).replace('_','-').split("-");

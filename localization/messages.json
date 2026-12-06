@@ -1230,5 +1230,85 @@
   "先查询并选择一个城市": {
     "en": "Search for and select a city first",
     "zh-Hant": "先查詢並選擇一個城市"
+  },
+  "桌面与壁纸": {
+    "en": "Desktop & Wallpaper",
+    "zh-Hant": "桌面與背景圖片"
+  },
+  "启用动态桌面": {
+    "en": "Enable Animated Desktop",
+    "zh-Hant": "啟用動態桌面"
+  },
+  "关闭动态桌面": {
+    "en": "Turn Off Animated Desktop",
+    "zh-Hant": "關閉動態桌面"
+  },
+  "暂停壁纸动画": {
+    "en": "Pause Desktop Animation",
+    "zh-Hant": "暫停背景動畫"
+  },
+  "登录时启动": {
+    "en": "Launch at Login",
+    "zh-Hant": "登入時啟動"
+  },
+  "将当前画面设为桌面壁纸": {
+    "en": "Set Current Scene as Desktop Wallpaper",
+    "zh-Hant": "將目前畫面設為桌面背景圖片"
+  },
+  "动态桌面在应用运行时播放，退出后显示原来的系统壁纸。": {
+    "en": "The animated desktop plays while LivingFish is running. Quitting reveals your system wallpaper.",
+    "zh-Hant": "動態桌面會在應用程式執行時播放，結束後顯示原來的系統背景圖片。"
+  },
+  "已将当前画面设为桌面壁纸，退出应用后仍会保留。": {
+    "en": "Your scene is now the desktop wallpaper and will remain after quitting.",
+    "zh-Hant": "已將目前畫面設為桌面背景圖片，結束應用程式後仍會保留。"
+  },
+  "无法更改登录项": {
+    "en": "Unable to Change Login Item",
+    "zh-Hant": "無法更改登入項目"
+  },
+  "打开交互窗口": {
+    "en": "Open Aquarium Window",
+    "zh-Hant": "開啟互動視窗"
+  },
+  "退出 LivingFish": {
+    "en": "Quit LivingFish",
+    "zh-Hant": "結束 LivingFish"
+  },
+  "编辑": {
+    "en": "Edit",
+    "zh-Hant": "編輯"
+  },
+  "撤销": {
+    "en": "Undo",
+    "zh-Hant": "復原"
+  },
+  "重做": {
+    "en": "Redo",
+    "zh-Hant": "重做"
+  },
+  "剪切": {
+    "en": "Cut",
+    "zh-Hant": "剪下"
+  },
+  "拷贝": {
+    "en": "Copy",
+    "zh-Hant": "拷貝"
+  },
+  "粘贴": {
+    "en": "Paste",
+    "zh-Hant": "貼上"
+  },
+  "全选": {
+    "en": "Select All",
+    "zh-Hant": "全選"
+  },
+  "窗口": {
+    "en": "Window",
+    "zh-Hant": "視窗"
+  },
+  "最小化": {
+    "en": "Minimize",
+    "zh-Hant": "縮小"
   }
 }

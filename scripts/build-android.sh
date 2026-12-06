@@ -1,5 +1,5 @@
 #!/bin/zsh
-# LivingFish · build the Android live-wallpaper APK into android/build/LivingFish.apk (copied to dist/ as well)
+# LivingFish · signed APK (default), Google Play AAB (--aab), or both (--all).
 # Uses the standard Android SDK (ANDROID_SDK_ROOT / ANDROID_HOME, or ~/Library/Android/sdk)
 # and JDK 17. Also supports the legacy toolchain under ~/android-build (ANDROID_BUILD):
 #   dl/jdk.tar.gz        Temurin JDK 17 (macOS aarch64)   → jdk/
@@ -7,21 +7,29 @@
 #   dl/platform-34.zip   https://dl.google.com/android/repository/platform-34-ext7_r03.zip   → plat/
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-if [[ -n "${ANDROID_BUILD:-}" || -d "$HOME/android-build/bt/android-14" ]]; then
+FORMAT="${1:---apk}"
+[[ "$#" -le 1 && ( "$FORMAT" == --apk || "$FORMAT" == --aab || "$FORMAT" == --all ) ]] || {
+  print -u2 'Usage: scripts/build-android.sh [--apk|--aab|--all]'; exit 1
+}
+if [[ -n "${ANDROID_BUILD:-}" ]]; then
   SDK_ROOT="${ANDROID_BUILD:-$HOME/android-build}"
   JAVA_HOME="${JAVA_HOME:-$SDK_ROOT/jdk/Contents/Home}"
   BT="$SDK_ROOT/bt/android-14"
-  AJ="$SDK_ROOT/plat/android-34/android.jar"
+  AJ="$SDK_ROOT/plat/android-36/android.jar"
 else
   SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
   JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 17 2>/dev/null || true)}"
   [[ -x "$JAVA_HOME/bin/javac" ]] || JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
   BT="$SDK_ROOT/build-tools/34.0.0"
   [[ -x "$BT/aapt2" ]] || BT="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
-  AJ="$SDK_ROOT/platforms/android-34/android.jar"
+  AJ="$SDK_ROOT/platforms/android-36/android.jar"
 fi
-[[ -x "$JAVA_HOME/bin/javac" && -x "$BT/aapt2" && -f "$AJ" ]] || { print -u2 '缺少 JDK 17、Android SDK Platform 34 或 Build Tools 34.0.0'; exit 1; }
+[[ -x "$JAVA_HOME/bin/javac" && -x "$BT/aapt2" && -f "$AJ" ]] || { print -u2 '缺少 JDK 17+、Android SDK Platform 36 或 Android Build Tools'; exit 1; }
 export PATH="$JAVA_HOME/bin:$PATH"
+# AAB resources must use Google's Maven AAPT2, and bundles use bundletool + jarsigner.
+if [[ "$FORMAT" != --apk ]]; then
+  source "$ROOT/scripts/prepare-android-bundle-tools.sh"
+fi
 mkdir -p "$ROOT/build/icon-module-cache"
 swift -module-cache-path "$ROOT/build/icon-module-cache" "$ROOT/scripts/prepare-icons.swift"
 node "$ROOT/scripts/generate-localizations.mjs"
@@ -35,25 +43,46 @@ cp "$ROOT/assets/pond.jpg" "$ROOT/assets/pond-data.js" "$ROOT/assets/themes-data
 cp -R "$ROOT/assets/backgrounds" assets/assets/
 node "$ROOT/scripts/prepare-android-native.mjs"
 
-# Keep the signing key between builds, so a new APK installs over the old one without losing the pond.
-[[ -f build/bichi.keystore ]] && cp build/bichi.keystore "$ROOT/android/.bichi.keystore.keep"
-rm -rf build && mkdir -p build/gen build/classes build/dex
-[[ -f "$ROOT/android/.bichi.keystore.keep" ]] && mv "$ROOT/android/.bichi.keystore.keep" build/bichi.keystore
+# Clean only intermediates: never remove the signing key or the last successful release.
+mkdir -p build
+rm -rf build/gen build/classes build/dex build/bundle
+mkdir -p build/gen build/classes build/dex
+# Recover the key if an older build stopped while temporarily moving it.
+if [[ ! -f build/bichi.keystore && -f .bichi.keystore.keep ]]; then
+  cp .bichi.keystore.keep build/bichi.keystore
+fi
 
 "$BT/aapt2" compile --dir res -o build/res.zip
-"$BT/aapt2" link -o build/unsigned.apk -I "$AJ" --manifest AndroidManifest.xml -A assets build/res.zip \
-  --min-sdk-version 24 --target-sdk-version 34
 javac --release 11 -Xlint:all -Xlint:-options -classpath "$AJ" -d build/classes java/com/anyukang/fishpet/*.java
 "$BT/d8" --release --min-api 24 --lib "$AJ" --output build/dex $(find build/classes -name '*.class')
-(cd build/dex && zip -q -X ../unsigned.apk classes.dex)
-"$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
 
 if [[ ! -f build/bichi.keystore ]]; then
   keytool -genkeypair -keystore build/bichi.keystore -alias bichi -keyalg RSA -keysize 2048 \
     -validity 10000 -storepass bichipond -keypass bichipond -dname "CN=Bichi Koi Pond" 2>/dev/null
 fi
-"$BT/apksigner" sign --ks build/bichi.keystore --ks-pass pass:bichipond --key-pass pass:bichipond \
-  --out "build/LivingFish.apk" build/aligned.apk
-"$BT/apksigner" verify "build/LivingFish.apk"
-mkdir -p "$ROOT/dist" && cp "build/LivingFish.apk" "$ROOT/dist/LivingFish.apk"
-echo "✓ build/LivingFish.apk ($(du -h "build/LivingFish.apk" | cut -f1)), also at dist/LivingFish.apk — transfer to a phone and install"
+mkdir -p "$ROOT/dist"
+if [[ "$FORMAT" != --aab ]]; then
+  "$BT/aapt2" link -o build/unsigned.apk -I "$AJ" --manifest AndroidManifest.xml -A assets build/res.zip
+  (cd build/dex && zip -q -X ../unsigned.apk classes.dex)
+  "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
+  "$BT/apksigner" sign --ks build/bichi.keystore --ks-pass pass:bichipond --key-pass pass:bichipond \
+    --out "build/LivingFish.apk" build/aligned.apk
+  "$BT/apksigner" verify "build/LivingFish.apk"
+  cp "build/LivingFish.apk" "$ROOT/dist/LivingFish.apk"
+  echo "✓ dist/LivingFish.apk ($(du -h build/LivingFish.apk | cut -f1)) — install on an Android device"
+fi
+if [[ "$FORMAT" != --apk ]]; then
+  mkdir -p build/bundle
+  "$BUNDLE_AAPT2" compile --dir res -o build/bundle/res.zip
+  "$BUNDLE_AAPT2" link --proto-format -o build/bundle/resources.apk -I "$AJ" \
+    --manifest AndroidManifest.xml -A assets build/bundle/res.zip
+  python3 "$ROOT/scripts/package-android-bundle.py" build/bundle/resources.apk build/dex build/bundle/base.zip
+  java -jar "$BUNDLETOOL_JAR" build-bundle --modules=build/bundle/base.zip --output=build/bundle/unsigned.aab
+  jarsigner -keystore build/bichi.keystore -storepass bichipond -keypass bichipond \
+    -sigalg SHA256withRSA -digestalg SHA-256 -signedjar build/bundle/LivingFish.aab build/bundle/unsigned.aab bichi
+  java -jar "$BUNDLETOOL_JAR" validate --bundle=build/bundle/LivingFish.aab
+  jarsigner -verify build/bundle/LivingFish.aab
+  cp build/bundle/LivingFish.aab build/LivingFish.aab
+  cp build/LivingFish.aab "$ROOT/dist/LivingFish.aab"
+  echo "✓ dist/LivingFish.aab ($(du -h build/LivingFish.aab | cut -f1)) — upload to Google Play Console"
+fi

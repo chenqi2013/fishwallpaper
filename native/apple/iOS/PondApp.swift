@@ -107,7 +107,7 @@ private final class PondUIHandler: NSObject, WKScriptMessageHandler {
     }
 }
 
-final class PondController: UIViewController, WKNavigationDelegate {
+final class PondController: UIViewController, WKNavigationDelegate, PondNativeRequesting {
     private var web: WKWebView!
     private let errorLabel = UILabel()
     private var fullscreen = false

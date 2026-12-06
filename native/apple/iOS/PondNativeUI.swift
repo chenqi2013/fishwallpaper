@@ -1,4 +1,16 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+typealias PondNativeImage = NSImage
+#else
+import UIKit
+typealias PondNativeImage = UIImage
+#endif
+
+@MainActor
+protocol PondNativeRequesting: AnyObject {
+    func nativeRequest(_ command: String, payload: [String: Any], completion: @escaping (Result<String, Error>) -> Void)
+}
 
 struct PondNativeSettings: Codable, Equatable {
     var background: String
@@ -30,9 +42,9 @@ struct PondNativeSpecies: Codable, Identifiable, Equatable {
     var recolor = false
     // Edit flags belong to the draft, never the saved scene snapshot.
     enum CodingKeys: String, CodingKey { case id, name, count, size, color, base, defaultSize, defaultCount, preview, naturalPreview }
-    var image: UIImage? {
+    var image: PondNativeImage? {
         guard let encoded = preview.split(separator: ",").last, let data = Data(base64Encoded: String(encoded)) else { return nil }
-        return UIImage(data: data)
+        return PondNativeImage(data: data)
     }
     var plan: [String: Any] {
         ["species": id, "count": count, "size": size, "color": color as Any? ?? NSNull(), "resize": resize, "recolor": recolor]
@@ -68,7 +80,7 @@ enum PondNativePanel: String, Identifiable {
 
 @MainActor
 final class PondNativeModel: ObservableObject {
-    weak var controller: PondController?
+    weak var controller: (any PondNativeRequesting)?
     @Published var settings: PondNativeSettings?
     @Published var species: [PondNativeSpecies] = []
     @Published var themes: [PondNativeChoice] = []
@@ -171,6 +183,7 @@ struct PondNativeDialog: View {
     @ObservedObject var model: PondNativeModel
     let panel: PondNativePanel
     let close: () -> Void
+    var extraSettings: AnyView? = nil
     @State private var closeRequest = 0
     private let background = Color(red: 0.045, green: 0.095, blue: 0.16)
     private func requestClose() {
@@ -206,7 +219,7 @@ struct PondNativeDialog: View {
                     } else if panel == .fish {
                         PondNativeFishPage(model: model, closeRequest: closeRequest, close: close)
                     } else {
-                        PondNativeSettingsPage(model: model)
+                        PondNativeSettingsPage(model: model, extraSettings: extraSettings)
                             .scrollContentBackground(.hidden)
                     }
                 }
@@ -249,7 +262,7 @@ private struct PondNativeFishPage: View {
                                 Button { selectedID = row.id } label: {
                                     VStack(spacing: 4) {
                                         if let image = row.image {
-                                            Image(uiImage: image).resizable().scaledToFit()
+                                            Image(pondImage: image).resizable().scaledToFit()
                                                 .frame(height: 46).accessibilityHidden(true)
                                         }
                                         Text(row.name).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
@@ -331,7 +344,7 @@ private struct PondNativeFishEditor: View {
                 Text(row.name).font(.headline)
                 Spacer()
                 if let image = row.image {
-                    Image(uiImage: image).resizable().scaledToFit().frame(width: 64, height: 32).accessibilityHidden(true)
+                    Image(pondImage: image).resizable().scaledToFit().frame(width: 64, height: 32).accessibilityHidden(true)
                 }
             }
             Divider()
@@ -384,8 +397,13 @@ private struct PondNativeFishEditor: View {
 
 private struct PondNativeSettingsPage: View {
     @ObservedObject var model: PondNativeModel
+    var extraSettings: AnyView? = nil
     var body: some View {
         Form {
+            if let extraSettings {
+                Section(PondL.text("桌面与壁纸")) { extraSettings }
+                    .listRowBackground(Color.clear)
+            }
             Section(PondL.text("互动")) {
                 Toggle(isOn: model.binding(\.feedOn)) { Label(PondL.text("投喂"), systemImage: "hand.tap") }
                     .accessibilityIdentifier("pond.native.feeding")
@@ -417,6 +435,9 @@ private struct PondNativeSettingsPage: View {
             } header: { Text(PondL.text("声音调节")) } footer: { Text(PondL.text("开启上方声音开关后，可试听水声、音乐与互动音效。")) }
                 .listRowBackground(Color.clear)
         }.scrollContentBackground(.hidden)
+            #if os(macOS)
+            .formStyle(.grouped)
+            #endif
             .pickerStyle(.menu).accessibilityIdentifier("pond.native.settings")
     }
     private func slider(_ name: String, path: WritableKeyPath<PondNativeSettings, Double>, range: ClosedRange<Double> = 0...1, step: Double = 0.05, percent: Bool = true) -> some View {
@@ -451,7 +472,7 @@ private struct PondNativeBackgroundPicker: View {
                         model.binding(\.background).wrappedValue = theme.id
                     } label: {
                         VStack(alignment: .leading, spacing: 7) {
-                            Image(theme.id == "lotus" ? "PondBackground" : "Backdrop-" + theme.id)
+                            backgroundImage(theme.id)
                                 .resizable().scaledToFill().frame(height: 86).clipped()
                                 .overlay(alignment: .topTrailing) {
                                     if model.settings?.background == theme.id {
@@ -471,6 +492,27 @@ private struct PondNativeBackgroundPicker: View {
         .padding(.vertical, 6)
         .onAppear { category = model.themes.first { $0.id == model.settings?.background }?.category ?? "ocean" }
     }
+    private func backgroundImage(_ id: String) -> Image {
+        #if os(macOS)
+        let relative = id == "lotus" ? "assets/pond.jpg" : "assets/backgrounds/thumbs/\(id).jpg"
+        if let root = Bundle.main.resourceURL, let image = NSImage(contentsOf: root.appendingPathComponent(relative)) {
+            return Image(nsImage: image)
+        }
+        return Image(systemName: "photo")
+        #else
+        return Image(id == "lotus" ? "PondBackground" : "Backdrop-" + id)
+        #endif
+    }
+}
+
+private extension Image {
+    init(pondImage: PondNativeImage) {
+        #if os(macOS)
+        self.init(nsImage: pondImage)
+        #else
+        self.init(uiImage: pondImage)
+        #endif
+    }
 }
 
 private extension Color {
@@ -479,8 +521,13 @@ private extension Color {
         self.init(red: Double((value >> 16) & 255) / 255, green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255)
     }
     var pondHex: String {
+        #if os(macOS)
+        guard let color = NSColor(self).usingColorSpace(.sRGB) else { return "#57b8c8" }
+        let red = color.redComponent, green = color.greenComponent, blue = color.blueComponent
+        #else
         var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
         UIColor(self).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        #endif
         return String(format: "#%02x%02x%02x", Int((red * 255).rounded()), Int((green * 255).rounded()), Int((blue * 255).rounded()))
     }
 }

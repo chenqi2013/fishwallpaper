@@ -1,12 +1,11 @@
 #!/bin/zsh
-# Aqualume · build the standalone macOS desktop-wallpaper app into dist/Aqualume.app,
-# a universal binary (Apple silicon + Intel, macOS 12+), plus a drag-to-install disk image.
+# LivingFish · native macOS aquarium and dynamic desktop, macOS 13+.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="$ROOT/dist/Aqualume.app"
+APP="$ROOT/dist/LivingFish.app"
 CONTENTS="$APP/Contents"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT/native/macos/Info.plist")"
-DMG="$ROOT/dist/Aqualume-$VERSION.dmg"
+DMG="$ROOT/dist/LivingFish-$VERSION-macOS.dmg"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -14,9 +13,16 @@ rm -rf "$APP" "$DMG"
 mkdir -p "$CONTENTS/MacOS" "$CONTENTS/Resources/assets"
 
 echo "▸ Compiling Swift wrapper…"
-swiftc -O -swift-version 5 -target arm64-apple-macos12.0 -o "$WORK/BichiPond-arm64" "$ROOT/native/macos/main.swift"
+node "$ROOT/scripts/generate-localizations.mjs"
+node "$ROOT/scripts/embed.mjs"
+SOURCES=("$ROOT"/native/macos/*.swift "$ROOT/native/apple/iOS/PondNativeUI.swift" \
+  "$ROOT/native/apple/iOS/PondNativeBridge.swift" "$ROOT/native/apple/Shared/PondL.swift")
+mkdir -p "$ROOT/build/macos-module-cache"
+swiftc -O -swift-version 5 -module-cache-path "$ROOT/build/macos-module-cache" -target arm64-apple-macos13.0 \
+  -o "$WORK/BichiPond-arm64" "${SOURCES[@]}"
 # Recent SDKs no longer carry the Intel Swift runtime; add the x86_64 slice only where the toolchain can still link one.
-if swiftc -O -swift-version 5 -target x86_64-apple-macos12.0 -o "$WORK/BichiPond-x86_64" "$ROOT/native/macos/main.swift" 2>/dev/null; then
+if swiftc -O -swift-version 5 -module-cache-path "$ROOT/build/macos-module-cache" -target x86_64-apple-macos13.0 \
+  -o "$WORK/BichiPond-x86_64" "${SOURCES[@]}" 2>"$ROOT/build/macos-intel-build.log"; then
   lipo -create -output "$CONTENTS/MacOS/BichiPond" "$WORK/BichiPond-arm64" "$WORK/BichiPond-x86_64"
 else
   echo "  (this toolchain cannot link x86_64; building for Apple silicon only)"
@@ -52,11 +58,11 @@ codesign --verify --strict "$APP"
 echo "▸ Packing disk image…"
 STAGE="$WORK/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/Aqualume.app"
+ditto "$APP" "$STAGE/LivingFish.app"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -quiet -volname "Aqualume" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
+hdiutil create -quiet -volname "LivingFish" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
 
 echo "✓ Built $APP ($(lipo -archs "$CONTENTS/MacOS/BichiPond"))"
 echo "✓ Packed $DMG"
-echo "  Double-click the app, and the pond becomes your desktop background."
-echo "  Control it from the 🐟 item in the menu bar."
+echo "  Open LivingFish, then choose Enable Animated Desktop from More or Settings."
+echo "  Fish and settings use the same native SwiftUI dialogs as iOS."

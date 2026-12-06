@@ -1,6 +1,6 @@
 import Foundation
 
-/// Only installed in the iOS host. The scene remains the authority for saves and fish identities.
+/// Shared by native Apple hosts. The scene remains the authority for saves and fish identities.
 enum PondNativeBridge {
     static let source = #"""
     (() => {

@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Aqualume</string>
+	<string>LivingFish</string>
 	<key>CFBundleExecutable</key>
 	<string>BichiPond</string>
 	<key>CFBundleIconFile</key>
@@ -11,23 +11,27 @@
 	<key>CFBundleIdentifier</key>
 	<string>com.bichi.koipond</string>
 	<key>CFBundleName</key>
-	<string>Aqualume</string>
+	<string>LivingFish</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.2.1</string>
+	<string>1.3.0</string>
 	<key>CFBundleVersion</key>
-	<string>4</string>
+	<string>5</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.lifestyle</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>12.0</string>
+	<string>13.0</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>Aqualume · 独立复刻作品</string>
+	<string>LivingFish</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array><string>en</string><string>zh-Hans</string><string>zh-Hant</string></array>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

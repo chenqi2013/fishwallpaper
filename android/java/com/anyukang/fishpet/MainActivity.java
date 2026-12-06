@@ -47,6 +47,11 @@ public class MainActivity extends Activity {
         }
         setContentView(root);
         createWebView();
+        // Target API 36 no longer dispatches onBackPressed on Android 16.
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
     }
 
     private void createWebView() {
@@ -142,6 +147,10 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        handleBack();
+    }
+
+    private void handleBack() {
         if (nativeUI != null && nativeUI.closePanel()) return;
         if (web == null) { moveTaskToBack(true); return; }
         web.evaluateJavascript("(function(){var d=document.querySelector('dialog[open]');if(d){d.close();return 1;}"
