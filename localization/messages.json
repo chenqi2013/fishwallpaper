@@ -1310,5 +1310,53 @@
   "最小化": {
     "en": "Minimize",
     "zh-Hant": "縮小"
+  },
+  "鱼群动态屏保": {
+    "en": "Animated Fish Screen Saver",
+    "zh-Hant": "魚群動態螢幕保護程式"
+  },
+  "安装鱼群动态屏保…": {
+    "en": "Install Fish Screen Saver…",
+    "zh-Hant": "安裝魚群動態螢幕保護程式…"
+  },
+  "导出屏保鱼群配置…": {
+    "en": "Export Screen Saver Settings…",
+    "zh-Hant": "匯出螢幕保護程式魚群設定…"
+  },
+  "导入鱼群配置…": {
+    "en": "Import Aquarium Settings…",
+    "zh-Hant": "匯入魚群設定…"
+  },
+  "在 LivingFish 中导出屏保配置，再在这里导入，即可使用相同的鱼群、颜色和背景。": {
+    "en": "Export screen saver settings from LivingFish, then import them here to use the same fish, colors and background.",
+    "zh-Hant": "在 LivingFish 中匯出螢幕保護程式設定，再於此匯入，即可使用相同的魚群、顏色和背景。"
+  },
+  "安装后在系统设置中选择 LivingFish 屏保。锁屏空闲时由系统展示，鼠标或键盘会唤起解锁界面。": {
+    "en": "After installation, select LivingFish in System Settings. macOS shows the screen saver while the locked Mac is idle. Mouse or keyboard input brings up the unlock screen.",
+    "zh-Hant": "安裝後請在系統設定中選擇 LivingFish 螢幕保護程式。鎖定畫面閒置時由系統顯示，滑鼠或鍵盤會喚起解鎖畫面。"
+  },
+  "在空白桌面单击投喂，关闭投喂时点击逗鱼；双击鱼跃与 App 设置一致。": {
+    "en": "Click the desktop to feed your fish, or startle them with Feeding off. Double-click fish jumps follow your app setting.",
+    "zh-Hant": "在空白桌面按一下即可餵食，關閉餵食時按一下逗魚；按兩下魚躍與 App 設定一致。"
+  },
+  "缺少屏保资源，请重新安装 LivingFish。": {
+    "en": "Screen saver resources are missing. Please reinstall LivingFish.",
+    "zh-Hant": "缺少螢幕保護程式資源，請重新安裝 LivingFish。"
+  },
+  "无法打开屏保安装程序，请稍后重试。": {
+    "en": "Unable to open the screen saver installer. Please try again.",
+    "zh-Hant": "無法開啟螢幕保護程式安裝程式，請稍後重試。"
+  },
+  "屏保设置方法": {
+    "en": "How to Set Up the Screen Saver",
+    "zh-Hant": "螢幕保護程式設定方法"
+  },
+  "1. 安装后打开“系统设置 → 墙纸 → 屏幕保护程序…”。\n2. 将“使用屏幕保护程序”切换为“自定义”。\n3. 滚动到底部，在“其他 → 全部显示”中选择 LivingFish，再点“完成”。": {
+    "en": "1. After installation, open System Settings → Wallpaper → Screen Saver….\n2. Under “Use screen saver”, select “Custom”.\n3. Scroll to the bottom, choose Other → Show All → LivingFish, then click Done.",
+    "zh-Hant": "1. 安裝後開啟「系統設定 → 背景圖片 → 螢幕保護程式…」。\n2. 將「使用螢幕保護程式」切換為「自訂」。\n3. 捲動到底部，在「其他 → 顯示全部」中選擇 LivingFish，再按「完成」。"
+  },
+  "如果系统设置中已有独立的“屏幕保护程序”页面，可直接进入该页面选择 LivingFish。": {
+    "en": "If System Settings has a separate Screen Saver page, open that page to select LivingFish.",
+    "zh-Hant": "如果系統設定中已有獨立的「螢幕保護程式」頁面，可直接進入該頁面選擇 LivingFish。"
   }
 }

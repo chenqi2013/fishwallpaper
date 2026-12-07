@@ -99,6 +99,22 @@ struct MacDesktopSettings: View {
             .accessibilityIdentifier("pond.mac.desktop.enabled")
         Toggle(PondL.text("暂停壁纸动画"), isOn: Binding(get: { host.userPaused }, set: host.setPaused)).disabled(!host.desktopEnabled)
         Toggle(PondL.text("登录时启动"), isOn: Binding(get: { host.loginEnabled }, set: host.setLogin))
+        Text(PondL.text("在空白桌面单击投喂，关闭投喂时点击逗鱼；双击鱼跃与 App 设置一致。"))
+            .font(.caption).foregroundStyle(.secondary)
+        Button { host.installScreenSaver() } label: { Label(PondL.text("安装鱼群动态屏保…"), systemImage: "moon.stars") }
+        VStack(alignment: .leading, spacing: 6) {
+            Label(PondL.text("屏保设置方法"), systemImage: "info.circle")
+                .font(.callout.weight(.medium))
+            Text(PondL.text("1. 安装后打开“系统设置 → 墙纸 → 屏幕保护程序…”。\n2. 将“使用屏幕保护程序”切换为“自定义”。\n3. 滚动到底部，在“其他 → 全部显示”中选择 LivingFish，再点“完成”。"))
+                .font(.caption).foregroundStyle(.secondary)
+            Text(PondL.text("如果系统设置中已有独立的“屏幕保护程序”页面，可直接进入该页面选择 LivingFish。"))
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityIdentifier("pond.mac.screensaver.guide")
+        Button { host.exportScreenSaverSettings() } label: { Label(PondL.text("导出屏保鱼群配置…"), systemImage: "square.and.arrow.up") }
+        Text(PondL.text("安装后在系统设置中选择 LivingFish 屏保。锁屏空闲时由系统展示，鼠标或键盘会唤起解锁界面。"))
+            .font(.caption).foregroundStyle(.secondary)
         Button { host.setStaticWallpaper() } label: { Label(PondL.text("将当前画面设为桌面壁纸"), systemImage: "photo") }
             .disabled(host.settingWallpaper).accessibilityIdentifier("pond.mac.desktop.static")
         Text(PondL.text("动态桌面在应用运行时播放，退出后显示原来的系统壁纸。"))

@@ -337,6 +337,18 @@ final class PondL {
         MESSAGES.put("全选",new String[]{"Select All","全選"});
         MESSAGES.put("窗口",new String[]{"Window","視窗"});
         MESSAGES.put("最小化",new String[]{"Minimize","縮小"});
+        MESSAGES.put("鱼群动态屏保",new String[]{"Animated Fish Screen Saver","魚群動態螢幕保護程式"});
+        MESSAGES.put("安装鱼群动态屏保…",new String[]{"Install Fish Screen Saver…","安裝魚群動態螢幕保護程式…"});
+        MESSAGES.put("导出屏保鱼群配置…",new String[]{"Export Screen Saver Settings…","匯出螢幕保護程式魚群設定…"});
+        MESSAGES.put("导入鱼群配置…",new String[]{"Import Aquarium Settings…","匯入魚群設定…"});
+        MESSAGES.put("在 LivingFish 中导出屏保配置，再在这里导入，即可使用相同的鱼群、颜色和背景。",new String[]{"Export screen saver settings from LivingFish, then import them here to use the same fish, colors and background.","在 LivingFish 中匯出螢幕保護程式設定，再於此匯入，即可使用相同的魚群、顏色和背景。"});
+        MESSAGES.put("安装后在系统设置中选择 LivingFish 屏保。锁屏空闲时由系统展示，鼠标或键盘会唤起解锁界面。",new String[]{"After installation, select LivingFish in System Settings. macOS shows the screen saver while the locked Mac is idle. Mouse or keyboard input brings up the unlock screen.","安裝後請在系統設定中選擇 LivingFish 螢幕保護程式。鎖定畫面閒置時由系統顯示，滑鼠或鍵盤會喚起解鎖畫面。"});
+        MESSAGES.put("在空白桌面单击投喂，关闭投喂时点击逗鱼；双击鱼跃与 App 设置一致。",new String[]{"Click the desktop to feed your fish, or startle them with Feeding off. Double-click fish jumps follow your app setting.","在空白桌面按一下即可餵食，關閉餵食時按一下逗魚；按兩下魚躍與 App 設定一致。"});
+        MESSAGES.put("缺少屏保资源，请重新安装 LivingFish。",new String[]{"Screen saver resources are missing. Please reinstall LivingFish.","缺少螢幕保護程式資源，請重新安裝 LivingFish。"});
+        MESSAGES.put("无法打开屏保安装程序，请稍后重试。",new String[]{"Unable to open the screen saver installer. Please try again.","無法開啟螢幕保護程式安裝程式，請稍後重試。"});
+        MESSAGES.put("屏保设置方法",new String[]{"How to Set Up the Screen Saver","螢幕保護程式設定方法"});
+        MESSAGES.put("1. 安装后打开“系统设置 → 墙纸 → 屏幕保护程序…”。\n2. 将“使用屏幕保护程序”切换为“自定义”。\n3. 滚动到底部，在“其他 → 全部显示”中选择 LivingFish，再点“完成”。",new String[]{"1. After installation, open System Settings → Wallpaper → Screen Saver….\n2. Under “Use screen saver”, select “Custom”.\n3. Scroll to the bottom, choose Other → Show All → LivingFish, then click Done.","1. 安裝後開啟「系統設定 → 背景圖片 → 螢幕保護程式…」。\n2. 將「使用螢幕保護程式」切換為「自訂」。\n3. 捲動到底部，在「其他 → 顯示全部」中選擇 LivingFish，再按「完成」。"});
+        MESSAGES.put("如果系统设置中已有独立的“屏幕保护程序”页面，可直接进入该页面选择 LivingFish。",new String[]{"If System Settings has a separate Screen Saver page, open that page to select LivingFish.","如果系統設定中已有獨立的「螢幕保護程式」頁面，可直接進入該頁面選擇 LivingFish。"});
     }
     static String normalize(String identifier) {
         String[] parts=identifier.toLowerCase(Locale.ROOT).replace('_','-').split("-");

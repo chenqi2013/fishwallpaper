@@ -52,6 +52,8 @@ done
 iconutil -c icns -o "$CONTENTS/Resources/AppIcon.icns" "$ICONSET"
 
 echo "▸ Signing (ad-hoc)…"
+"$ROOT/scripts/build-macos-screensaver.sh"
+ditto "$ROOT/dist/LivingFish.saver" "$CONTENTS/Resources/LivingFish.saver"
 codesign --force --deep --sign - "$APP"
 codesign --verify --strict "$APP"
 

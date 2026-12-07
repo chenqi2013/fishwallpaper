@@ -155,7 +155,8 @@ final class WatchPond {
         }
         fish = next
     }
-    func scale(for f: Koi) -> Double { f.size * min(width, height) / 208 }
+    var scaleReference = 208.0
+    func scale(for f: Koi) -> Double { f.size * min(width, height) / scaleReference }
     func setViewport(_ size: CGSize) {
         let w = Double(size.width), h = Double(size.height)
         guard w.isFinite, h.isFinite, w > 30, h > 30, abs(w - width) > 0.1 || abs(h - height) > 0.1 else { return }

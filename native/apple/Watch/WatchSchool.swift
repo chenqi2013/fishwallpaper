@@ -63,7 +63,11 @@ enum WatchFishColor {
     }
 }
 struct WatchSchoolStore {
+    #if LIVINGFISH_SCREENSAVER
+    static let limit = 90
+    #else
     static let limit = 24
+    #endif
     let defaults: UserDefaults
     init(defaults: UserDefaults = .standard) { self.defaults = defaults }
     func load(catalog: [WatchSpecies]) -> [WatchFishRecord]? {

@@ -88,6 +88,7 @@ final class WatchPondScene: SKScene, ObservableObject {
     private var textures: [String: SKTexture] = [:]
     private(set) var speciesCatalog: [WatchSpecies] = []
     private let schoolStore = WatchSchoolStore()
+    private let resources: Bundle
     private var pellets: [UUID: SKSpriteNode] = [:]
     private var pelletShadows: [UUID: SKSpriteNode] = [:]
     private var backgroundID = ""
@@ -98,21 +99,29 @@ final class WatchPondScene: SKScene, ObservableObject {
     var effectNodeCount: Int { surface?.activeNodeCount ?? 0 }
     var activeWaves: Int { surface?.effects.pulses.count ?? 0 }
 
-    override init(size: CGSize) {
+    override convenience init(size: CGSize) { self.init(size: size, resources: .main) }
+    init(size: CGSize, resources: Bundle) {
+        self.resources = resources
         super.init(size: size)
         scaleMode = .resizeFill; backgroundColor = SKColor(red: 0.06, green: 0.125, blue: 0.2, alpha: 1)
         bed.zPosition = -100; addChild(bed); shade.zPosition = 1000; addChild(shade)
         bed.shader = waterShader.shader
-        loadFishArt(); configure(PondSettingsSync.shared.settings); layoutScene(); synchronizeNodes()
+        loadFishArt()
+        #if os(watchOS)
+        configure(PondSettingsSync.shared.settings)
+        #else
+        configure(PondInteractionSettings())
+        #endif
+        layoutScene(); synchronizeNodes()
     }
     required init?(coder: NSCoder) { fatalError("Programmatic pond scene") }
     private func texture(_ name: String) -> SKTexture? {
-        guard let url = Bundle.main.url(forResource: name, withExtension: nil, subdirectory: "watch-fish"),
+        guard let url = resources.url(forResource: name, withExtension: nil, subdirectory: "watch-fish"),
               let source = CGImageSourceCreateWithURL(url as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
         let result = SKTexture(cgImage: image); result.filteringMode = .linear; return result
     }
     private func loadFishArt() {
-        guard let url = Bundle.main.url(forResource: "manifest", withExtension: "json", subdirectory: "watch-fish"),
+        guard let url = resources.url(forResource: "manifest", withExtension: "json", subdirectory: "watch-fish"),
               let data = try? Data(contentsOf: url), let art = try? JSONDecoder().decode(WatchFishArt.self, from: data),
               art.profiles.count == 8, let fin = texture("fin.png") else { NSLog("Missing Watch fish art"); return }
         guard let pellet = texture("pellet.png"), let glow = texture("glow.png"), let ring = texture("ring.png") else { return }
@@ -122,7 +131,9 @@ final class WatchPondScene: SKScene, ObservableObject {
         speciesCatalog = art.species
         finTexture = fin
         guard speciesCatalog.count == 41, speciesCatalog.allSatisfy({ $0.widths.count == 17 }) else { return }
+        #if !LIVINGFISH_SCREENSAVER
         if let records = schoolStore.load(catalog: speciesCatalog) { try? pond.restoreSchool(records, catalog: speciesCatalog) }
+        #endif
         assetsReady = true
     }
     func saveSchool(_ plans: [WatchFishPlan]) throws {
@@ -133,11 +144,23 @@ final class WatchPondScene: SKScene, ObservableObject {
         } catch { pond.fish = original; throw error }
         pond.resetClock(); synchronizeNodes()
     }
+    /// Imported schools can reuse serial IDs for different species; discard their old art nodes.
+    func resetFishNodes() {
+        for node in fishNodes.values { node.removeFromParent() }
+        fishNodes.removeAll()
+    }
     func configure(_ next: PondInteractionSettings) {
         settings = next
         if backgroundID != next.background {
             backgroundID = next.background
+            #if os(macOS)
+            let path = next.background == "lotus" ? "assets/pond.jpg" : "assets/backgrounds/\(next.background).jpg"
+            if let root = resources.resourceURL, let image = NSImage(contentsOf: root.appendingPathComponent(path)) {
+                bed.texture = SKTexture(image: image)
+            }
+            #else
             bed.texture = SKTexture(imageNamed: next.background == "lotus" ? "PondBackground" : "Backdrop-\(next.background)")
+            #endif
             layoutScene()
         }
         shade.alpha = next.night ? 0.48 : 0

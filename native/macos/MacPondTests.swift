@@ -49,6 +49,27 @@ extension AppDelegate {
                 let foreground = try await probe(source)
                 check(foreground["paused"] as? Bool == false, "desktop pause leaves the interactive window running")
                 setPaused(false)
+                _ = try await request(source, "settings", ["feedOn": true, "jumpOn": false])
+                try await Task.sleep(nanoseconds: 250_000_000)
+                let desktop = wallpapers[0], quartz = CGPoint(x: desktop.0.frame.midX,
+                    y: (NSScreen.screens.first?.frame.height ?? 0) - desktop.0.frame.midY)
+                let mealBefore = try await probe(desktop.1)
+                feedDesktop(at: quartz)
+                try await Task.sleep(nanoseconds: 500_000_000)
+                let mealAfter = try await probe(desktop.1)
+                check((mealAfter["daily"] as? Int ?? 0) == (mealBefore["daily"] as? Int ?? 0) + 1,
+                    "desktop click feeds once using the app gesture logic")
+                _ = try await request(source, "settings", ["feedOn": false])
+                try await Task.sleep(nanoseconds: 250_000_000)
+                feedDesktop(at: quartz)
+                try await Task.sleep(nanoseconds: 400_000_000)
+                let off = try await probe(desktop.1)
+                check(off["daily"] as? Int == mealAfter["daily"] as? Int, "desktop clicks honor Feeding off")
+                setPaused(true); feedDesktop(at: quartz)
+                try await Task.sleep(nanoseconds: 250_000_000)
+                let ignored = try await probe(desktop.1)
+                check(ignored["daily"] as? Int == off["daily"] as? Int, "paused desktop ignores feeding clicks")
+                setPaused(false)
                 let picture = try await snapshot(source.web)
                 let file = try saveWallpaperImage(picture)
                 check(FileManager.default.fileExists(atPath: file.path), "static wallpaper snapshot is saved successfully")
@@ -95,6 +116,7 @@ extension AppDelegate {
             return {renderer:renderer?.kind,count:simulation.fish.length,color:simulation.fish[0]?.color,
               relativeSize:simulation.fish[0]?.size/speciesInfo(simulation.fish[0]?.species).size,
               background:settings.background,speed:settings.speed,time,paused,
+              daily:daily.count,food:simulation.food.length,
               htmlMenuHidden:getComputedStyle(document.getElementById('app-menu')).display==='none'}
             """, arguments: [:], in: nil, in: .page) { continuation.resume(with: $0) }
         }

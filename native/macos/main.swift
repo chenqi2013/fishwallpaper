@@ -3,6 +3,7 @@ import AppKit
 import SwiftUI
 import ServiceManagement
 import WebKit
+import UniformTypeIdentifiers
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate, ObservableObject {
@@ -20,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private var screenAsleep = false
     private var terminating = false
     private var terminationReplied = false
+    let desktopInteraction = DesktopInteraction()
     let testFolder = ProcessInfo.processInfo.environment["BICHI_SELFTEST"]
     lazy var dataStore: WKWebsiteDataStore = testFolder == nil ? .default() : .nonPersistent()
     lazy var preferences: UserDefaults = testFolder == nil ? .standard : UserDefaults(suiteName: "LivingFish.SelfTest.\(ProcessInfo.processInfo.processIdentifier)")!
@@ -33,6 +35,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         userPaused = preferences.bool(forKey: "wallpaperPaused")
         loginEnabled = SMAppService.mainApp.status == .enabled
         buildMenus()
+        desktopInteraction.enabled = { [weak self] in
+            guard let self else { return false }
+            return self.desktopEnabled && !self.userPaused && !self.screenAsleep
+        }
+        desktopInteraction.tap = { [weak self] point in self?.feedDesktop(at: point) }
+        desktopInteraction.start()
         if desktopEnabled { rebuildWallpaper() }
         openInteractive()
         observers.append(NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
@@ -90,6 +98,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     func setPaused(_ paused: Bool) {
         userPaused = paused; preferences.set(paused, forKey: "wallpaperPaused"); applyPlayback()
     }
+    func feedDesktop(at point: CGPoint) {
+        guard desktopEnabled, !userPaused, !screenAsleep else { return }
+        // Quartz uses top-left screen coordinates; WebKit's viewport is in logical CSS points.
+        let mainHeight = NSScreen.screens.first?.frame.height ?? 0
+        let cocoa = CGPoint(x: point.x, y: mainHeight - point.y)
+        guard let pair = wallpapers.first(where: { $0.0.frame.contains(cocoa) }), pair.1.ready else { return }
+        let frame = pair.0.frame
+        pair.1.web.callAsyncJavaScript("window.pondDesktopTap?.(u*innerWidth,v*innerHeight)",
+            arguments: ["u": (cocoa.x-frame.minX)/frame.width, "v": (frame.maxY-cocoa.y)/frame.height],
+            in: nil, in: .page, completionHandler: nil)
+    }
     func applyPlayback() {
         let foreground = interactiveWindow?.isVisible == true && interactiveWindow?.isMiniaturized == false
         let audioOwner = foreground ? interactive : (userPaused ? nil : wallpapers.first?.1)
@@ -118,6 +137,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             loginEnabled = SMAppService.mainApp.status == .enabled
             if enabled && !loginEnabled { SMAppService.openSystemSettingsLoginItems() }
         } catch { operationError = PondL.text("无法更改登录项") + "\n" + error.localizedDescription }
+    }
+    func installScreenSaver() {
+        guard let saver = Bundle.main.url(forResource: "LivingFish", withExtension: "saver") else {
+            operationError = PondL.text("缺少屏保资源，请重新安装 LivingFish。"); return
+        }
+        if !NSWorkspace.shared.open(saver) { operationError = PondL.text("无法打开屏保安装程序，请稍后重试。") }
+    }
+    func exportScreenSaverSettings() {
+        interactive?.model.flushSettings()
+        guard let source = interactive, source.ready else { operationError = PondL.text("池塘尚未就绪，请稍后重试"); return }
+        source.web.callAsyncJavaScript("await window.pondNative.request('snapshot');persist();return localStorage.getItem('bichi-pond-v1')",
+            arguments: [:], in: nil, in: .page) { [weak self] result in
+            guard let self else { return }
+            do {
+                guard let raw = try result.get() as? String else { throw PondNativeError.invalidResponse }
+                let panel = NSSavePanel(); panel.allowedContentTypes = [.json]
+                panel.nameFieldStringValue = "LivingFish-ScreenSaver.json"
+                guard panel.runModal() == .OK, let url = panel.url else { return }
+                try Data(raw.utf8).write(to: url, options: .atomic)
+            } catch { self.operationError = error.localizedDescription }
+        }
     }
     func setStaticWallpaper() {
         guard !settingWallpaper else { return }
@@ -176,6 +216,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     func windowDidMiniaturize(_ notification: Notification) { applyPlayback() }
     func windowDidDeminiaturize(_ notification: Notification) { applyPlayback() }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        desktopInteraction.stop()
         if testFolder != nil { return .terminateNow }
         guard !terminating else { return .terminateNow }
         terminating = true; interactive?.model.flushSettings()
