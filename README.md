@@ -191,7 +191,7 @@ gh auth login              # 首次使用时登录
 ./scripts/build-android.sh --all
 ```
 
-默认生成 `android/build/LivingFish.apk`，并复制到 `dist/LivingFish.apk`；`--aab` 生成已签名的 `android/build/LivingFish.aab` 和 `dist/LivingFish.aab`，供上传 Google Play。Android 包名为 `com.anyukang.fishpet`，版本 `1.3.0`（versionCode `130`），版本和最低/目标 API 配置在 `android/AndroidManifest.xml`。最低支持 Android 7.0（API 24），目标为 Android 16（API 36）。构建需要 JDK 17+、Android SDK Platform 36 和 Android Build Tools；优先读取 `ANDROID_SDK_ROOT` / `ANDROID_HOME`，默认使用 `~/Library/Android/sdk`。显式使用 `ANDROID_BUILD` 时，旧工具目录也必须提供 `plat/android-36/android.jar`。
+默认生成 `android/build/LivingFish.apk`，并复制到 `dist/LivingFish.apk`；`--aab` 生成已签名的 `android/build/LivingFish.aab` 和 `dist/LivingFish.aab`，供上传 Google Play。Android 包名为 `com.anyukang.fishpet`，版本 `1.3.1`（versionCode `131`），版本和最低/目标 API 配置在 `android/AndroidManifest.xml`。最低支持 Android 7.0（API 24），目标为 Android 16（API 36）。构建需要 JDK 17+、Android SDK Platform 36 和 Android Build Tools；优先读取 `ANDROID_SDK_ROOT` / `ANDROID_HOME`，默认使用 `~/Library/Android/sdk`。显式使用 `ANDROID_BUILD` 时，旧工具目录也必须提供 `plat/android-36/android.jar`。
 
 AAB 构建会按固定版本下载官方 Maven AAPT2 和 Google bundletool 到 `build/android-tools/`，校验下载摘要，使用 protobuf 格式打包资源并用 `jarsigner` 签名，最后运行 bundletool 结构验证。脚本每次刷新离线网页资源并沿用 `android/build/bichi.keystore`，清理编译中间文件时保留密钥和上一次成功产物。AAB 不能直接安装到手机；本地安装使用 APK，或使用 bundletool 从 AAB 生成 APK。Android 13+ 使用原生返回回调，兼容 Android 16 在目标 API 36 时不再调用 `onBackPressed()` 的行为。
 
@@ -252,7 +252,7 @@ Apple 包名统一配置在 `native/apple/project.yml` 的 `POND_BUNDLE_ID`（�
 
 iOS、Apple Watch、小组件和 Android 原生界面跟随系统首选语言：简体中文、繁体中文（含台湾、香港、澳门）和英文；其他语言统一使用英文。菜单、鱼群编辑、设置、确认弹窗、辅助功能说明，以及品种、水景、水声和音乐名称均已翻译。显示语言不修改鱼群标识、自定义名字或存档。
 
-翻译维护于 `localization/messages.json`，运行 `node scripts/generate-localizations.mjs` 同步生成 Swift、Java、WebView 文案和 App Intents 字符串表。构建准备阶段会自动执行；`bash scripts/test-localizations.sh` 检查三端语言选择、英文回退、占位符和目录完整性。iOS、Apple Watch、小组件和 Android 显示名均为 **LivingFish**，包名 `com.anyukang.fishpet`，版本 `1.3.0`（versionCode 130），安装包为 `dist/LivingFish.apk`。
+翻译维护于 `localization/messages.json`，运行 `node scripts/generate-localizations.mjs` 同步生成 Swift、Java、WebView 文案和 App Intents 字符串表。构建准备阶段会自动执行；`bash scripts/test-localizations.sh` 检查三端语言选择、英文回退、占位符和目录完整性。iOS、Apple Watch、小组件和 Android 显示名均为 **LivingFish**，包名 `com.anyukang.fishpet`，Android 版本 `1.3.1`（versionCode 131），安装包为 `dist/LivingFish.apk`。
 
 ### iPhone / iPad 桌面小组件
 
