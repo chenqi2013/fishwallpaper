@@ -19,11 +19,13 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private WebView web;
     private PondNativeUI nativeUI;
+    private PondMembership membership;
     private int[] insets = new int[4]; // cutout insets in CSS px: top, right, bottom, left
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        membership = new PondMembership(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(POND));
         // Let the pond run under a notch or punch-hole camera; the page keeps its controls clear of it.
@@ -53,6 +55,10 @@ public class MainActivity extends Activity {
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         }
     }
+
+    PondMembership membership() { return membership; }
+
+    void requestWallpaper(Runnable action) { membership.request(action); }
 
     private void createWebView() {
         web = PondWeb.create(this, null, new WebViewClient() {
@@ -130,6 +136,7 @@ public class MainActivity extends Activity {
         }
         hideSystemUi();
         if(nativeUI!=null)nativeUI.onHostResume();
+        if(membership!=null)membership.resume();
     }
 
     @Override
@@ -160,6 +167,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (membership != null) membership.destroy();
         if (nativeUI != null) nativeUI.destroy();
         PondWeb.destroy(web);
         web = null;

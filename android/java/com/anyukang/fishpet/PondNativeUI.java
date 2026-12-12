@@ -54,6 +54,13 @@ final class PondNativeUI {
     private PopupWindow popup;
     private LinearLayout content, editor;
     private TextView totalLabel;
+    private LinearLayout accountSection;
+    private PondAvatar accountAvatars;
+    private LinearLayout themeHolder;
+    private String themeCategory;
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener accountChanged = (prefs, key) -> {
+        if ("token".equals(key) || "member".equals(key) || "nickname".equals(key) || "avatarUrl".equals(key)) main.post(this::refreshMembershipUI);
+    };
     private Button saveButton;
     private ImageView editorImage, colorImage;
     private LinearLayout fishFooter;
@@ -66,6 +73,7 @@ final class PondNativeUI {
 
     PondNativeUI(Activity activity, WebView web, FrameLayout root) {
         this.activity=activity;this.web=web;this.root=root;
+        if(PondDistribution.WECHAT_MEMBERSHIP)PondMembership.prefs(activity).registerOnSharedPreferenceChangeListener(accountChanged);
         web.addJavascriptInterface(this,"PondNative");
         menu=iconButton("more",PondL.t("更多操作"),()->showMenu());
         menu.setBackground(new RippleDrawable(ColorStateList.valueOf(0x3366d1e0),shape(0xe5142c40,17,0x556e9bb0),null));menu.setElevation(dp(8));
@@ -105,6 +113,40 @@ final class PondNativeUI {
     private void put(JSONObject o,String key,Object value){try{o.put(key,value==null?JSONObject.NULL:value);}catch(JSONException e){throw new IllegalArgumentException(e);}}
     private JSONObject copy(JSONObject o){try{return new JSONObject(o.toString());}catch(JSONException e){throw new IllegalArgumentException(e);}}
     private void message(String text){if(!destroyed)Toast.makeText(activity,text,Toast.LENGTH_LONG).show();}
+    private boolean limited(){return PondWeb.membershipLimited(activity);}
+    private int fishLimit(){return limited()?6:maxFish;}
+    private int fishCount(){int total=0;for(int i=0;i<rows.length();i++)total+=row(i).optInt("count");return total;}
+    private void upgrade(String detail){confirm(PondL.t("开通永久会员"),detail,PondL.t("仅需 ¥8，开通永久会员"),()->((MainActivity)activity).membership().openAccount());}
+    private void fishUpgrade(){upgrade(PondL.t("该鱼种为会员专享，开通永久会员即可使用全部鱼种。"));}
+    private void countUpgrade(){upgrade(PondL.t("普通用户最多饲养 6 条鱼，开通永久会员可饲养更多鱼儿。"));}
+    private void themeUpgrade(){upgrade(PondL.t("该水景为会员专享，开通永久会员即可使用全部水景。"));}
+    private void refreshMembershipUI(){
+        if(destroyed)return;
+        PondWeb.refreshMembership();refreshAccountSection();
+        if(dialog==null||!dialog.isShowing())return;
+        request("snapshot",new JSONObject(),(snapshot,error)->{
+            if(error!=null||dialog==null)return;
+            accept(snapshot);
+            if(fishPanel){
+                if(!dirty){try{rows=new JSONArray(snapshot.getJSONArray("species").toString());}catch(JSONException ignored){}
+                    for(int i=0;i<rows.length();i++)showPreview(row(i));
+                }
+                refreshFishAccess();updateTotal();
+                if(selected!=null)for(int i=0;i<rows.length();i++)if(selected.equals(row(i).optString("id"))){select(i);break;}
+            }else if(themeHolder!=null)buildThemes(themeHolder,themeCategory);
+        });
+    }
+    private boolean themeAllowed(String id){
+        if(!limited())return true;
+        JSONArray themes=state.optJSONArray("themes");Map<String,Integer> positions=new HashMap<>();
+        for(int i=0;i<themes.length();i++){JSONObject theme=themes.optJSONObject(i);String category=theme.optString("category");int position=positions.containsKey(category)?positions.get(category):0;positions.put(category,position+1);if(id.equals(theme.optString("id")))return position<3;}
+        return false;
+    }
+    private void refreshFishAccess(){
+        if(rows==null)return;
+        for(int i=0;i<rows.length();i++){JSONObject r=row(i);String id=r.optString("id");boolean locked=limited()&&i>=6;TextView count=counts.get(id);if(count!=null){count.setText(locked?PondL.t("会员专享"):PondL.t("{0} 条",r.optInt("count")));count.setTextColor(locked?0xffffd78c:MUTED);}ImageView image=cards.get(id);if(image!=null)image.setAlpha(locked?.55f:1f);}
+        if(limited()&&selected!=null)for(int i=6;i<rows.length();i++)if(selected.equals(row(i).optString("id"))){selected=null;View details=content.findViewWithTag("editor");if(details!=null)details.setVisibility(View.GONE);break;}
+    }
     private GradientDrawable shape(int color,int radius,int stroke){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(stroke!=0)d.setStroke(dp(1),stroke);return d;}
     private LinearLayout column(){LinearLayout l=new LinearLayout(activity);l.setOrientation(LinearLayout.VERTICAL);return l;}
     private LinearLayout horizontal(){LinearLayout l=new LinearLayout(activity);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
@@ -163,7 +205,7 @@ final class PondNativeUI {
         request("snapshot",new JSONObject(),(result,error)->{
             menu.setEnabled(true);if(error!=null){message(error);return;}accept(result);
             try{rows=new JSONArray(result.getJSONArray("species").toString());}catch(JSONException e){message(PondL.t("无法读取鱼群"));return;}
-            fishPanel=fish;dirty=false;saving=false;selected=null;cards.clear();counts.clear();tiles.clear();editorImage=null;
+            fishPanel=fish;dirty=false;saving=false;selected=null;cards.clear();counts.clear();tiles.clear();editorImage=null;themeHolder=null;themeCategory=null;
             dialog=new Dialog(activity){@Override public void cancel(){requestClose();}};
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);dialog.setCanceledOnTouchOutside(true);
             LinearLayout shell=modalShell(fish?PondL.t("我的鱼群"):PondL.t("水景设置"),fish?PondL.t("选择鱼儿，定制你的水族馆"):PondL.t("让画面与声音随心变化"),fish?"fish":"settings",this::requestClose);
@@ -196,10 +238,11 @@ final class PondNativeUI {
         editor=column();editor.setPadding(dp(12),dp(10),dp(12),dp(10));editor.setBackground(shape(Color.argb(10,255,255,255),14,0));ScrollView details=scroll(editor);editor.setLayoutParams(new FrameLayout.LayoutParams(-1,-2));details.setVisibility(View.GONE);details.setTag("editor");LinearLayout.LayoutParams detailLayout=new LinearLayout.LayoutParams(0,-1,.42f);detailLayout.leftMargin=dp(12);body.addView(details,detailLayout);content.addView(body,new LinearLayout.LayoutParams(-1,-1));
         divider(shell);LinearLayout footer=horizontal();fishFooter=footer;footer.setPadding(dp(18),dp(6),dp(12),dp(6));totalLabel=text("",13,MUTED);weight(footer,totalLabel);
         footer.addView(button(PondL.t("恢复默认"),()->confirm(PondL.t("恢复默认鱼群？"),PondL.t("前 6 个品种各 1 条、100% 大小和原色，点击保存后生效。"),PondL.t("恢复默认"),this::resetSchool)));
-        saveButton=button(PondL.t("保存鱼群"),()->saveSchool());primary(saveButton);footer.addView(saveButton);shell.addView(footer);updateTotal();
+        saveButton=button(PondL.t("保存鱼群"),()->saveSchool());primary(saveButton);footer.addView(saveButton);shell.addView(footer);refreshFishAccess();updateTotal();
     }
     private Bitmap decode(String data){try{byte[] bytes=Base64.decode(data.substring(data.indexOf(',')+1),Base64.DEFAULT);return BitmapFactory.decodeByteArray(bytes,0,bytes.length);}catch(Exception e){return null;}}
     private void select(int index){
+        if(limited()&&index>=6){fishUpgrade();return;}
         selected=row(index).optString("id");for(Map.Entry<String,LinearLayout> e:tiles.entrySet())e.getValue().setBackground(shape(e.getKey().equals(selected)?Color.argb(30,102,209,224):Color.argb(10,255,255,255),14,e.getKey().equals(selected)?ACCENT:Color.argb(20,255,255,255)));
         View details=content.findViewWithTag("editor");details.setVisibility(View.VISIBLE);editor.removeAllViews();JSONObject r=row(index);
         LinearLayout identity=horizontal();TextView name=text(r.optString("name"),18,INK);name.setTypeface(Typeface.create("sans-serif-medium",0));weight(identity,name);TextView badge=text(PondL.t("正在编辑"),10,ACCENT);identity.addView(badge);editor.addView(identity);
@@ -218,10 +261,10 @@ final class PondNativeUI {
         colorControl.setText(r.isNull("color")?PondL.t("原色"):hex.toUpperCase(java.util.Locale.ROOT));colorControl.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);colorControl.setTextSize(12);colorControl.setTypeface(Typeface.MONOSPACE);
         try{GradientDrawable dot=shape(Color.parseColor(hex),10,0x88ffffff);dot.setSize(dp(18),dp(18));dot.setBounds(0,0,dp(18),dp(18));colorControl.setCompoundDrawables(dot,null,PondDesign.icon("chevron",MUTED,dp(18)),null);colorControl.setCompoundDrawablePadding(dp(8));}catch(IllegalArgumentException ignored){}
     }
-    private void changeCount(JSONObject r,int delta,TextView number){put(r,"count",Math.max(0,Math.min(maxFish,r.optInt("count")+delta)));number.setText(String.valueOf(r.optInt("count")));counts.get(r.optString("id")).setText(PondL.t("{0} 条",r.optInt("count")));dirty=true;updateTotal();}
-    private void updateTotal(){int total=0;for(int i=0;i<rows.length();i++)total+=row(i).optInt("count");totalLabel.setText(PondL.t("共 {0} / {1} 条",total,maxFish)+(total>maxFish?PondL.t(" · 请减少数量"):total==0?PondL.t(" · 保存后清空鱼群"):""));totalLabel.setTextColor(total>maxFish?Color.rgb(255,130,130):MUTED);saveButton.setEnabled(total<=maxFish&&!saving);}
-    private void resetSchool(){for(int i=0;i<rows.length();i++){JSONObject r=row(i);put(r,"count",r.optInt("defaultCount"));put(r,"size",1);put(r,"color",null);put(r,"resize",true);put(r,"recolor",true);put(r,"preview",r.optString("naturalPreview"));showPreview(r);counts.get(r.optString("id")).setText(PondL.t("{0} 条",r.optInt("count")));}dirty=true;updateTotal();if(selected!=null)for(int i=0;i<rows.length();i++)if(row(i).optString("id").equals(selected)){select(i);break;}}
-    private void saveSchool(){JSONArray plans=new JSONArray();for(int i=0;i<rows.length();i++){JSONObject r=row(i),p=object("species",r.optString("id"));for(String k:new String[]{"count","size","color"})put(p,k,r.opt(k));put(p,"resize",r.optBoolean("resize",false));put(p,"recolor",r.optBoolean("recolor",false));plans.put(p);}saving=true;enableTree(content,false);enableTree(fishFooter,false);saveButton.setText(PondL.t("保存中…"));updateTotal();request("school",object("plans",plans),(result,error)->{saving=false;enableTree(content,true);enableTree(fishFooter,true);if(error!=null){message(error);saveButton.setText(PondL.t("保存鱼群"));updateTotal();return;}accept(result);dirty=false;dismiss();});}
+    private void changeCount(JSONObject r,int delta,TextView number){if(delta>0&&limited()&&fishCount()>=6){countUpgrade();return;}put(r,"count",Math.max(0,Math.min(maxFish,r.optInt("count")+delta)));number.setText(String.valueOf(r.optInt("count")));dirty=true;refreshFishAccess();updateTotal();}
+    private void updateTotal(){int total=fishCount(),limit=fishLimit();totalLabel.setText(PondL.t("共 {0} / {1} 条",total,limit)+(total>limit?PondL.t(" · 请减少数量"):total==0?PondL.t(" · 保存后清空鱼群"):""));totalLabel.setTextColor(total>limit?Color.rgb(255,130,130):MUTED);saveButton.setEnabled((total<=limit||limited())&&!saving);}
+    private void resetSchool(){for(int i=0;i<rows.length();i++){JSONObject r=row(i);put(r,"count",r.optInt("defaultCount"));put(r,"size",1);put(r,"color",null);put(r,"resize",true);put(r,"recolor",true);put(r,"preview",r.optString("naturalPreview"));showPreview(r);}dirty=true;refreshFishAccess();updateTotal();if(selected!=null)for(int i=0;i<rows.length();i++)if(row(i).optString("id").equals(selected)){select(i);break;}}
+    private void saveSchool(){if(limited()){for(int i=6;i<rows.length();i++)if(row(i).optInt("count")>0){fishUpgrade();return;}if(fishCount()>6){countUpgrade();return;}}JSONArray plans=new JSONArray();for(int i=0;i<rows.length();i++){JSONObject r=row(i),p=object("species",r.optString("id"));for(String k:new String[]{"count","size","color"})put(p,k,r.opt(k));put(p,"resize",r.optBoolean("resize",false));put(p,"recolor",r.optBoolean("recolor",false));plans.put(p);}saving=true;enableTree(content,false);enableTree(fishFooter,false);saveButton.setText(PondL.t("保存中…"));updateTotal();request("school",object("plans",plans),(result,error)->{saving=false;enableTree(content,true);enableTree(fishFooter,true);if(error!=null){message(error);saveButton.setText(PondL.t("保存鱼群"));updateTotal();return;}accept(result);dirty=false;dismiss();});}
     private void enableTree(View view,boolean enabled){view.setEnabled(enabled);if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)enableTree(group.getChildAt(i),enabled);}}
     private void showPreview(JSONObject r){updateColorControl(r);String id=r.optString("id");Bitmap bitmap=decode(r.optString("preview"));ImageView card=cards.get(id);if(card!=null)card.setImageBitmap(bitmap);if(id.equals(selected)&&editorImage!=null)editorImage.setImageBitmap(bitmap);if(id.equals(colorSpecies)&&colorImage!=null)colorImage.setImageBitmap(bitmap);}
     private void preview(JSONObject r){
@@ -244,8 +287,41 @@ final class PondNativeUI {
         shell.addView(scroll(controls),new LinearLayout.LayoutParams(-1,0,1));LinearLayout footer=horizontal();footer.setGravity(Gravity.RIGHT);footer.setPadding(dp(18),dp(6),dp(18),dp(12));Button done=button(PondL.t("完成选择"),d::dismiss);primary(done);footer.addView(done);shell.addView(footer);present(d,shell,650,360);
     }
     private void heading(LinearLayout parent,String title){TextView t=text(title,15,ACCENT);t.setPadding(0,dp(16),0,dp(8));parent.addView(t);}
+    private void refreshAccountSection(){
+        if(destroyed || accountSection==null || fishPanel)return;
+        accountSection.removeAllViews();
+        android.content.SharedPreferences prefs=PondMembership.prefs(activity);
+        boolean loggedIn=!prefs.getString("token","").isEmpty();
+        boolean member=loggedIn&&prefs.getBoolean("member",false);
+        LinearLayout card=column();card.setPadding(dp(16),dp(16),dp(16),dp(16));
+        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR, member?new int[]{0xff283746,0xff172a3c}:new int[]{0xff173f4c,0xff142a40});
+        bg.setCornerRadius(dp(18));bg.setStroke(dp(1),member?0x777b673d:0x55438a9d);card.setBackground(bg);
+        LinearLayout identity=horizontal();
+        String nickname=prefs.getString("nickname","");
+        FrameLayout avatar=new FrameLayout(activity);avatar.setBackground(shape(loggedIn?0x223ccfa5:0xff07c160,14,0));avatar.setClipToOutline(true);avatar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        if(loggedIn){TextView placeholder=text(!nickname.isEmpty()?nickname.substring(0,nickname.offsetByCodePoints(0,1)):"微",20,ACCENT);placeholder.setGravity(Gravity.CENTER);avatar.addView(placeholder,new FrameLayout.LayoutParams(-1,-1));}
+        else{ImageView logo=new ImageView(activity);logo.setImageDrawable(PondDesign.icon("wechat",Color.WHITE,dp(28)));logo.setScaleType(ImageView.ScaleType.FIT_CENTER);logo.setPadding(dp(8),dp(8),dp(8),dp(8));avatar.addView(logo,new FrameLayout.LayoutParams(-1,-1));}
+        ImageView portrait=new ImageView(activity);portrait.setScaleType(ImageView.ScaleType.CENTER_CROP);portrait.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);avatar.addView(portrait,new FrameLayout.LayoutParams(-1,-1));identity.addView(avatar,new LinearLayout.LayoutParams(dp(44),dp(44)));
+        if(accountAvatars==null)accountAvatars=new PondAvatar();accountAvatars.load(portrait,loggedIn?prefs.getString("avatarUrl",""):"");
+        LinearLayout labels=column();labels.setPadding(dp(12),0,dp(8),0);
+        if(loggedIn){TextView name=text(nickname.isEmpty()?PondL.t("已登录微信"):nickname,17,INK);
+            name.setTypeface(Typeface.create("sans-serif-medium",0));name.setMaxLines(1);name.setEllipsize(android.text.TextUtils.TruncateAt.END);labels.addView(name);}
+        TextView subtitle=text(PondL.t(member?"无限制使用所有功能及后续更新":"登录后可同步会员权益"),11,member?0xffdccaa5:MUTED);subtitle.setPadding(0,loggedIn?dp(5):0,0,0);labels.addView(subtitle);weight(identity,labels);
+        if(member){TextView badge=text(PondL.t("永久会员"),11,0xffffd78c);badge.setPadding(dp(10),dp(6),dp(10),dp(6));badge.setBackground(shape(0x334c3d24,10,0x777b673d));identity.addView(badge);}
+        if(loggedIn){identity.setOnClickListener(v->((MainActivity)activity).membership().openAccount());identity.setFocusable(true);identity.setBackground(new RippleDrawable(ColorStateList.valueOf(0x2266d1e0),shape(Color.TRANSPARENT,12,0),null));}
+        else{Button login=button(PondL.t("微信登录"),()->((MainActivity)activity).membership().loginOnly());primary(login);identity.addView(login);}
+        card.addView(identity,new LinearLayout.LayoutParams(-1,-2));
+        if(!member){
+            LinearLayout offer=horizontal();offer.setPadding(0,dp(16),0,dp(8));TextView badge=text(PondL.t("特惠"),11,0xffffd78c);badge.setPadding(dp(8),dp(4),dp(8),dp(4));badge.setBackground(shape(0x334c3d24,7,0));offer.addView(badge);
+            TextView price=text(PondL.t("仅需 ¥8，开通永久会员"),18,INK);price.setPadding(dp(8),0,0,0);price.setTypeface(Typeface.create("sans-serif-medium",0));weight(offer,price);card.addView(offer,new LinearLayout.LayoutParams(-1,-2));
+            TextView benefits=text(PondL.t("无限制使用所有功能及后续更新"),13,MUTED);benefits.setPadding(0,0,0,dp(12));card.addView(benefits,new LinearLayout.LayoutParams(-1,-2));
+            Button upgrade=button(PondL.t(loggedIn?"立即开通":"登录并开通"),()->((MainActivity)activity).membership().openAccount());primary(upgrade);card.addView(upgrade,new LinearLayout.LayoutParams(-1,dp(44)));
+        }
+        accountSection.addView(card,new LinearLayout.LayoutParams(-1,-2));
+    }
     private void buildSettings(){
         LinearLayout fields=column();fields.setPadding(dp(22),dp(2),dp(22),dp(20));content.addView(scroll(fields),new LinearLayout.LayoutParams(-1,-1));
+        if(PondDistribution.WECHAT_MEMBERSHIP){accountSection=column();accountSection.setPadding(0,dp(12),0,dp(4));fields.addView(accountSection,new LinearLayout.LayoutParams(-1,-2));refreshAccountSection();((MainActivity)activity).membership().refresh();}
         heading(fields,PondL.t("互动"));toggle(fields,PondL.t("投喂"),"feedOn");toggle(fields,PondL.t("双击鱼跃"),"jumpOn");toggle(fields,PondL.t("声音"),"soundOn");
         heading(fields,PondL.t("水景背景"));LinearLayout categories=horizontal();fields.addView(categories);LinearLayout themes=column();fields.addView(themes);
         themeTabs.clear();for(String[] c:new String[][]{{"pond",PondL.t("池塘")},{"ocean",PondL.t("海底")},{"aquarium",PondL.t("鱼缸")}}){Button tab=button(c[1],()->buildThemes(themes,c[0]));themeTabs.put(c[0],tab);weight(categories,tab);}
@@ -256,11 +332,16 @@ final class PondNativeUI {
         if(PondWeb.hasMiuiWallpaperPermission()){
             TextView note=text(PondWeb.wallpaperAccess(activity)==PondWeb.WALLPAPER_ACCESS_DENIED?PondL.t("首次设置前，请先允许系统的「动态壁纸服务」。"):PondL.t("如预览未打开，请检查其他权限中的「动态壁纸服务」。"),12,MUTED);note.setPadding(0,0,0,dp(8));fields.addView(note);
         }
+        if(PondDistribution.WECHAT_MEMBERSHIP){ TextView memberNote=text(PondL.t("设置动态壁纸需开通永久会员，¥8 一次购买。开通前请先微信登录。"),12,MUTED); memberNote.setPadding(0,0,0,dp(10));fields.addView(memberNote); }
         fields.addView(button(PondWeb.isOurWallpaper(activity)?PondL.t("查看动态壁纸"):PondL.t("设为动态壁纸"),()->{dismiss();continueWallpaperFlow();}));
         if(PondWeb.hasMiuiWallpaperPermission())fields.addView(button(PondL.t("动态壁纸服务权限设置"),this::showWallpaperPermissionGuide));
 
     }
     private void continueWallpaperFlow(){
+        if(destroyed)return;
+        ((MainActivity)activity).requestWallpaper(this::openAuthorizedWallpaper);
+    }
+    private void openAuthorizedWallpaper(){
         if(destroyed)return;
         if(PondWeb.wallpaperAccess(activity)==PondWeb.WALLPAPER_ACCESS_DENIED){showWallpaperPermissionGuide();return;}
         if(!PondWeb.openWallpaperPicker(activity)){
@@ -317,17 +398,19 @@ final class PondNativeUI {
     }
 
     private void buildThemes(LinearLayout holder,String category){
+        themeHolder=holder;themeCategory=category;
         for(Map.Entry<String,Button> tab:themeTabs.entrySet()){boolean active=tab.getKey().equals(category);tab.getValue().setSelected(active);tab.getValue().setTextColor(active?ACCENT:MUTED);tab.getValue().setTypeface(null,active?android.graphics.Typeface.BOLD:android.graphics.Typeface.NORMAL);tab.getValue().setBackground(new RippleDrawable(ColorStateList.valueOf(0x2266d1e0),shape(active?0x1c3eb7c5:Color.TRANSPARENT,12,active?0x335ca1b2:0),null));}
         holder.removeAllViews();GridLayout grid=new GridLayout(activity);grid.setColumnCount(3);JSONArray themes=state.optJSONArray("themes");
         for(int i=0;i<themes.length();i++){JSONObject theme=themes.optJSONObject(i);if(!category.equals(theme.optString("category")))continue;String id=theme.optString("id");LinearLayout tile=column();tile.setPadding(dp(4),dp(4),dp(4),dp(4));ImageView image=new ImageView(activity);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
             try(InputStream in=activity.getAssets().open(id.equals("lotus")?"assets/pond.jpg":"assets/backgrounds/thumbs/"+id+".jpg")){image.setImageBitmap(BitmapFactory.decodeStream(in));}catch(Exception e){message(PondL.t("背景预览读取失败"));}
-            image.setBackground(shape(NAVY,12,0));image.setClipToOutline(true);tile.addView(image,new LinearLayout.LayoutParams(-1,dp(86)));LinearLayout caption=horizontal();caption.setPadding(dp(6),dp(9),dp(6),dp(5));weight(caption,text(theme.optString("name"),13,INK));if(id.equals(settings.optString("background"))){ImageView check=new ImageView(activity);check.setImageDrawable(PondDesign.icon("check",ACCENT,dp(16)));caption.addView(check,new LinearLayout.LayoutParams(dp(16),dp(16)));}tile.addView(caption);tile.setContentDescription(theme.optString("name"));tile.setBackground(shape(Color.TRANSPARENT,12,id.equals(settings.optString("background"))?ACCENT:0));tile.setOnClickListener(v->{updateSetting("background",id);buildThemes(holder,category);});GridLayout.LayoutParams p=new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),GridLayout.spec(GridLayout.UNDEFINED,1f));p.width=0;p.setMargins(dp(4),dp(4),dp(4),dp(4));grid.addView(tile,p);
+            boolean locked=!themeAllowed(id);image.setAlpha(locked?.6f:1f);
+            image.setBackground(shape(NAVY,12,0));image.setClipToOutline(true);tile.addView(image,new LinearLayout.LayoutParams(-1,dp(86)));LinearLayout caption=horizontal();caption.setPadding(dp(6),dp(9),dp(6),dp(5));weight(caption,text(theme.optString("name"),13,INK));if(locked){caption.addView(text(PondL.t("会员"),10,0xffffd78c));}else if(id.equals(settings.optString("background"))){ImageView check=new ImageView(activity);check.setImageDrawable(PondDesign.icon("check",ACCENT,dp(16)));caption.addView(check,new LinearLayout.LayoutParams(dp(16),dp(16)));}tile.addView(caption);tile.setContentDescription(theme.optString("name")+(locked?" · "+PondL.t("会员专享"):""));tile.setBackground(shape(Color.TRANSPARENT,12,id.equals(settings.optString("background"))?ACCENT:0));tile.setOnClickListener(v->{if(!themeAllowed(id)){themeUpgrade();return;}updateSetting("background",id);buildThemes(holder,category);});GridLayout.LayoutParams p=new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),GridLayout.spec(GridLayout.UNDEFINED,1f));p.width=0;p.setMargins(dp(4),dp(4),dp(4),dp(4));grid.addView(tile,p);
         }holder.addView(grid,new LinearLayout.LayoutParams(-1,-2));
     }
-    private void updateSetting(String key,Object value){put(settings,key,value);settingsDirty=true;settingsRevision++;if(settingsWrite!=null)main.removeCallbacks(settingsWrite);settingsWrite=this::flushSettings;main.postDelayed(settingsWrite,150);}
+    private void updateSetting(String key,Object value){if("background".equals(key)&&!themeAllowed(String.valueOf(value))){themeUpgrade();return;}put(settings,key,value);settingsDirty=true;settingsRevision++;if(settingsWrite!=null)main.removeCallbacks(settingsWrite);settingsWrite=this::flushSettings;main.postDelayed(settingsWrite,150);}
     void flushSettings(){
         if(settingsWrite!=null)main.removeCallbacks(settingsWrite);if(!settingsDirty||settings==null)return;settingsDirty=false;int revision=settingsRevision;
         request("settings",copy(settings),(result,error)->{if(revision!=settingsRevision)return;if(error!=null){message(error);request("snapshot",new JSONObject(),(snapshot,failure)->{if(failure==null&&revision==settingsRevision){accept(snapshot);if(dialog!=null&&!fishPanel){content.removeAllViews();buildSettings();}}});}else settings=result.optJSONObject("settings");});
     }
-    void destroy(){destroyed=true;main.removeCallbacksAndMessages(null);pending.clear();if(auxiliaryDialog!=null)auxiliaryDialog.dismiss();if(colorDialog!=null)colorDialog.dismiss();if(dialog!=null)dialog.dismiss();if(popup!=null)popup.dismiss();root.removeView(menu);web.removeJavascriptInterface("PondNative");}
+    void destroy(){if(PondDistribution.WECHAT_MEMBERSHIP)PondMembership.prefs(activity).unregisterOnSharedPreferenceChangeListener(accountChanged);if(accountAvatars!=null)accountAvatars.destroy();accountSection=null;destroyed=true;main.removeCallbacksAndMessages(null);pending.clear();if(auxiliaryDialog!=null)auxiliaryDialog.dismiss();if(colorDialog!=null)colorDialog.dismiss();if(dialog!=null)dialog.dismiss();if(popup!=null)popup.dismiss();root.removeView(menu);web.removeJavascriptInterface("PondNative");}
 }

@@ -63,6 +63,16 @@ final class PondWeb {
         web.destroy();
     }
 
+    static boolean membershipLimited(Context context) {
+        if(!PondDistribution.WECHAT_MEMBERSHIP)return false;
+        android.content.SharedPreferences prefs=PondMembership.prefs(context);
+        return prefs.getString("token", "").isEmpty() || !prefs.getBoolean("member",false);
+    }
+
+    static void refreshMembership() {
+        for(WebView web:new ArrayList<>(LIVE))web.evaluateJavascript("window.PondAccess&&PondAccess.refresh()",null);
+    }
+
     static boolean isOurWallpaper(Context context) {
         android.app.WallpaperInfo info = WallpaperManager.getInstance(context).getWallpaperInfo();
         return info != null && context.getPackageName().equals(info.getPackageName());
@@ -156,6 +166,9 @@ final class PondWeb {
         Host(Context context, WebView owner) { this.context = context; this.owner = owner; }
 
         @JavascriptInterface
+        public boolean membershipLimited() { return PondWeb.membershipLimited(context); }
+
+        @JavascriptInterface
         public void postMessage(String json) {
             try {
                 JSONObject settings = new JSONObject(json).optJSONObject("settings");
@@ -176,6 +189,6 @@ final class PondWeb {
         public String wallpaperStatus() { return context.getSharedPreferences("pond", Context.MODE_PRIVATE).getString("wallpaperStatus", ""); }
 
         @JavascriptInterface
-        public void setWallpaper() { MAIN.post(() -> openWallpaperPicker(context)); }
+        public void setWallpaper() { MAIN.post(() -> { Context host=owner.getContext(); if(host instanceof MainActivity)((MainActivity)host).requestWallpaper(() -> openWallpaperPicker(host)); }); }
     }
 }

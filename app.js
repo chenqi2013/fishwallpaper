@@ -197,10 +197,12 @@ function updateBackgroundPicker(){
   });
 }
 async function selectBackground(id,{save=true,notify=true}={}){
+  if(window.PondAccess&&!window.PondAccess.themeAllowed(id))return false;
   if(!PondThemes.valid(id))return false;
   const request=++backgroundRequest; backgroundPending=id;updateBackgroundPicker();
   try{
     const image=await loadBackdrop(id);if(request!==backgroundRequest)return false;
+    if(window.PondAccess&&!window.PondAccess.themeAllowed(id)){backgroundPending='';return false;}
     const theme=PondThemes.get(id);
     if(renderer)renderer.setBedImage(image,PondScene.floatMask(image.naturalWidth,image.naturalHeight,theme.pond));
     bedImage=image;activeBackground=id;settings.background=id;backgroundPending='';

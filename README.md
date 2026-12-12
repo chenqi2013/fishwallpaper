@@ -205,7 +205,7 @@ Xcode 资源复制后、签名前会清理构建产物中的 `com.apple.quaranti
 ./scripts/build-android.sh --all
 ```
 
-默认生成 `android/build/LivingFish.apk`，并复制到 `dist/LivingFish.apk`；`--aab` 生成已签名的 `android/build/LivingFish.aab` 和 `dist/LivingFish.aab`，供上传 Google Play。Android 包名为 `com.anyukang.fishpet`，版本 `1.3.1`（versionCode `131`），版本和最低/目标 API 配置在 `android/AndroidManifest.xml`。最低支持 Android 7.0（API 24），目标为 Android 16（API 36）。构建需要 JDK 17+、Android SDK Platform 36 和 Android Build Tools；优先读取 `ANDROID_SDK_ROOT` / `ANDROID_HOME`，默认使用 `~/Library/Android/sdk`。显式使用 `ANDROID_BUILD` 时，旧工具目录也必须提供 `plat/android-36/android.jar`。
+默认生成 `android/build/LivingFish.apk`，并复制到 `dist/LivingFish.apk`；`--aab` 生成已签名的 `android/build/LivingFish.aab` 和 `dist/LivingFish.aab`，供上传 Google Play。Android 包名为 `com.anyukang.fishpet`，版本 `1.3.2`（versionCode `132`），版本和最低/目标 API 配置在 `android/AndroidManifest.xml`。最低支持 Android 7.0（API 24），目标为 Android 16（API 36）。构建需要 JDK 17+、Android SDK Platform 36 和 Android Build Tools；优先读取 `ANDROID_SDK_ROOT` / `ANDROID_HOME`，默认使用 `~/Library/Android/sdk`。显式使用 `ANDROID_BUILD` 时，旧工具目录也必须提供 `plat/android-36/android.jar`。
 
 AAB 构建会按固定版本下载官方 Maven AAPT2 和 Google bundletool 到 `build/android-tools/`，校验下载摘要，使用 protobuf 格式打包资源并用 `jarsigner` 签名，最后运行 bundletool 结构验证。脚本每次刷新离线网页资源并沿用 `android/build/bichi.keystore`，清理编译中间文件时保留密钥和上一次成功产物。AAB 不能直接安装到手机；本地安装使用 APK，或使用 bundletool 从 AAB 生成 APK。Android 13+ 使用原生返回回调，兼容 Android 16 在目标 API 36 时不再调用 `onBackPressed()` 的行为。
 
@@ -266,7 +266,7 @@ Apple 包名统一配置在 `native/apple/project.yml` 的 `POND_BUNDLE_ID`（�
 
 iOS、Apple Watch、小组件和 Android 原生界面跟随系统首选语言：简体中文、繁体中文（含台湾、香港、澳门）和英文；其他语言统一使用英文。菜单、鱼群编辑、设置、确认弹窗、辅助功能说明，以及品种、水景、水声和音乐名称均已翻译。显示语言不修改鱼群标识、自定义名字或存档。
 
-翻译维护于 `localization/messages.json`，运行 `node scripts/generate-localizations.mjs` 同步生成 Swift、Java、WebView 文案和 App Intents 字符串表。构建准备阶段会自动执行；`bash scripts/test-localizations.sh` 检查三端语言选择、英文回退、占位符和目录完整性。iOS、Apple Watch、小组件和 Android 显示名均为 **LivingFish**，包名 `com.anyukang.fishpet`，Android 版本 `1.3.1`（versionCode 131），安装包为 `dist/LivingFish.apk`。
+翻译维护于 `localization/messages.json`，运行 `node scripts/generate-localizations.mjs` 同步生成 Swift、Java、WebView 文案和 App Intents 字符串表。构建准备阶段会自动执行；`bash scripts/test-localizations.sh` 检查三端语言选择、英文回退、占位符和目录完整性。iOS、Apple Watch、小组件和 Android 显示名均为 **LivingFish**，包名 `com.anyukang.fishpet`，Android 版本 `1.3.2`（versionCode 132），安装包为 `dist/LivingFish.apk`。
 
 ### iPhone / iPad 桌面小组件
 
@@ -443,3 +443,19 @@ Watch 首页显示水景和游鱼，右下角提供鱼群设置按钮，保留�
 新增鱼种逐种定义体形、尾形、鳍大小和游动参数，并绘制鳞片高光、鳍条、透明鳍膜、特征色带与斑点；玻璃猫使用半透明皮肤和内部银骨，银龙和胡子异型带触须，铜带蝶采用细长吻部。沿用原鱼种 ID、名称、数量和投喂记录；已有存档中新增品种初始为 0。新建鱼群及“恢复默认”统一为全部 41 种各 1 尾，合计 41 尾，低于 90 尾上限。支持数量、大小、颜色、投喂、顺航向鱼跃、保存恢复和小组件品种识别。
 
 鱼种选择参考水族商家的常见观赏鱼目录与资料，例如 [Aquarium Co-Op 群游鱼推荐](https://www.aquariumcoop.com/blogs/aquarium/schooling-fish-for-beginners)、[LiveAquaria 皇帝神仙特征](https://www.liveaquaria.com/products/emperor-angelfish)。这是虚拟观赏鱼目录。
+
+
+### Android 国内会员版与 Google Play 免费版
+
+- `scripts/build-android.sh --apk domestic`：生成 `dist/domestic/LivingFish.apk`。设置动态壁纸前提示 ¥8 永久会员，先微信登录再由用户确认支付。使用独立 LivingFish AppID；服务端确认该账号的已付款订单后开通，微信客户端的成功回调本身不解锁。支持登录后恢复会员、退出登录、支付未确认后重查。系统选择器中的非预览动态壁纸也检查会员，未开通时显示静态提示。登录凭据不参与系统云备份或设备迁移。
+- `scripts/build-android.sh --all play`：生成 `dist/play/LivingFish.apk` 和 `dist/play/LivingFish.aab`。所有壁纸功能免费，不显示会员入口，不包含微信 SDK 与微信回调 Activity。AAB 构建仅允许 play 渠道。默认 `--apk` 为 domestic，`--aab`/`--all` 为 play。
+
+国内设置页顶部提供微信登录/账号卡片：未开通时显示「特惠 · 仅需 ¥8」及「无限制使用所有功能及后续更新」说明，已开通时显示金色永久会员标识。卡片跟随服务端确认后的会员状态和登录/退出事件更新；顶部单独登录不会自动购买。Google Play 免费版不包含这些入口。
+
+未登录卡片左侧使用微信图标，仅保留右侧「微信登录」按钮，去掉重复的登录标题。已登录的卡片左侧使用微信头像（HTTPS 异步加载、内存缓存，失败时显示昵称首字），不再显示「账号」按钮；点击头像/昵称区域仍可打开账户操作。会员昵称下方仅显示「无限制使用所有功能及后续更新」，去掉「会员权益已解锁」及重复说明。旧版未保存头像地址的登录状态，需要重新微信登录一次。
+
+国内未开通会员时，只能选目录前 6 个鱼种，鱼群总数最多 6 条；池塘、海底、鱼缸各开放本分类前 3 个水景。其余内容显示会员标识，点击或尝试增加第 7 条鱼时提示开通 ¥8 永久会员。免费首次背景为鱼缸分类第 1 项「雨林沉木」。旧存档超出免费额度时按额度显示，原鱼群和背景保存在本地，开通/恢复会员后还原；退出会员账号会重新应用额度。原生选择、保存和场景数据均校验限制。仅 domestic 打包访问策略，Play 保持全部免费，Apple 平台不使用此策略。
+
+国内包使用微信 OpenSDK 6.8.0，构建时从现有 Gradle 缓存或 Maven Central 获取并校验 SHA-256。AppSecret 和商户支付密钥不进入客户端；APK 只携带公开 AppID 和固定 HTTPS API 地址。
+
+服务端改动位于 `/Users/Zhuanz/Documents/GitHub/bingliguanjia/server/livingfishPayments.js`，接口前缀 `/api/livingfish/wxpay`，商品 `com.anyukang.fishpet.lifetime.wechat`，服务端金额固定 800 分。LivingFish 使用单独会话签名命名空间和 `livingfish_orders` 数据表，不读取病历管家的商品、订单或会员。上线前必须部署服务端代码并执行数据库迁移，配置 LivingFish 的 AppID/AppSecret，确认该 AppID 已绑定同一微信支付商户，并完成微信真机支付/取消/恢复购买验收；本地编译与模拟接口测试不代表真实支付已联调通过。

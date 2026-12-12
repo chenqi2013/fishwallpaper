@@ -58,6 +58,17 @@ public class PondWallpaperService extends WallpaperService {
 
     final class PondEngine extends Engine {
         private final Handler main = new Handler(Looper.getMainLooper());
+        private final SharedPreferences.OnSharedPreferenceChangeListener membershipChanged = (prefs, key) -> {
+            if ("member".equals(key) || "token".equals(key)) main.post(this::refreshMembershipSurface);
+        };
+        private void refreshMembershipSurface() {
+            if (target != null && width > 0) onSurfaceChanged(target, PixelFormat.RGBA_8888, width, height);
+        }
+        private boolean membershipRequired() {
+            return PondDistribution.WECHAT_MEMBERSHIP && !isPreview() &&
+                (!PondMembership.prefs(PondWallpaperService.this).getBoolean("member", false) ||
+                 PondMembership.prefs(PondWallpaperService.this).getString("token", "").isEmpty());
+        }
         private VirtualDisplay display;
         private Presentation presentation;
         private FrameLayout frame;
@@ -78,6 +89,7 @@ public class PondWallpaperService extends WallpaperService {
         @Override
         public void onCreate(SurfaceHolder holder) {
             super.onCreate(holder);
+            if (PondDistribution.WECHAT_MEMBERSHIP) PondMembership.prefs(PondWallpaperService.this).registerOnSharedPreferenceChangeListener(membershipChanged);
             setTouchEventsEnabled(true);
         }
 
@@ -87,6 +99,7 @@ public class PondWallpaperService extends WallpaperService {
             int dpi = getResources().getDisplayMetrics().densityDpi;
             boolean resized = w != width || h != height;
             width = w; height = h; target = holder;
+            if (membershipRequired()) { releasePond(); showStill("membership required"); return; }
             if ("1".equals(sysProp("debug.bichi.still"))) { showStill("forced for testing (debug.bichi.still)"); return; }
             try {
                 boolean bridge = Build.VERSION.SDK_INT >= 29 && !"1".equals(sysProp("debug.bichi.direct"));
@@ -195,6 +208,13 @@ public class PondWallpaperService extends WallpaperService {
                 if (canvas == null) return;
                 canvas.drawColor(PondWeb.POND);
                 canvas.drawBitmap(pond, m, copyPaint);
+                if (membershipRequired()) {
+                    Paint note = new Paint(Paint.ANTI_ALIAS_FLAG); note.setColor(0xcc0c1929);
+                    canvas.drawRect(0, height*.42f, width, height*.58f, note);
+                    note.setColor(android.graphics.Color.WHITE); note.setTextAlign(Paint.Align.CENTER);
+                    note.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,16,getResources().getDisplayMetrics()));
+                    canvas.drawText(PondL.t("请在 LivingFish 中开通永久会员"), width/2f, height/2f, note);
+                }
             } catch (RuntimeException e) {
                 Log.w(TAG, "still painting failed", e);
             } finally {
@@ -277,6 +297,7 @@ public class PondWallpaperService extends WallpaperService {
 
         @Override
         public void onDestroy() {
+            if (PondDistribution.WECHAT_MEMBERSHIP) PondMembership.prefs(PondWallpaperService.this).unregisterOnSharedPreferenceChangeListener(membershipChanged);
             target = null;
             releasePond();
             super.onDestroy();

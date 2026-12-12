@@ -27,6 +27,15 @@ final class PondDesign {
             int save=canvas.save();canvas.translate(getBounds().left,getBounds().top);
             canvas.scale(getBounds().width()/24f,getBounds().height()/24f);
             switch(name) {
+                case "wechat":
+                    Path rear=new Path();rear.addOval(new RectF(1,3,16.5f,15.5f),Path.Direction.CW);
+                    rear.moveTo(4.3f,12.5f);rear.lineTo(7.8f,14);rear.lineTo(3.3f,16.6f);rear.close();
+                    Path gap=new Path();gap.addOval(new RectF(8.3f,9,24,22),Path.Direction.CW);rear.op(gap,Path.Op.DIFFERENCE);
+                    Path rearEyes=new Path();rearEyes.addCircle(6.2f,7.8f,1,Path.Direction.CW);rearEyes.addCircle(11.4f,7.8f,1,Path.Direction.CW);rear.op(rearEyes,Path.Op.DIFFERENCE);
+                    Path front=new Path();front.addOval(new RectF(9.4f,10.2f,23,20.8f),Path.Direction.CW);
+                    front.moveTo(18,19);front.lineTo(20.4f,18.5f);front.lineTo(21.1f,22.1f);front.close();
+                    Path frontEyes=new Path();frontEyes.addCircle(13.8f,14.4f,.85f,Path.Direction.CW);frontEyes.addCircle(18.8f,14.4f,.85f,Path.Direction.CW);front.op(frontEyes,Path.Op.DIFFERENCE);
+                    paint.setStyle(Paint.Style.FILL);canvas.drawPath(rear,paint);canvas.drawPath(front,paint);paint.setStyle(Paint.Style.STROKE);break;
                 case "more":
                     paint.setStyle(Paint.Style.FILL);
                     for(int x=5;x<=19;x+=7)canvas.drawCircle(x,12,1.65f,paint);
