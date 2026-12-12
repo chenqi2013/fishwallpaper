@@ -278,11 +278,12 @@ private struct PondNativeFishPage: View {
                             }
                         }.padding(2)
                     }
+                    .frame(width: selectedID == nil ? geometry.size.width : max(0, geometry.size.width - 16) * 0.58)
                     if let index = rows.firstIndex(where: { $0.id == selectedID }) {
                         ScrollView {
                             PondNativeFishEditor(row: $rows[index], model: model)
                         }
-                        .frame(width: min(280, geometry.size.width * 0.42))
+                        .frame(width: max(0, geometry.size.width - 16) * 0.42)
                         .id(selectedID)
                     }
                 }
@@ -335,6 +336,24 @@ private struct PondNativeFishPage: View {
     }
 }
 
+// A stepped SwiftUI slider draws dense automatic tick marks on newer macOS.
+// Quantize the value ourselves there, keeping the native track and keyboard control.
+private struct PondNativeSlider: View {
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+    var body: some View {
+        #if os(macOS)
+        Slider(value: Binding(get: { value }, set: { proposed in
+            let rounded = range.lowerBound + ((proposed - range.lowerBound) / step).rounded() * step
+            value = min(range.upperBound, max(range.lowerBound, rounded))
+        }), in: range)
+        #else
+        Slider(value: $value, in: range, step: step)
+        #endif
+    }
+}
+
 private struct PondNativeFishEditor: View {
     @Binding var row: PondNativeSpecies
     @ObservedObject var model: PondNativeModel
@@ -357,7 +376,7 @@ private struct PondNativeFishEditor: View {
                     Spacer()
                     Text("\(Int((row.size * 100).rounded()))%").font(.subheadline.monospacedDigit())
                 }
-                Slider(value: Binding(get: { row.size }, set: { row.size = $0; row.resize = true }), in: 0.5...5, step: 0.01)
+                PondNativeSlider(value: Binding(get: { row.size }, set: { row.size = $0; row.resize = true }), range: 0.5...5, step: 0.01)
                     .accessibilityLabel(PondL.text("{0}大小", row.name))
                     .accessibilityIdentifier("pond.native.fish.size")
                 HStack {
@@ -376,7 +395,8 @@ private struct PondNativeFishEditor: View {
             }.buttonStyle(.bordered).font(.subheadline)
             Text(PondL.text("100% 为该品种的默认体型，数量设为 0 可移出该品种。"))
                 .font(.caption).foregroundStyle(.secondary)
-        }.padding(14)
+        }.frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
             .background(.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14))
             .accessibilityIdentifier("pond.native.fish.editor")
             .task(id: row.color) {
@@ -450,7 +470,7 @@ private struct PondNativeSettingsPage: View {
                         .monospacedDigit().foregroundStyle(.secondary)
                 }
             }
-            Slider(value: model.binding(path), in: range, step: step).accessibilityLabel(name)
+            PondNativeSlider(value: model.binding(path), range: range, step: step).accessibilityLabel(name)
         }.padding(.vertical, 4)
     }
 }

@@ -30,6 +30,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     static let desktopLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) + 1)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if !LIVINGFISH_APP_STORE
+        if testFolder == nil, Bundle.main.bundleIdentifier == MacPondPreferences.bundleIdentifier {
+            let legacy = preferences.persistentDomain(forName: MacPondPreferences.legacyBundleIdentifier) ?? [:]
+            MacPondPreferences.migrate(legacy: legacy, into: preferences)
+        }
+        #endif
         lastSave = preferences.string(forKey: "pondBackup")
         desktopEnabled = preferences.bool(forKey: "desktopEnabled")
         userPaused = preferences.bool(forKey: "wallpaperPaused")

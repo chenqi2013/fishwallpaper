@@ -1,0 +1,86 @@
+name: LivingFish
+options:
+  bundleIdPrefix: com.anyukang
+  deploymentTarget:
+    macOS: '13.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    MARKETING_VERSION: '1.3.0'
+    CURRENT_PROJECT_VERSION: '12'
+    DEVELOPMENT_TEAM: 5PSV6DLA9W
+    CODE_SIGN_STYLE: Automatic
+  configs:
+    Debug:
+      CODE_SIGN_IDENTITY: '-'
+      SWIFT_OPTIMIZATION_LEVEL: '-Onone'
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG LIVINGFISH_APP_STORE
+      ONLY_ACTIVE_ARCH: YES
+targets:
+  LivingFish:
+    type: application
+    platform: macOS
+    sources:
+      - path: .
+        excludes: [Info.plist, project.yml, LivingFish.xcodeproj]
+      - path: ../apple/iOS/PondNativeUI.swift
+      - path: ../apple/iOS/PondNativeBridge.swift
+      - path: ../apple/Shared/PondL.swift
+      - path: ../../index.html
+        buildPhase: resources
+      - path: ../../i18n.js
+        buildPhase: resources
+      - path: ../../app.js
+        buildPhase: resources
+      - path: ../../core.js
+        buildPhase: resources
+      - path: ../../themes.js
+        buildPhase: resources
+      - path: ../../art.js
+        buildPhase: resources
+      - path: ../../gl.js
+        buildPhase: resources
+      - path: ../../scene.js
+        buildPhase: resources
+      - path: ../../audio.js
+        buildPhase: resources
+      - path: ../../style.css
+        buildPhase: resources
+    preBuildScripts:
+      - name: Copy aquarium assets and app icon
+        script: '"$SRCROOT/../../scripts/copy-macos-resources.sh"'
+        basedOnDependencyAnalysis: false
+    postBuildScripts:
+      - name: Remove quarantine metadata before signing
+        script: 'python3 "$SRCROOT/../../scripts/macos-bundle-attributes.py" --clean "$TARGET_BUILD_DIR/$WRAPPER_NAME"'
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        PRODUCT_NAME: LivingFish
+        PRODUCT_BUNDLE_IDENTIFIER: com.anyukang.fishpet
+        INFOPLIST_FILE: ../macos-store/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: ../macos-store/LivingFish.entitlements
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) LIVINGFISH_APP_STORE
+        ARCHS: arm64 x86_64
+        ONLY_ACTIVE_ARCH: NO
+        DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+      configs:
+        Debug:
+          ONLY_ACTIVE_ARCH: YES
+schemes:
+  LivingFish:
+    build:
+      targets:
+        LivingFish: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

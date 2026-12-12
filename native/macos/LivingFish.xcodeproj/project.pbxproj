@@ -1,0 +1,461 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1F58BA8EC25E8E40AF825C38 /* art.js in Resources */ = {isa = PBXBuildFile; fileRef = A7150251122E91A58C0842DB /* art.js */; };
+		217AC91B53C586C21878AE91 /* PondNativeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9896EA6A140D9A8978C64FE /* PondNativeBridge.swift */; };
+		35EAF8CD2131D9E359F90881 /* scene.js in Resources */ = {isa = PBXBuildFile; fileRef = 8BE645447F309B2992ED2FFC /* scene.js */; };
+		3B248D7E1CF1F74F7A42E80C /* PondNativeUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29F2EAD62462F1F5896E75BB /* PondNativeUI.swift */; };
+		45BDF4A1D0E5ADE473F0E086 /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = 3F319BC079583F787783BDCA /* index.html */; };
+		6712C038A86074069CCD0611 /* PondL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69AC9F60EA81B96ED8CE4C2E /* PondL.swift */; };
+		713F8E83BFF26CAC31231917 /* MacPondPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600A8B087E1CD026E9F378A7 /* MacPondPreferences.swift */; };
+		7494B782705D4206E410E608 /* i18n.js in Resources */ = {isa = PBXBuildFile; fileRef = DB16C124AB663295AD1C6139 /* i18n.js */; };
+		76D4AA8AB498057E1969061E /* core.js in Resources */ = {isa = PBXBuildFile; fileRef = 1C9937E73763DD840A0070AB /* core.js */; };
+		79F4301AF9551CE686E10B6A /* app.js in Resources */ = {isa = PBXBuildFile; fileRef = B9165C7558837A62A47B48A6 /* app.js */; };
+		7EF4B21653128CBD6B2F43AB /* themes.js in Resources */ = {isa = PBXBuildFile; fileRef = C84C66086D50CEA5AC55A655 /* themes.js */; };
+		86CE7F637F5CBF17DE60B0FE /* gl.js in Resources */ = {isa = PBXBuildFile; fileRef = BD89B43DC63046404E07D9A6 /* gl.js */; };
+		8CC7B7D14DCC862FBD5F3681 /* DesktopInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = B97E9F4174D83ACD36945FFF /* DesktopInteraction.swift */; };
+		C0AC655A361B56DBCF582CBB /* MacPondUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9156E8FE5B47CC77C4CEB85 /* MacPondUI.swift */; };
+		C278ADA97A8E93158FDDF4E8 /* audio.js in Resources */ = {isa = PBXBuildFile; fileRef = F034890610055F03EFB95EAC /* audio.js */; };
+		D2007EBFB74E8EE08B92B198 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC3541A4A23CBE431FDFC040 /* main.swift */; };
+		DEC14138CE3C9DD35606C902 /* MacPondTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A7C268804976E44B8DC8683 /* MacPondTests.swift */; };
+		ECBA8DE766680DA3A1301B87 /* style.css in Resources */ = {isa = PBXBuildFile; fileRef = 4DDD9C7F19F66B9BB6A54EF4 /* style.css */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1C9937E73763DD840A0070AB /* core.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = core.js; sourceTree = "<group>"; };
+		29F2EAD62462F1F5896E75BB /* PondNativeUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondNativeUI.swift; sourceTree = "<group>"; };
+		3F319BC079583F787783BDCA /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
+		4A7C268804976E44B8DC8683 /* MacPondTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacPondTests.swift; sourceTree = "<group>"; };
+		4DDD9C7F19F66B9BB6A54EF4 /* style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = style.css; sourceTree = "<group>"; };
+		600A8B087E1CD026E9F378A7 /* MacPondPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacPondPreferences.swift; sourceTree = "<group>"; };
+		69AC9F60EA81B96ED8CE4C2E /* PondL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondL.swift; sourceTree = "<group>"; };
+		8BE645447F309B2992ED2FFC /* scene.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = scene.js; sourceTree = "<group>"; };
+		A7150251122E91A58C0842DB /* art.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = art.js; sourceTree = "<group>"; };
+		ABA1091135529B486A68AD05 /* LivingFish.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LivingFish.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC3541A4A23CBE431FDFC040 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		B9165C7558837A62A47B48A6 /* app.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = app.js; sourceTree = "<group>"; };
+		B97E9F4174D83ACD36945FFF /* DesktopInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopInteraction.swift; sourceTree = "<group>"; };
+		BD89B43DC63046404E07D9A6 /* gl.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = gl.js; sourceTree = "<group>"; };
+		C84C66086D50CEA5AC55A655 /* themes.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = themes.js; sourceTree = "<group>"; };
+		D9156E8FE5B47CC77C4CEB85 /* MacPondUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacPondUI.swift; sourceTree = "<group>"; };
+		DB16C124AB663295AD1C6139 /* i18n.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = i18n.js; sourceTree = "<group>"; };
+		E9896EA6A140D9A8978C64FE /* PondNativeBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondNativeBridge.swift; sourceTree = "<group>"; };
+		F034890610055F03EFB95EAC /* audio.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = audio.js; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		3353A948FB35BB979504BB2D /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				69AC9F60EA81B96ED8CE4C2E /* PondL.swift */,
+			);
+			name = Shared;
+			path = ../apple/Shared;
+			sourceTree = "<group>";
+		};
+		61EF76855A9455C7ADB9CE00 /* macos */ = {
+			isa = PBXGroup;
+			children = (
+				B97E9F4174D83ACD36945FFF /* DesktopInteraction.swift */,
+				600A8B087E1CD026E9F378A7 /* MacPondPreferences.swift */,
+				4A7C268804976E44B8DC8683 /* MacPondTests.swift */,
+				D9156E8FE5B47CC77C4CEB85 /* MacPondUI.swift */,
+				AC3541A4A23CBE431FDFC040 /* main.swift */,
+			);
+			name = macos;
+			path = .;
+			sourceTree = "<group>";
+		};
+		75A217E3E75EA41E414491CC = {
+			isa = PBXGroup;
+			children = (
+				A43639EE08C5609F7DDA6104 /* fishwallpaper */,
+				76CDD25034682A72204246E3 /* iOS */,
+				61EF76855A9455C7ADB9CE00 /* macos */,
+				3353A948FB35BB979504BB2D /* Shared */,
+				B811F209F6C5D5CA44BE3420 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		76CDD25034682A72204246E3 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				E9896EA6A140D9A8978C64FE /* PondNativeBridge.swift */,
+				29F2EAD62462F1F5896E75BB /* PondNativeUI.swift */,
+			);
+			name = iOS;
+			path = ../apple/iOS;
+			sourceTree = "<group>";
+		};
+		A43639EE08C5609F7DDA6104 /* fishwallpaper */ = {
+			isa = PBXGroup;
+			children = (
+				B9165C7558837A62A47B48A6 /* app.js */,
+				A7150251122E91A58C0842DB /* art.js */,
+				F034890610055F03EFB95EAC /* audio.js */,
+				1C9937E73763DD840A0070AB /* core.js */,
+				BD89B43DC63046404E07D9A6 /* gl.js */,
+				DB16C124AB663295AD1C6139 /* i18n.js */,
+				3F319BC079583F787783BDCA /* index.html */,
+				8BE645447F309B2992ED2FFC /* scene.js */,
+				4DDD9C7F19F66B9BB6A54EF4 /* style.css */,
+				C84C66086D50CEA5AC55A655 /* themes.js */,
+			);
+			name = fishwallpaper;
+			path = ../..;
+			sourceTree = "<group>";
+		};
+		B811F209F6C5D5CA44BE3420 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ABA1091135529B486A68AD05 /* LivingFish.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4E312354FE1831AA90F77F77 /* LivingFish */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D8CE5BDE7AA64E7E7DDB545D /* Build configuration list for PBXNativeTarget "LivingFish" */;
+			buildPhases = (
+				47ED9CB7FF16A11A9C22E750 /* Copy aquarium assets and app icon */,
+				99E91897A7D71C9243BE18A6 /* Sources */,
+				32E03C27F8F3F1A91AD5F8AE /* Resources */,
+				9909493A438119A27930A809 /* Remove quarantine metadata before signing */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LivingFish;
+			packageProductDependencies = (
+			);
+			productName = LivingFish;
+			productReference = ABA1091135529B486A68AD05 /* LivingFish.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		954C414CDDB3CD046187C45E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					4E312354FE1831AA90F77F77 = {
+						DevelopmentTeam = 5PSV6DLA9W;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 6C2DDDF9A7E0840338016598 /* Build configuration list for PBXProject "LivingFish" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 75A217E3E75EA41E414491CC;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B811F209F6C5D5CA44BE3420 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4E312354FE1831AA90F77F77 /* LivingFish */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		32E03C27F8F3F1A91AD5F8AE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				79F4301AF9551CE686E10B6A /* app.js in Resources */,
+				1F58BA8EC25E8E40AF825C38 /* art.js in Resources */,
+				C278ADA97A8E93158FDDF4E8 /* audio.js in Resources */,
+				76D4AA8AB498057E1969061E /* core.js in Resources */,
+				86CE7F637F5CBF17DE60B0FE /* gl.js in Resources */,
+				7494B782705D4206E410E608 /* i18n.js in Resources */,
+				45BDF4A1D0E5ADE473F0E086 /* index.html in Resources */,
+				35EAF8CD2131D9E359F90881 /* scene.js in Resources */,
+				ECBA8DE766680DA3A1301B87 /* style.css in Resources */,
+				7EF4B21653128CBD6B2F43AB /* themes.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		47ED9CB7FF16A11A9C22E750 /* Copy aquarium assets and app icon */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy aquarium assets and app icon";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/../../scripts/copy-macos-resources.sh\"";
+		};
+		9909493A438119A27930A809 /* Remove quarantine metadata before signing */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Remove quarantine metadata before signing";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "python3 \"$SRCROOT/../../scripts/macos-bundle-attributes.py\" --clean \"$TARGET_BUILD_DIR/$WRAPPER_NAME\"";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		99E91897A7D71C9243BE18A6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8CC7B7D14DCC862FBD5F3681 /* DesktopInteraction.swift in Sources */,
+				713F8E83BFF26CAC31231917 /* MacPondPreferences.swift in Sources */,
+				DEC14138CE3C9DD35606C902 /* MacPondTests.swift in Sources */,
+				C0AC655A361B56DBCF582CBB /* MacPondUI.swift in Sources */,
+				6712C038A86074069CCD0611 /* PondL.swift in Sources */,
+				217AC91B53C586C21878AE91 /* PondNativeBridge.swift in Sources */,
+				3B248D7E1CF1F74F7A42E80C /* PondNativeUI.swift in Sources */,
+				D2007EBFB74E8EE08B92B198 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		30946A8C8C352AA4C11BEB3E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 12;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 5PSV6DLA9W;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.3.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		32AFACC8DBC3B60E5C5DB440 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 12;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 5PSV6DLA9W;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.3.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG LIVINGFISH_APP_STORE";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		7D07F8993A869D46149A3519 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "arm64 x86_64";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "../macos-store/LivingFish.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "../macos-store/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anyukang.fishpet;
+				PRODUCT_NAME = LivingFish;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) LIVINGFISH_APP_STORE";
+			};
+			name = Debug;
+		};
+		E5B524033137DCFF69098DE2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "arm64 x86_64";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "../macos-store/LivingFish.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "../macos-store/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anyukang.fishpet;
+				PRODUCT_NAME = LivingFish;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) LIVINGFISH_APP_STORE";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6C2DDDF9A7E0840338016598 /* Build configuration list for PBXProject "LivingFish" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				32AFACC8DBC3B60E5C5DB440 /* Debug */,
+				30946A8C8C352AA4C11BEB3E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D8CE5BDE7AA64E7E7DDB545D /* Build configuration list for PBXNativeTarget "LivingFish" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D07F8993A869D46149A3519 /* Debug */,
+				E5B524033137DCFF69098DE2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 954C414CDDB3CD046187C45E /* Project object */;
+}

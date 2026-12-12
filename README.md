@@ -159,9 +159,23 @@ gh auth login              # 首次使用时登录
 - **暂停壁纸动画**：只暂停桌面，交互窗口继续观鱼和编辑。显示器休眠或切换到其他用户时暂停全部画面，唤醒后恢复。多个屏幕与窗口只由一处播放声音，避免回声。
 - **登录时启动**：使用系统登录项服务，必要时打开系统设置完成授权。
 
-保留原 macOS bundle identifier `com.bichi.koipond`，避免更名后丢失原有本地存档。所有窗口共享 WebKit 数据存储，保存时同步背景、鱼群及声音设置，同时维护原生备份。关闭交互窗口会保留未保存的鱼群草稿，重新打开可继续编辑。
+macOS 主应用的 bundle identifier 为 `com.anyukang.fishpet`，与 iOS 一致，可用于同一 App Store Connect 记录的 macOS 平台。首次启动时，会在新应用尚无对应数据时，从旧 `com.bichi.koipond` 偏好中读取有效的完整水族馆备份及桌面启用/暂停设置；不覆盖新应用已有数据，也不修改旧存档。该迁移针对当前非沙盒本地构建，未来商店沙盒版本需另行验证迁移权限。独立屏保继续使用原有标识，保留系统屏保选择与导入配置。所有窗口共享 WebKit 数据存储，保存时同步背景、鱼群及声音设置，同时维护原生备份。关闭交互窗口会保留未保存的鱼群草稿，重新打开可继续编辑。`scripts/build-macos.sh` 仍生成本地 ad-hoc 签名 DMG，不是 Mac App Store 上传归档。
 
 集成自检：`BICHI_SELFTEST=<绝对输出目录> dist/LivingFish.app/Contents/MacOS/BichiPond`。自检使用独立临时 WebKit 存储和测试偏好，检查原生数据桥、默认鱼群、改色/大小/数量、桌面同步、动画暂停、桌面投喂及关闭投喂、静态截图导出与关闭桌面，输出截图和 `results.json`；不会更改系统壁纸或真实用户存档。
+
+### macOS Xcode 工程与调试
+
+使用 Xcode 打开 `native/macos/LivingFish.xcodeproj`，选择 **LivingFish → My Mac**，按 **⌘R** 运行，支持在 Swift 文件中设置断点。Run 使用 Debug 配置（关闭优化、本地签名、允许调试），Archive 使用 Release 配置。工程默认运行与商店版一致的沙盒功能；完整屏保安装功能仍由非沙盒 DMG 构建提供。
+
+网页、SwiftUI 界面与数据桥直接引用仓库源文件；Xcode 构建阶段自动复制最新背景素材并生成 macOS 图标，不依赖 `dist/`、之前的 DMG 或商店归档。修改工程配置后运行 `./scripts/prepare-macos.sh`，会刷新共享翻译/离线素材并根据 `native/macos/project.yml` 重新生成工程；普通 Swift/网页改动可直接在 Xcode 中重新运行。
+
+### Mac App Store 构建
+
+运行 `./scripts/build-macos-store.sh`，通过独立工程 `native/macos/LivingFish.xcodeproj` 生成 `dist/LivingFish-MacAppStore.xcarchive`，再使用 Xcode 当前登录团队自动签名，导出 `dist/mac-app-store/LivingFish.pkg`，供 Transporter 上传。需要有效的 Apple Developer 账号及分发权限；支持 Xcode 云端签名。`--archive-only` 只生成供后续分发签名的归档，该归档的本地签名不能直接用于商店上传。
+
+商店版使用 `com.anyukang.fishpet`，版本和构建号配置在 `native/macos/project.yml`。启用 App Sandbox、出站网络及用户选择文件读写权限；导出后检查这些权限仍然存在，且不包含调试权限。商店版保留原生水族馆、动态桌面和设置，不嵌入独立 `.saver` 安装模块及其安装入口；DMG 版继续提供屏保。商店沙盒不自动读取旧非沙盒应用偏好，使用自己的容器存档。归档与本地 DMG 构建分开，不影响原有独立分发流程。
+
+Xcode 资源复制后、签名前会清理构建产物中的 `com.apple.quarantine` 属性，归档脚本也会再次检查；不会更改系统 Gatekeeper 设置。商店导出后，`scripts/verify-macos-store-package.py` 会解包真实 PKG、检查恢复的扩展属性及应用签名/沙盒权限，存在隔离属性时构建失败，避免 ITMS-91109。可对现有包运行 `python3 scripts/verify-macos-store-package.py <包路径>` 单独验证。
 
 ## Windows 桌面动态壁纸
 

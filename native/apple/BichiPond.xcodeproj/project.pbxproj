@@ -106,7 +106,7 @@
 		600EBE6370D08668498B2F5F /* PondApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondApp.swift; sourceTree = "<group>"; };
 		662DB1960DE771DBEF7ECAF3 /* PondWidgetAnimation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondWidgetAnimation.swift; sourceTree = "<group>"; };
 		6823928052D11C64723766C1 /* PondNativeBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondNativeBridge.swift; sourceTree = "<group>"; };
-		6CD50FC3FBD4A34154A2940D /* BichiPond.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BichiPond.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6CD50FC3FBD4A34154A2940D /* BichiPond.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BichiPond.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6DF302A741D86C36C69812CE /* WatchSchool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSchool.swift; sourceTree = "<group>"; };
 		6F01910E9A5E6DBA27FD7F7D /* PondNativeUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondNativeUI.swift; sourceTree = "<group>"; };
 		795365DCE6F8E12D3A90EFEF /* PondL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PondL.swift; sourceTree = "<group>"; };
@@ -534,6 +534,7 @@
 				CODE_SIGN_ENTITLEMENTS = iOS/Pond.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = iOS/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = LivingFish;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
@@ -672,6 +673,7 @@
 				CODE_SIGN_ENTITLEMENTS = iOS/Pond.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = iOS/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = LivingFish;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;

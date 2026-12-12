@@ -192,8 +192,8 @@ final class PondNativeUI {
             GridLayout.LayoutParams p=new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),GridLayout.spec(GridLayout.UNDEFINED,1f));p.width=0;p.setMargins(dp(4),dp(4),dp(4),dp(4));grid.addView(tile,p);
             cards.put(id,image);counts.put(id,count);tiles.put(id,tile);tile.setBackground(shape(Color.argb(10,255,255,255),14,Color.argb(20,255,255,255)));
         }
-        ScrollView gallery=scroll(grid);body.addView(gallery,new LinearLayout.LayoutParams(0,-1,1));
-        editor=column();editor.setPadding(dp(12),dp(10),dp(12),dp(10));editor.setBackground(shape(Color.argb(10,255,255,255),14,0));ScrollView details=scroll(editor);details.setVisibility(View.GONE);details.setTag("editor");body.addView(details,new LinearLayout.LayoutParams(dp(260),-1));content.addView(body,new LinearLayout.LayoutParams(-1,-1));
+        ScrollView gallery=scroll(grid);body.addView(gallery,new LinearLayout.LayoutParams(0,-1,.58f));
+        editor=column();editor.setPadding(dp(12),dp(10),dp(12),dp(10));editor.setBackground(shape(Color.argb(10,255,255,255),14,0));ScrollView details=scroll(editor);editor.setLayoutParams(new FrameLayout.LayoutParams(-1,-2));details.setVisibility(View.GONE);details.setTag("editor");LinearLayout.LayoutParams detailLayout=new LinearLayout.LayoutParams(0,-1,.42f);detailLayout.leftMargin=dp(12);body.addView(details,detailLayout);content.addView(body,new LinearLayout.LayoutParams(-1,-1));
         divider(shell);LinearLayout footer=horizontal();fishFooter=footer;footer.setPadding(dp(18),dp(6),dp(12),dp(6));totalLabel=text("",13,MUTED);weight(footer,totalLabel);
         footer.addView(button(PondL.t("恢复默认"),()->confirm(PondL.t("恢复默认鱼群？"),PondL.t("前 6 个品种各 1 条、100% 大小和原色，点击保存后生效。"),PondL.t("恢复默认"),this::resetSchool)));
         saveButton=button(PondL.t("保存鱼群"),()->saveSchool());primary(saveButton);footer.addView(saveButton);shell.addView(footer);updateTotal();
@@ -201,7 +201,7 @@ final class PondNativeUI {
     private Bitmap decode(String data){try{byte[] bytes=Base64.decode(data.substring(data.indexOf(',')+1),Base64.DEFAULT);return BitmapFactory.decodeByteArray(bytes,0,bytes.length);}catch(Exception e){return null;}}
     private void select(int index){
         selected=row(index).optString("id");for(Map.Entry<String,LinearLayout> e:tiles.entrySet())e.getValue().setBackground(shape(e.getKey().equals(selected)?Color.argb(30,102,209,224):Color.argb(10,255,255,255),14,e.getKey().equals(selected)?ACCENT:Color.argb(20,255,255,255)));
-        View details=content.findViewWithTag("editor");details.setVisibility(View.VISIBLE);LinearLayout.LayoutParams p=(LinearLayout.LayoutParams)details.getLayoutParams();p.width=Math.min(dp(280),Math.round((root.getWidth()-dp(90+insets[1]+insets[3]))*.42f));details.setLayoutParams(p);editor.removeAllViews();JSONObject r=row(index);
+        View details=content.findViewWithTag("editor");details.setVisibility(View.VISIBLE);editor.removeAllViews();JSONObject r=row(index);
         LinearLayout identity=horizontal();TextView name=text(r.optString("name"),18,INK);name.setTypeface(Typeface.create("sans-serif-medium",0));weight(identity,name);TextView badge=text(PondL.t("正在编辑"),10,ACCENT);identity.addView(badge);editor.addView(identity);
         editorImage=new ImageView(activity);editorImage.setScaleType(ImageView.ScaleType.FIT_CENTER);editorImage.setImageBitmap(decode(r.optString("preview")));editorImage.setBackground(shape(0x1828a5b4,16,0x173b829b));LinearLayout.LayoutParams imageLayout=new LinearLayout.LayoutParams(-1,dp(68));imageLayout.setMargins(0,dp(10),0,dp(12));editor.addView(editorImage,imageLayout);
         LinearLayout quantity=horizontal();weight(quantity,text(PondL.t("数量"),13,MUTED));LinearLayout stepper=horizontal();stepper.setPadding(dp(3),dp(3),dp(3),dp(3));stepper.setBackground(shape(0xff102a40,14,0x35578097));
